@@ -49,7 +49,7 @@ a{color:var(--accent-text);text-decoration:underline;text-decoration-color:var(-
 
 /* Reiter (Strich-Segment) */
 .seg-tabs{display:flex;gap:18px;overflow-x:auto;scrollbar-width:none;margin:20px 22px 4px;border-bottom:1px solid var(--hair)}
-.seg-tabs button{border:none;background:none;padding:10px 0;min-height:44px;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+.seg-tabs button{border:none;background:none;padding:10px 0;min-height:44px;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;flex:0 0 auto;white-space:nowrap}
 .seg-tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent-line);font-weight:400}
 
 .sec{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:22px 22px 8px}
@@ -458,6 +458,17 @@ textarea{width:100%;min-height:110px;border:1px solid var(--hair);border-radius:
 .gp-ib:disabled{opacity:.3;cursor:not-allowed}
 .k-line .k-f.gp-num:not(.k-grow):not(.k-amt):not(.k-wide){width:auto;flex:1 1 7em}
 .k-line .k-f.gp-code:not(.k-grow):not(.k-amt):not(.k-wide){width:5.6em;flex:0 0 5.6em}
+/* Eckdaten: Start/Ende, Tauchreise, Reisedaten */
+.k-line .k-f.eck-date:not(.k-grow):not(.k-amt):not(.k-wide){width:auto;flex:1 1 8em}
+.k-line .k-f.eck-spiel:not(.k-grow):not(.k-amt):not(.k-wide){width:auto;flex:0 1 9em}
+.eck-dates{margin-bottom:8px}
+.eck-dhint{margin:-8px 0 14px}
+.eck-mark{display:block;margin-top:2px;font-size:.85rem;color:var(--muted)}
+.sub .eck-mark{display:inline;font-size:inherit}.sub .eck-mark::before{content:" · "}
+.eck-yn{min-width:4.5em;text-align:center}
+.eck-sub{margin:-6px 0 14px;padding:2px 0 0 12px;border-left:1px solid var(--hair)}
+.eck-sub>.k-f:not(.k-wide){max-width:18em}
+.eck-sub .k-acts{margin-top:2px}
 .gp-st .k-line{margin-bottom:10px}
 .gp-st .k-wide{margin-bottom:6px}
 .gp-sthead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 12px;margin:20px 22px 8px;border-bottom:1px solid var(--hair);font-size:.85rem;color:var(--muted)}
@@ -764,7 +775,8 @@ textarea{width:100%;min-height:110px;border:1px solid var(--hair);border-radius:
 const RATE=20400;
 
 /* ================= Daten ================= */
-const TOTAL=17;
+let TOTAL=17; const TOT_MIN=10, TOT_MAX=28;
+let BALI_DC=null; // Tauchregeln Bali, Cache aus ku-eck-bali-2027
 const REG={T:{name:"Tulamben",code:"TUL",x:115.593,y:-8.276},S:{name:"Sidemen",code:"SDM",x:115.44,y:-8.48},M:{name:"Munduk",code:"MDK",x:115.07,y:-8.265},P:{name:"Pemuteran",code:"PMT",x:114.65,y:-8.14},U:{name:"Ubud",code:"UBD",x:115.263,y:-8.507},L:{name:"Uluwatu",code:"ULW",x:115.085,y:-8.815}};
 const AIRPORT={name:"Flughafen",code:"DPS",x:115.167,y:-8.748};
 const DR={"DT":3,"DS":2,"DM":2.5,"DP":4,"DU":1.2,"DL":.6,"TS":1.5,"TM":3.5,"TP":3,"TU":2.5,"TL":3.2,"SM":3.5,"SP":4,"SU":1.3,"SL":2.2,"MP":1.5,"MU":2.3,"ML":3,"PU":3.8,"PL":4.5,"UL":1.5};
@@ -812,7 +824,8 @@ const DEFAULT_W2=[["S","m","l"],["S","h","R"],["M","","n"],["M","o","q"],["P","R
 const DEFAULT_W1=[["T","",""],["T","a","R"],["T","g",""],["T","g",""],["T","b","e"],["T","f",""],["T","c","Z"]];
 
 /* ================= Plan berechnen ================= */
-function nights(){const h=+S.sinH, r=S.sinR==="t"?0:+S.sinR; return {h, r, B:14-h-r};}
+function nights(){const h=+S.sinH, r=S.sinR==="t"?0:+S.sinR; return {h, r, B:TOTAL-3-h-r};}
+function baliDive(){if(!BALI_DC){const E=rsEck(PL_BALI); BALI_DC={dive:E.dive,noFly:E.noFly};} return BALI_DC;}
 function dayDate(i){const d=new Date(S.dep+"T12:00:00"); d.setDate(d.getDate()+i-1); return d;}
 const fmtD=d=>d.getDate()+"."+(d.getMonth()+1)+".";
 const fmtLong=d=>d.toLocaleDateString("de-AT",{weekday:"long",day:"numeric",month:"long"});
@@ -836,17 +849,17 @@ function dayInfo(i){
   const kind=i===0?"arr":(i===B?"dep":"reg");
   const tr=kind==="reg"?drive(prev,d.b):0;
   const moveLocksAm=tr>=2;
-  const noDive=i>=B-1;
+  const dc=baliDive(), nf=noFlyBlock(dc.dive,dc.noFly,i,B), noDive=nf.noDive, noDivePm=nf.noDivePm;
   let amOpen=kind==="reg"&&!moveLocksAm, pmOpen=kind==="reg";
   if(kind==="dep"){ amOpen=S.sinR!=="t"&&drive(d.b,"D")<=1.5; pmOpen=false; }
-  return {kind,prev,tr,moveLocksAm,noDive,amOpen,pmOpen,week:i<S.T?1:2};
+  return {kind,prev,tr,moveLocksAm,noDive,noDivePm,amOpen,pmOpen,week:i<S.T?1:2};
 }
 function allowed(id,i,slot){
   const a=ACT[id], inf=dayInfo(i), d=S.days[i];
   if(!a) return [false,""];
   if(a.r!=="*"&&!a.r.includes(d.b)) return [false,"anderer Ort"];
   if(a.pl&&typeof plById==="function"){const pl=plById(a.pl); if(pl&&pl.type==="restaurant") return [false,"Restaurant, beim Essen wählen"];}
-  if(a.dv&&inf.noDive) return [false,"Flugverbot nach dem Tauchen"];
+  if(a.dv&&(inf.noDive||(inf.noDivePm&&(slot==="pm"||a.f)))) return [false,"Flugverbot nach dem Tauchen"];
   if(a.s&&a.s!==slot) return [false,a.s==="pm"?"nur nachmittags":"nur vormittags"];
   if(a.f&&slot==="pm") return [false,"ganztägig"];
   if(a.f&&!(inf.amOpen&&inf.pmOpen)) return [false,"braucht den ganzen Tag"];
@@ -939,7 +952,7 @@ function courseSVG(n0,c0){const n=n0||TOTAL, W=436, step=(W-12)/Math.max(1,n-1),
   s+=`<path d="${d}" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 4"/>`;
   for(let i=0;i<n;i++){const x=6+i*step, y=Y(i), day=i+1; s+= day<cur?`<circle cx="${x}" cy="${y}" r="2.5" fill="currentColor"/>`: day===cur?`<circle cx="${x}" cy="${y}" r="5.5" fill="none" stroke="var(--accent-line)" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="2" fill="var(--accent-line)"/>`:`<circle cx="${x}" cy="${y}" r="2.5" fill="none" stroke="currentColor"/>`;}
   return s+"</svg>";}
-function statusLine(){const cur=dayIndexToday(); if(cur<1){const n=1-cur; return `Abflug in ${n} ${n===1?"Tag":"Tagen"}, ${fmtLong(dayDate(1))}`;} if(cur>TOTAL) return "Die Reise ist vorbei. Schön war's."; const TL=buildTimeline(); const t=TL[cur-1]; return `Tag ${cur} von 17 · ${NAMES[t.to]||""}`;}
+function statusLine(){const cur=dayIndexToday(); if(cur<1){const n=1-cur; return `Abflug in ${n} ${n===1?"Tag":"Tagen"}, ${fmtLong(dayDate(1))}`;} if(cur>TOTAL) return "Die Reise ist vorbei. Schön war's."; const TL=buildTimeline(); const t=TL[cur-1]; return `Tag ${cur} von ${TOTAL} · ${NAMES[t.to]||""}`;}
 function curRegionCode(){if(dayIndexToday()<1) return "T"; const cur=Math.min(dayIndexToday(),TOTAL); const t=buildTimeline()[cur-1]; return CODE2REG[t.to]||"T";}
 
 /* ===== Planen: Meine Reise kommt aus ku-rs.js (renderPlan) ===== */
@@ -1544,21 +1557,25 @@ function applyTheme(){if(THEME==="auto") document.documentElement.removeAttribut
 document.querySelectorAll("#themeOpts .opt").forEach(b=>b.onclick=()=>{THEME=b.dataset.t; try{localStorage.setItem("ku-theme",THEME);}catch(e){} applyTheme();});
 function toast(t){const el=document.getElementById("toast"); el.textContent=t; el.classList.add("show"); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove("show"),2600);}
 async function copy(txt,msg){try{await navigator.clipboard.writeText(txt); toast(msg);}catch(e){toast("Kopieren hat nicht geklappt. Nimm den Link aus der Adressleiste.");}}
-document.getElementById("copyText").onclick=()=>{if(gpOn()){copy(gpPlanText(),"Plan kopiert."); return;} const L=["Bali 2027, 17 Tage",""]; buildTimeline().forEach(t=>{const dt=dayDate(t.day); L.push(`${WD[dt.getDay()]} ${fmtD(dt)} ${t.title}`); t.slots.forEach(([a,b])=>L.push(`   ${a}: ${b}`)); const m=rsMealTxt(t.day); if(m) L.push(`   Essen: ${m}`);}); copy(L.join("\n"),"Plan kopiert.");};
+document.getElementById("copyText").onclick=()=>{if(gpOn()){copy(gpPlanText(),"Plan kopiert."); return;} const L=[`Bali 2027, ${TOTAL} Tage`,""]; buildTimeline().forEach(t=>{const dt=dayDate(t.day); L.push(`${WD[dt.getDay()]} ${fmtD(dt)} ${t.title}`); t.slots.forEach(([a,b])=>L.push(`   ${a}: ${b}`)); const m=rsMealTxt(t.day); if(m) L.push(`   Essen: ${m}`);}); copy(L.join("\n"),"Plan kopiert.");};
 document.getElementById("copyLink").onclick=()=>gpShareToggle();
 function code(){return "p"+S.dep.replace(/-/g,"")+S.sinH+S.sinR+S.T+"-"+S.days.map(d=>d.b+(d.am||"0")+(d.pm||"0")).join("");}
-function readHash(){let h=location.hash.replace("#",""); if(!/^p\d{8}/.test(h)){try{h=localStorage.getItem("ku-bali-plan")||"";}catch(e){h="";}} const m=h.match(/^p(\d{8})([012])([t012])(\d)-([A-Za-z0-9]+)$/); if(!m) return;
-  S.dep=`${m[1].slice(0,4)}-${m[1].slice(4,6)}-${m[1].slice(6)}`; S.sinH=m[2]; S.sinR=m[3]; S.T=+m[4]; const s=m[5]; S.days=[]; for(let i=0;i+2<s.length;i+=3) S.days.push({b:s[i],am:s[i+1]==="0"?"":s[i+1],pm:s[i+2]==="0"?"":s[i+2]});}
+function readHash(){let h=location.hash.replace("#",""); if(!/^p\d{8}/.test(h)){try{h=localStorage.getItem("ku-bali-plan")||"";}catch(e){h="";}} const m=h.match(/^p(\d{8})([012])([t012])(\d{1,2})-([A-Za-z0-9]+)$/); if(!m) return;
+  S.dep=`${m[1].slice(0,4)}-${m[1].slice(4,6)}-${m[1].slice(6)}`; S.sinH=m[2]; S.sinR=m[3]; S.T=+m[4]; const s=m[5]; S.days=[]; for(let i=0;i+2<s.length;i+=3) S.days.push({b:s[i],am:s[i+1]==="0"?"":s[i+1],pm:s[i+2]==="0"?"":s[i+2]});
+  // Länge folgt aus der Zahl der Bali-Tage im Code (alte Codes: immer 17 Tage)
+  const h0=+S.sinH, r0=S.sinR==="t"?0:+S.sinR; TOTAL=Math.max(TOT_MIN,Math.min(TOT_MAX,S.days.length+2+h0+r0));}
 const proj=p=>[(p.x-114.40)/(1.35)*600+20,(-p.y-8.03)/(.85)*290+20];
 const OUTLINE=[[114.43,-8.10],[114.55,-8.08],[114.75,-8.17],[114.95,-8.15],[115.10,-8.10],[115.25,-8.09],[115.40,-8.14],[115.55,-8.21],[115.71,-8.37],[115.62,-8.46],[115.50,-8.55],[115.35,-8.60],[115.26,-8.69],[115.23,-8.79],[115.20,-8.85],[115.12,-8.85],[115.06,-8.82],[115.10,-8.75],[115.15,-8.72],[115.10,-8.65],[114.95,-8.50],[114.75,-8.40],[114.60,-8.34],[114.45,-8.24]];
-function render(focusId){gpValidate(); renderPlan(); renderLegs(); renderLog(); renderCosts(); renderPlaces();
+function render(focusId){render.n=(render.n||0)+1; gpValidate(); renderPlan(); renderLegs(); renderLog(); renderCosts(); renderPlaces();
   if(focusId){const el=document.getElementById(focusId); if(el&&!el.disabled) el.focus({preventScroll:true});}
   if(!gpKeepHash()){try{history.replaceState(null,"","#"+code());}catch(e){} try{localStorage.setItem("ku-bali-plan",code());}catch(e){}}
   document.title="Kū – "+tName();}
 /* ===== Reisen: geplant und vergangen ===== */
 let TRIPS=[]; try{TRIPS=JSON.parse(localStorage.getItem("ku-trips")||"[]");}catch(e){}
 // Ältere Einträge hatten nur Name und Zeitraum: Dauer gilt dann als festes An- und Abreisedatum
-TRIPS=(Array.isArray(TRIPS)?TRIPS:[]).filter(t=>t&&t.id).map(t=>({id:t.id,name:String(t.name||"Reise"),mode:["fix","start","days"].includes(t.mode)?t.mode:"fix",from:t.from||"",to:t.to||"",days:+t.days||0,created:t.created||0}));
+TRIPS=(Array.isArray(TRIPS)?TRIPS:[]).filter(t=>t&&t.id).map(t=>({id:t.id,name:String(t.name||"Reise"),mode:["fix","start","days"].includes(t.mode)?t.mode:"fix",from:t.from||"",to:t.to||"",days:+t.days||0,created:t.created||0}))
+  // "Anreise und Tage" gibt es nicht mehr: wird zu Start- und Enddatum. "Nur Anzahl Tage" bleibt, bis Daten eingetragen sind.
+  .map(t=>{if(t.mode==="start"){if(t.from&&t.days>=1){const d=new Date(t.from+"T12:00:00"); d.setDate(d.getDate()+t.days-1); t.to=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; t.mode="fix";} else {t.mode="days"; t.from="";}} if(t.mode==="days"&&t.from&&t.to&&t.to>t.from) t.mode="fix"; return t;});
 const saveTrips=()=>{try{localStorage.setItem("ku-trips",JSON.stringify(TRIPS));}catch(e){}};
 let TRIPFORM=false;
 let CUR="bali-2027"; try{CUR=localStorage.getItem("ku-cur")||"bali-2027";}catch(e){}
@@ -1847,7 +1864,7 @@ function plFormHTML(p,isNew){const trips=allTrips(), where=isNew?[]:plWhere(p);
   h+=`<div id="plBali"${p.trip===PL_BALI?"":" hidden"}><label class="k-f k-wide" for="plf-breg"><span>Bali-Planer-Region</span><select class="k-sel" id="plf-breg" data-k="breg" aria-describedby="plBregH">${plBregOpts(p.breg)}</select></label>
     <p class="k-muted pl-hint" id="plBregH">Mit Region erscheint der Ausflug im Planer bei allen Tagen dort.</p></div>
     <span class="lbl" id="plDurL">Dauer</span><div class="opts pl-full" role="group" aria-labelledby="plDurL"><button type="button" class="opt" data-full="0" aria-pressed="${!p.full}">Halber Tag</button><button type="button" class="opt" data-full="1" aria-pressed="${!!p.full}">Ganzer Tag</button></div>
-    <label class="gp-check" for="plf-dive"><input type="checkbox" id="plf-dive"${p.dive?" checked":""}><span>Tauchgang<small>Bei Tauchreisen nicht am Tag vor dem Heimflug und am Abreisetag</small></span></label>
+    <label class="gp-check" for="plf-dive"><input type="checkbox" id="plf-dive"${p.dive?" checked":""}><span>Tauchgang<small>Bei Tauchreisen nicht in der Flugverbotszeit vor dem Heimflug</small></span></label>
     <div class="pl-where" id="plWhere">${plWhereHTML(p,where)}</div>`;
   h+=`<div id="plDelBox"></div><div class="k-acts pl-acts"><button type="submit" class="btn" id="plSave">${isNew?"Ausflug anlegen":"Speichern"}</button><button type="button" class="textbtn" id="plCancel">Abbrechen</button>${isNew?"":`<button type="button" class="textbtn pl-del" id="plDel">Löschen</button>`}</div></form>`;
   return h;}
@@ -2082,7 +2099,7 @@ function gpTrip(){return SHARED?SHARED.trip:(TRIPS.find(t=>t.id===CUR)||null);}
 function gpCleanSt(s){s=s||{}; return {ort:String(s.ort||""),region:String(s.region||""),land:String(s.land||""),code:String(s.code||"").toUpperCase().slice(0,4),
   nights:Math.max(1,Math.round(+s.nights||1)),mode:GP_MODES.includes(s.mode)?s.mode:"",h:s.h===""||s.h==null||isNaN(+s.h)?"":+s.h,dep:/^\d\d:\d\d$/.test(s.dep||"")?s.dep:"",note:String(s.note||"")};}
 function gpCleanPlan(s){s=s&&typeof s==="object"?s:{}; const b=s.back||{};
-  return {v:1,group:Math.max(1,Math.round(+s.group||1)),dive:!!s.dive,back:{mode:GP_MODES.includes(b.mode)?b.mode:"",h:b.h===""||b.h==null||isNaN(+b.h)?"":+b.h,dep:/^\d\d:\d\d$/.test(b.dep||"")?b.dep:""},
+  return {v:1,group:Math.max(1,Math.round(+s.group||1)),dive:!!s.dive,noFly:noFlyNorm(s.noFly),back:{mode:GP_MODES.includes(b.mode)?b.mode:"",h:b.h===""||b.h==null||isNaN(+b.h)?"":+b.h,dep:/^\d\d:\d\d$/.test(b.dep||"")?b.dep:""},
     st:Array.isArray(s.st)?s.st.map(gpCleanSt):[],days:Array.isArray(s.days)?s.days.map(d=>{const o={am:String((d&&d.am)??"R"),pm:String((d&&d.pm)??"R")}; ["fr","mi","ab"].forEach(m=>{if(d&&d[m]) o[m]=String(d[m]);}); return o;}):[]};}
 function gpLoad(id){if(GPS[id]) return GPS[id]; let s=null; try{s=JSON.parse(localStorage.getItem("ku-plan-"+id)||"null");}catch(e){} GPS[id]=gpCleanPlan(s); return GPS[id];}
 function gpSave(id){if(SHARED&&id===SHARED.trip.id) return; try{localStorage.setItem("ku-plan-"+id,JSON.stringify(GPS[id]));}catch(e){}}
@@ -2119,7 +2136,8 @@ function gpDayInfo(i){const P=gpPlan(), N=gpLen(gpTrip()), k=gpStOf(i), st=P.st[
   const dep=i===N-1, move=!dep&&(i===0||k!==prev); let amOpen=true, pmOpen=true, tr=0, arr=null, late=false;
   if(move&&st){tr=+st.h||0; const d=gpHour(st.dep); arr=d!=null?d+tr:null; if(tr>=2||(arr!=null&&arr>12)) amOpen=false; if(arr!=null&&arr>17){pmOpen=false; late=true;}}
   if(dep){pmOpen=false; const d=gpHour(P.back.dep); if(d!=null&&d<12) amOpen=false; tr=+P.back.h||0;}
-  return {kind:dep?"dep":move?"move":"stay",k,st,prev:prev>=0?P.st[prev]:null,tr,arr,late,amOpen,pmOpen,noDive:!!P.dive&&i>=N-2};}
+  const nf=noFlyBlock(P.dive,P.noFly,i,N-1);
+  return {kind:dep?"dep":move?"move":"stay",k,st,prev:prev>=0?P.st[prev]:null,tr,arr,late,amOpen,pmOpen,noDive:nf.noDive,noDivePm:nf.noDivePm};}
 function gpPlaces(){return SHARED?SHARED.places:PL.items.filter(p=>p.trip===CUR);}
 function gpPlace(id){if(!id||id==="R") return null; return gpPlaces().find(p=>p.id===id)||null;}
 function gpMatch(p,st){if(!st) return false; const o=gpLow(st.ort), r=gpLow(st.region);
@@ -2128,7 +2146,7 @@ const gpOptions=st=>gpPlaces().filter(p=>p.type!=="unterkunft"&&p.type!=="restau
 function gpAllowed(id,i,slot){if(id==="R") return [true,""]; const p=gpPlace(id), inf=gpDayInfo(i); if(!p) return [false,"nicht mehr da"];
   if(!gpMatch(p,inf.st)) return [false,"anderer Ort"];
   if(p.type==="restaurant") return [false,"Restaurant, beim Essen wählen"];
-  if(p.dive&&inf.noDive) return [false,"kein Tauchen vor dem Heimflug"];
+  if(p.dive&&(inf.noDive||(inf.noDivePm&&(slot==="pm"||p.full)))) return [false,"kein Tauchen vor dem Heimflug"];
   if(p.full&&slot==="pm") return [false,"ganztägig"];
   if(p.full&&!(inf.amOpen&&inf.pmOpen)) return [false,"braucht den ganzen Tag"];
   return [true,""];}
@@ -2161,7 +2179,7 @@ function gpStatus(){const t=gpTrip(), N=gpLen(t); if(!N) return "Dauer noch offe
   const cur=gpToday(); if(cur<1){const n=1-cur; return `Los geht's in ${n} ${n===1?"Tag":"Tagen"}, ${fmtLong(gpDate(1))}`;}
   if(cur>N) return "Die Reise ist vorbei. Schön war's.";
   const tl=gpTimeline()[cur-1]; return `Tag ${cur} von ${N}${tl?" · "+tl.toName:""}`;}
-function gpRangeTxt(t){const N=gpLen(t); if(!N) return t&&t.mode==="fix"&&t.from&&t.to&&t.to<t.from?"Das Ende liegt vor dem Beginn.":"Dauer noch offen";
+function gpRangeTxt(t){const N=gpLen(t); if(!N) return "Dauer noch offen"; // Fehler bei Start/Ende zeigt das Feld selbst
   let s=`${N} Tage · ${N-1} ${N-1===1?"Nacht":"Nächte"}`;
   if(gpDated(t)){const a=gpD(t.from), b=gpD(gpAdd(t.from,N-1)); s+=` · ${WD[a.getDay()]} ${fmtD(a)} – ${WD[b.getDay()]} ${fmtD(b)}${b.getFullYear()}`;} else s+=" · ohne Datum";
   return s;}
@@ -2191,7 +2209,7 @@ function gpPlanText(){const N=tTotal(), L=[`${tName()}, ${N} Tage${tGroup()>1?",
 /* ---- Wechsel der Reise ---- */
 function gpSwitch(id,o){o=o||{}; if(SHARED){SHARED=null; gpBanner();}
   CUR=TRIPS.some(t=>t.id===id)?id:PL_BALI; try{localStorage.setItem("ku-cur",CUR);}catch(e){}
-  GP_DRAFT=null; GP_ERR=[]; GP_DELST=-1; GP_DELTRIP=false; GP_OPEN.clear(); lgReload(); kReload();
+  GP_DRAFT=null; GP_ERR=[]; GP_DELST=-1; GP_DELTRIP=false; GP_OPEN.clear(); ECK_DERR=""; BALI_DD=null; lgReload(); kReload();
   RS_PASTE=null; GP_TAB=rsTabNorm(o.tab||null); GP_GOTO=o.day>=0?o.day:-1; if(GP_GOTO>=0&&(gpReady()||!gpOn())) GP_TAB="w"+rsWeekOf(GP_GOTO+1);
   closeSheet(); render(); show(o.view||"v-plan"); if(o.view&&o.view!=="v-plan"){GP_GOTO=-1; return;}
   if(GP_GOTO>=0){const el=document.getElementById("rsday-"+(GP_GOTO+1)); if(el){el.scrollIntoView({block:"start"}); window.scrollBy(0,-8);}}
@@ -2212,10 +2230,11 @@ function gpWireEmpty(root){root.querySelectorAll("[data-gpgo]").forEach(b=>b.onc
 /* ---- Meine Reise: Eckdaten (Entwurf mit Speichern) ---- */
 function gpDraftFromSaved(){const t=gpTrip()||{}, P=gpPlan(), N=gpLen(t);
   const st=P.st.length?P.st.map(s=>({...s})):[gpCleanSt({nights:Math.max(1,N-1||1)})];
-  const mode=t.mode==="days"?"days":"fix", to=t.mode==="fix"?(t.to||""):t.mode==="start"&&t.from&&N?gpAdd(t.from,N-1):"";
-  return {name:t.name||"",mode,from:mode==="days"?"":t.from||"",to,days:N||t.days||"",group:P.group,dive:P.dive,back:{...P.back},st};}
+  const dated=t.mode!=="days"&&!!t.from, to=!dated?"":t.mode==="fix"?(t.to||""):N?gpAdd(t.from,N-1):"";
+  return {name:t.name||"",mode:t.mode==="days"?"days":"fix",from:dated?t.from:"",to,days:N||t.days||"",group:P.group,dive:P.dive,noFly:P.noFly,back:{...P.back},st};}
 const gpDirty=()=>!!GP_DRAFT&&JSON.stringify(GP_DRAFT)!==JSON.stringify(gpDraftFromSaved());
-function gpDraftTrip(){const d=GP_DRAFT; return {mode:d.mode,from:d.from,to:d.to,days:d.days};}
+// Ohne Datum (alte Reisen "nur Anzahl Tage") zählt weiter die Zahl der Tage, sonst Start- und Enddatum
+function gpDraftTrip(){const d=GP_DRAFT; if(d.mode==="days"&&!d.from&&!d.to) return {mode:"days",from:"",to:"",days:d.days}; return {mode:"fix",from:d.from,to:d.to,days:0};}
 function gpNightStat(){const d=GP_DRAFT, N=gpLen(gpDraftTrip()), sum=d.st.reduce((a,s)=>a+s.nights,0);
   if(!N) return ["warn","Leg zuerst die Dauer fest, dann passen die Nächte."];
   const need=N-1, diff=need-sum;
@@ -2223,17 +2242,16 @@ function gpNightStat(){const d=GP_DRAFT, N=gpLen(gpDraftTrip()), sum=d.st.reduce
   return ["warn",diff>0?`${sum} von ${need} Nächten verteilt. Noch ${diff} ${diff===1?"Nacht":"Nächte"} offen.`:`${sum} von ${need} Nächten verteilt. ${-diff} ${diff===-1?"Nacht":"Nächte"} zu viel.`];}
 function gpDatalists(){const vals=k=>plUniq([...PL.items.map(p=>p[k==="ort"?"stadt":k]),...(GP_DRAFT?GP_DRAFT.st.map(s=>s[k]):[])]);
   return ["ort","region","land"].map(k=>`<datalist id="gpDl-${k}">`+vals(k).map(v=>`<option value="${gE(v)}">`).join("")+`</datalist>`).join("");}
-function gpRahmenHTML(){if(!GP_DRAFT) GP_DRAFT=gpDraftFromSaved(); const d=GP_DRAFT, t=gpTrip(), [nc,nt]=gpNightStat(), err=GP_ERR;
+function gpRahmenHTML(){if(!GP_DRAFT){GP_DRAFT=gpDraftFromSaved(); GP_LASTN=gpLen(gpDraftTrip());} const d=GP_DRAFT, t=gpTrip(), [nc,nt]=gpNightStat(), err=GP_ERR;
   let h=`<div class="sec"><h2 id="gp-setup-h">Eckdaten</h2></div>`+rsPendHTML();
   if(err.length) h+=`<div class="box k-alert gp-errs" role="alert" id="gp-errs"><p class="note">Speichern geht noch nicht:</p><ul>`+err.map(e=>`<li>${gE(e.m)}</li>`).join("")+`</ul></div>`;
-  h+=`<div class="box">${gpIn("gp-name","Name der Reise",d.name,{cls:"k-wide",attrs:'data-d="name"'})}${rsLandHTML(rsEck(CUR),false)}
-    <div class="k-fs"><span class="lbl" id="gpDurL">Dauer</span><div class="opts" role="group" aria-labelledby="gpDurL">`+[["fix","Feste Daten"],["days","Flexibel"]].map(([k,n])=>`<button type="button" class="opt" id="gpdur-${k}" data-dur="${k}" aria-pressed="${d.mode===k}">${n}</button>`).join("")+`</div></div><div class="k-line">`;
-  if(d.mode==="fix") h+=gpIn("gp-from","Anreise",d.from,{attrs:'type="date" data-d="from"'})+gpIn("gp-to","Abreise",d.to,{attrs:'type="date" data-d="to"'});
-  else if(d.mode==="start") h+=gpIn("gp-from","Anreise",d.from,{attrs:'type="date" data-d="from"'})+gpIn("gp-days","Anzahl Tage",d.days,{cls:"gp-num",attrs:'type="number" min="2" max="365" inputmode="numeric" data-d="days"'});
-  else h+=gpIn("gp-days","Anzahl Tage",d.days,{cls:"gp-num",attrs:'type="number" min="2" max="365" inputmode="numeric" data-d="days"'});
-  h+=`</div><p class="gp-derived" id="gp-derived" aria-live="polite">${gE(gpRangeTxt(gpDraftTrip()))}</p>${d.mode==="days"?`<p class="hint" style="margin-top:-8px">Ohne Datum zeigt der Plan Tag 1, Tag 2 und so weiter. Daten kannst du später ergänzen, der Plan bleibt.</p>${rsFlexHTML(rsEck(CUR))}`:""}
-    <div class="field"><span>Reisende</span>${gpStepper("gpgrp",d.group,"Reisende",1,20,d.group===1?"Person":"Personen")}<p class="hint">Pauschale Kosten werden durch die Reisenden geteilt.</p></div>
-    <label class="gp-check" for="gp-dive"><input type="checkbox" id="gp-dive"${d.dive?" checked":""}><span>Tauchreise<small>Kein Tauchgang am Tag vor dem Heimflug und am Abreisetag</small></span></label></div>`;
+  const E=rsEck(CUR), dated=!!(d.from&&d.to);
+  h+=`<div class="box">${gpIn("gp-name","Name der Reise",d.name,{cls:"k-wide",attrs:'data-d="name"'})}`
+    +eckDatesHTML(d.from,d.to,{idF:"gp-from",idT:"gp-to",err:ECK_DERR,range:gpRangeTxt(gpDraftTrip()),mark:eckFlexMark(E),
+      hint:dated?"Verschiebst du den Start, wandert das Ende mit. Der Tagesplan bleibt nach Tag 1, Tag 2 und so weiter erhalten."
+        :"Trag Start- und Enddatum ein."+(d.mode==="days"&&+d.days>=2?` Bis dahin zeigt der Plan Tag 1 bis ${+d.days}.`:"")})
+    +eckDiveHTML(d.dive,d.noFly)+eckFlexHTML(E)+rsLandHTML(E,false)
+    +`<div class="field" style="margin-bottom:0"><span>Reisende</span>${gpStepper("gpgrp",d.group,"Reisende",1,20,d.group===1?"Person":"Personen")}<p class="hint">Pauschale Kosten werden durch die Reisenden geteilt.</p></div></div>`;
   h+=`<div class="sec"><h2>Etappen</h2></div><p class="lede">Wo du übernachtest, in der Reihenfolge der Reise. Die Nächte müssen zur Dauer passen. Einzelne Nächte verschiebst du auch in den Wochen bei Übernachtung.</p>
     <p class="gp-nstat gp-${nc}" id="gp-nstat" aria-live="polite">${nt}</p>`;
   d.st.forEach((s,k)=>{const nm=s.ort.trim()||"ohne Ort", e=err.filter(x=>x.k===k);
@@ -2258,7 +2276,7 @@ function gpRahmenHTML(){if(!GP_DRAFT) GP_DRAFT=gpDraftFromSaved(); const d=GP_DR
     :`<button type="button" class="textbtn" id="gp-deltrip">Reise löschen</button>`}</div>`;
   return h;}
 function gpRahmenRO(){const t=gpTrip(), P=gpPlan();
-  let h=`<div class="sec"><h2 id="gp-setup-h">Reise</h2></div><div class="box"><p class="gp-derived" style="margin-top:0">${gE(gpRangeTxt(t))}</p><p class="hint">${P.group} ${P.group===1?"Person":"Reisende"}${P.dive?" · Tauchreise":""}</p></div>`;
+  let h=`<div class="sec"><h2 id="gp-setup-h">Reise</h2></div><div class="box"><p class="gp-derived" style="margin-top:0">${gE(gpRangeTxt(t))}</p><p class="hint">${P.group} ${P.group===1?"Person":"Reisende"}${P.dive?` · Tauchreise, Flugverbot ${P.noFly} h`:""}</p></div>`;
   h+=`<div class="sec"><h2>Etappen</h2></div><div class="box double"><table class="ledger"><thead><tr><th>Ab</th><th>Code</th><th>Ort</th><th style="text-align:right">Nächte</th></tr></thead><tbody>`+
     P.st.map((s,k)=>`<tr><td>${gpDayLbl(gpFirstDay(k))}</td><td class="code">${gE(gpCode(s))}</td><td>${gE(s.ort)}${s.mode?`<small class="gp-sub">${gE(s.mode)}${s.h?", ca. "+fmtH(+s.h):""}</small>`:""}</td><td style="text-align:right">${s.nights}</td></tr>`).join("")+`</tbody></table></div>`;
   return h;}
@@ -2268,14 +2286,18 @@ function gpReadField(el){const k=el.dataset.s, f=el.dataset.f, b=el.dataset.b, d
   else if(b) GP_DRAFT.back[b]=b==="h"?num(el.value):el.value;
   else if(k!==undefined&&f){const s=GP_DRAFT.st[+k]; s[f]=f==="h"?num(el.value):f==="code"?el.value.toUpperCase().replace(/[^A-ZÄÖÜ0-9]/g,"").slice(0,4):el.value;
     if(f==="ort"){const n=document.getElementById("gpst-n-"+k); if(n) n.textContent=el.value.trim()||"ohne Ort"; const c=document.getElementById(`gps-${k}-code`); if(c) c.placeholder=gpCode({ort:el.value});}}}
-function gpRefreshInfo(){const d=document.getElementById("gp-derived"); if(d) d.textContent=gpRangeTxt(gpDraftTrip());
+function gpRefreshInfo(){eckDerived(gpRangeTxt(gpDraftTrip()),eckFlexMark(rsEck(CUR)));
   const ns=document.getElementById("gp-nstat"); if(ns){const [c,tx]=gpNightStat(); ns.textContent=tx; ns.className="gp-nstat gp-"+c;}
   const dirty=document.getElementById("gp-dirty"), sv=document.querySelector(".gp-save");
   if(!dirty&&sv&&gpDirty()) sv.insertAdjacentHTML("beforeend",`<span class="k-muted" id="gp-dirty">Noch nicht gespeichert</span>`);}
 function gpWireEck(root){
-  const dv=document.getElementById("gp-dive"); if(dv) dv.onchange=()=>{GP_DRAFT.dive=dv.checked; gpRefreshInfo();};
-  root.querySelectorAll("[data-dur]").forEach(b=>b.onclick=()=>{const d=GP_DRAFT, N=gpLen(gpDraftTrip()), m=b.dataset.dur; if(m===d.mode) return;
-    d.mode=m; if(N){d.days=N; if(m==="fix"&&d.from) d.to=gpAdd(d.from,N-1);} if(m!=="fix") d.to=""; if(m==="days") d.from=""; render(b.id);});
+  root.querySelectorAll("[data-dive]").forEach(b=>b.onclick=()=>{const on=b.dataset.dive==="1"; if(GP_DRAFT.dive===on) return; GP_DRAFT.dive=on; render(b.id);});
+  const nf=document.getElementById("eck-nofly"); if(nf) nf.onchange=()=>{GP_DRAFT.noFly=noFlyNorm(nf.value); render("eck-nofly");};
+  eckWireDates({get:()=>GP_DRAFT,len:()=>eckLen(GP_DRAFT)||GP_LASTN,refresh:gpRefreshInfo,err:d=>eckRangeErr(d),
+    commit:()=>{const d=GP_DRAFT; if(!d||!gpOn()) return false; const err=eckRangeErr(d); if(err){ECK_DERR=err; eckShowErr(err); return false;}
+      if(ECK_DERR){ECK_DERR=""; eckShowErr("");} const N=eckLen(d); if(!N||N===GP_LASTN) return false;
+      // Passten die Etappen zur alten Dauer, wandern die Nächte mit (wie beim Übernehmen eines KI-Vorschlags)
+      const sum=d.st.reduce((a,s)=>a+s.nights,0); if(GP_LASTN<2||sum===GP_LASTN-1) rsFitNights(d.st,N-1); GP_LASTN=N; return true;}});
   root.querySelectorAll("[data-step]").forEach(b=>b.onclick=()=>{const id=b.dataset.step, dd=+b.dataset.d;
     if(id==="gpgrp") GP_DRAFT.group=Math.max(1,Math.min(20,GP_DRAFT.group+dd));
     else {const k=+id.split("-")[1], s=GP_DRAFT.st[k]; s.nights=Math.max(1,s.nights+dd);}
@@ -2287,16 +2309,17 @@ function gpWireEck(root){
   root.querySelectorAll("[data-askst]").forEach(b=>b.onclick=()=>{GP_DELST=+b.dataset.askst; render("gpdq-"+GP_DELST);});
   root.querySelectorAll("[data-keepst]").forEach(b=>b.onclick=()=>{const k=+b.dataset.keepst; GP_DELST=-1; render("gpdel-"+k);});
   root.querySelectorAll("[data-delst]").forEach(b=>b.onclick=()=>{const k=+b.dataset.delst, nm=GP_DRAFT.st[k].ort.trim()||"Etappe "+(k+1); GP_DRAFT.st.splice(k,1); GP_DELST=-1; render("gp-addst"); toast(`„${nm}“ entfernt. Speichern nicht vergessen.`);});
-  const rs=document.getElementById("gp-reset"); if(rs) rs.onclick=()=>{GP_DRAFT=null; GP_ERR=[]; render("gp-save"); toast("Änderungen verworfen.");};
+  const rs=document.getElementById("gp-reset"); if(rs) rs.onclick=()=>{GP_DRAFT=null; GP_ERR=[]; ECK_DERR=""; render("gp-save"); toast("Änderungen verworfen.");};
   document.getElementById("gp-save").onclick=gpSaveRahmen;
   const dt=document.getElementById("gp-deltrip"); if(dt) dt.onclick=()=>{GP_DELTRIP=true; render("gpdtq");};
   const dn=document.getElementById("gp-deltrip-no"); if(dn) dn.onclick=()=>{GP_DELTRIP=false; render("gp-deltrip");};
   const dy=document.getElementById("gp-deltrip-yes"); if(dy) dy.onclick=gpDeleteTrip;}
 function gpSaveRahmen(){const d=GP_DRAFT, E=[]; d.name=String(d.name||"").trim();
   if(!d.name) E.push({m:"Gib der Reise einen Namen.",id:"gp-name"});
-  if(d.mode==="fix"){if(!d.from||!d.to) E.push({m:"Trag An- und Abreise ein.",id:d.from?"gp-to":"gp-from"}); else if(d.to<=d.from) E.push({m:d.to<d.from?"Die Abreise liegt vor der Anreise. Prüf die Daten.":"Die Reise braucht mindestens eine Nacht.",id:"gp-to"});}
-  else {if(d.mode==="start"&&!d.from) E.push({m:"Trag die Anreise ein, oder wähl „Nur Anzahl Tage“.",id:"gp-from"});
-    if(!(+d.days>=2&&+d.days<=365)) E.push({m:"Die Reise braucht 2 bis 365 Tage.",id:"gp-days"});}
+  const undated=d.mode==="days"&&!d.from&&!d.to&&+d.days>=2;
+  if(!undated){if(!d.from||!d.to) E.push({m:"Trag Start- und Enddatum ein.",id:d.from?"gp-to":"gp-from"});
+    else if(d.to<=d.from) E.push({m:d.to<d.from?"Das Enddatum liegt vor dem Startdatum.":"Die Reise braucht mindestens eine Nacht.",id:"gp-to"});
+    else if(eckLen(d)>365) E.push({m:"Die Reise darf höchstens 365 Tage dauern.",id:"gp-to"});}
   d.st.forEach((s,k)=>{if(!s.ort.trim()) E.push({m:`Etappe ${k+1} braucht einen Ort.`,id:`gps-${k}-ort`,k,f:"ort"});
     if(s.h!==""&&(typeof s.h!=="number"||s.h<0||s.h>72)) E.push({m:`Fahrzeit bei Etappe ${k+1}: trag Stunden als Zahl ein, z. B. 2,5.`,id:`gps-${k}-h`,k,f:"h"});});
   if(d.back.h!==""&&(typeof d.back.h!=="number"||d.back.h<0||d.back.h>72)) E.push({m:"Fahrzeit der Heimreise: trag Stunden als Zahl ein, z. B. 2,5.",id:"gpb-h"});
@@ -2306,11 +2329,10 @@ function gpSaveRahmen(){const d=GP_DRAFT, E=[]; d.name=String(d.name||"").trim()
   if(E.length){render(); const el=document.getElementById(E[0].id), box=document.getElementById("gp-errs"); if(box) box.scrollIntoView({block:"start"});
     if(el){if(!/INPUT|SELECT|BUTTON|TEXTAREA/.test(el.tagName)) el.tabIndex=-1; el.focus({preventScroll:true});} toast("Bitte prüf die markierten Angaben."); return;}
   const t=TRIPS.find(x=>x.id===CUR); if(!t) return;
-  Object.assign(t,{name:d.name,mode:d.mode,from:d.mode==="days"?"":d.from,days:d.mode==="fix"?N:+d.days,to:d.mode==="days"?"":d.mode==="fix"?d.to:gpAdd(d.from,+d.days-1)});
-  if(d.mode==="days") t.from="";
-  saveTrips(); const P=gpLoad(CUR); P.group=d.group; P.dive=d.dive; P.back={...d.back}; P.st=d.st.map(gpCleanSt); gpSave(CUR);
+  if(undated) Object.assign(t,{name:d.name,mode:"days",from:"",to:"",days:+d.days}); else Object.assign(t,{name:d.name,mode:"fix",from:d.from,to:d.to,days:N});
+  saveTrips(); const P=gpLoad(CUR); P.group=d.group; P.dive=d.dive; P.noFly=noFlyNorm(d.noFly); P.back={...d.back}; P.st=d.st.map(gpCleanSt); gpSave(CUR);
   if(K.seeded) kReseed();
-  GP_DRAFT=null; GP_ERR=[]; render("gp-save"); toast("Eckdaten gespeichert.");}
+  GP_DRAFT=null; GP_ERR=[]; ECK_DERR=""; render("gp-save"); toast("Eckdaten gespeichert.");}
 function gpDeleteTrip(){const t=TRIPS.find(x=>x.id===CUR); if(!t) return; const name=t.name, id=t.id;
   Object.values(LOG).forEach(e=>{(e.imgs||[]).forEach(x=>{try{LGDB.del(x).catch(()=>{});}catch(er){}}); Object.values(e.slots||{}).forEach(o=>(o.imgs||[]).forEach(x=>{try{LGDB.del(x).catch(()=>{});}catch(er){}}));});
   (K.items||[]).forEach(it=>(it.files||[]).forEach(f=>kDel(f.id)));
@@ -2367,7 +2389,7 @@ function gpPayloadFrom(t,P,places,N){const idx=new Map(), pl=[];
   const ref=v=>{if(!v) return ""; if(v==="R") return "R"; const p=places(v); if(!p) return "R"; if(!idx.has(p.id)){idx.set(p.id,pl.length); pl.push([...GP_PF.map(k=>p[k]||""),p.cost.a===""?"":p.cost.a,p.cost.c,p.cost.per==="pauschal"?1:0,p.full?1:0,p.dive?1:0]);} return idx.get(p.id);};
   const mref=v=>!v||v==="I"||v==="O"?(v||""):(()=>{const r=ref(v); return r==="R"?"O":r;})();
   const d=[]; for(let i=0;i<N;i++){const x=P.days[i]||{am:"",pm:""}; d.push([ref(x.am),ref(x.pm),mref(x.fr),mref(x.mi),mref(x.ab)]);}
-  return {v:1,n:t.name,m:t.mode,f:t.mode==="days"?"":t.from||"",dn:N,g:P.group,dv:P.dive?1:0,b:[P.back.mode,P.back.h,P.back.dep],
+  return {v:1,n:t.name,m:t.mode,f:t.mode==="days"?"":t.from||"",dn:N,g:P.group,dv:P.dive?noFlyNorm(P.noFly):0,b:[P.back.mode,P.back.h,P.back.dep],
     s:P.st.map(s=>[s.ort,s.region,s.land,s.nights,s.mode,s.h,s.dep,s.note,s.code]),d,p:pl};}
 function gpBaliPayload(){const {h,r,B}=nights(), st=[], days=[];
   const push=(ort,region,land,n,mode,hh,code)=>{const L=st[st.length-1]; if(L&&L.ort===ort){L.nights+=n; return;} st.push({ort,region,land,nights:n,mode,h:hh,dep:"",note:"",code});};
@@ -2379,7 +2401,7 @@ function gpBaliPayload(){const {h,r,B}=nights(), st=[], days=[];
   for(let i=0;i<TOTAL;i++) days.push({am:"",pm:""});
   buildTimeline().forEach(t=>{if(t.bi===undefined) return; const d=S.days[t.bi]; days[t.day-1]={am:d.am||"",pm:d.pm||""};});
   for(let day=1;day<=TOTAL;day++) if(rsBaliCtx(day)) RS_MEALS.forEach(([m])=>{days[day-1][m]=rsMealVal(day,m);});
-  const P={group:gpLoad(PL_BALI).group,dive:true,back:{mode:"Zug",h:"",dep:""},st,days};
+  const P={group:gpLoad(PL_BALI).group,dive:baliDive().dive,noFly:baliDive().noFly,back:{mode:"Zug",h:"",dep:""},st,days};
   const look=v=>{if(String(v).length>1) return plById(v)||null; const A=ACT[v]; return A&&A.pl?plById(A.pl):null;};
   return gpPayloadFrom({name:"Bali 2027",mode:"start",from:S.dep},P,look,TOTAL);}
 function gpPayload(){if(!gpOn()) return gpBaliPayload(); return gpPayloadFrom(gpTrip(),gpPlan(),gpPlace,gpLen(gpTrip()));}
@@ -2399,7 +2421,7 @@ function gpFromPayload(o){if(!o||o.v!==1||!Array.isArray(o.s)) throw new Error("
   const mref=v=>v===""||v==null?"":v==="I"||v==="O"?v:places[+v]?places[+v].id:"O";
   const N=Math.max(0,+o.dn||0), mode=["fix","start","days"].includes(o.m)?o.m:"days", from=o.f||"";
   const trip={id:"shared",name:String(o.n||"Geteilte Reise"),mode,from:mode==="days"?"":from,days:N,to:from&&mode!=="days"?gpAdd(from,N-1):""};
-  const plan=gpCleanPlan({group:o.g,dive:!!o.dv,back:{mode:(o.b||[])[0],h:(o.b||[])[1],dep:(o.b||[])[2]},
+  const plan=gpCleanPlan({group:o.g,dive:!!o.dv,noFly:+o.dv>1?+o.dv:24,back:{mode:(o.b||[])[0],h:(o.b||[])[1],dep:(o.b||[])[2]},
     st:o.s.map(a=>({ort:a[0],region:a[1],land:a[2],nights:a[3],mode:a[4],h:a[5],dep:a[6],note:a[7],code:a[8]})),days:(o.d||[]).map(x=>{const o2={am:ref(x[0]),pm:ref(x[1])}; ["fr","mi","ab"].forEach((m,j)=>{const v=mref(x[2+j]); if(v) o2[m]=v;}); return o2;})});
   return {by:String(o.by||""),trip,plan,places};}
 let GP_LINK="";
@@ -2461,8 +2483,41 @@ let RS_INFOTAB="geografie", RS_PEND=null, RS_PASTE=null, RS_SH=null;
 const rsIso=v=>/^\d{4}-\d\d-\d\d$/.test(v||"")&&!isNaN(new Date(v+"T12:00:00"))?v:"";
 const rsTid=()=>SHARED?"shared":CUR;
 function rsEck(id){id=id||rsTid(); let o=null; try{o=JSON.parse(localStorage.getItem("ku-eck-"+id)||"null");}catch(e){} o=o&&typeof o==="object"?o:{}; const bali=id===PL_BALI;
-  return {land:bali?"Indonesien":String(o.land||""),region:bali?"Bali":String(o.region||""),flex:!!o.flex,wFrom:rsIso(o.wFrom),wTo:rsIso(o.wTo),home:o.home==null?"München (MUC)":String(o.home),stop:String(o.stop||"")};}
-function rsEckSave(id,o){if(id==="shared") return; try{localStorage.setItem("ku-eck-"+id,JSON.stringify(o));}catch(e){}}
+  return {land:bali?"Indonesien":String(o.land||""),region:bali?"Bali":String(o.region||""),flex:!!o.flex,wFrom:rsIso(o.wFrom),wTo:rsIso(o.wTo),home:o.home==null?"München (MUC)":String(o.home),stop:String(o.stop||""),
+    spiel:ECK_SPIEL.includes(+o.spiel)?+o.spiel:3,dive:o.dive==null?bali:!!o.dive,noFly:noFlyNorm(o.noFly)};}
+function rsEckSave(id,o){if(id===PL_BALI) BALI_DC=null; if(id==="shared") return; try{localStorage.setItem("ku-eck-"+id,JSON.stringify(o));}catch(e){}}
+
+/* ---------- Eckdaten-Bausteine für alle Reisen: Tauchreise, Flugverbot, Reisedaten fix/flexibel ----------
+   Flugverbot nach dem letzten Tauchgang: bis 18 h ist am Tag vor der Abreise nur der Nachmittag gesperrt,
+   24 h sperrt den ganzen Tag davor, 48 h die zwei Tage davor. Der Abreisetag ist immer tauchfrei. */
+const ECK_SPIEL=[1,2,3,7,14];
+function noFlyNorm(v){v=+v; return [12,18,24,48].includes(v)?v:24;}
+function noFlyBlock(dive,noFly,i,dep){if(!dive) return {noDive:false,noDivePm:false}; const k=dep-i, h=noFlyNorm(noFly);
+  if(k<=0) return {noDive:true,noDivePm:true};
+  if(h>=48) return {noDive:k<=2,noDivePm:k<=2};
+  if(h>=24) return {noDive:k===1,noDivePm:k===1};
+  return {noDive:false,noDivePm:k===1};}
+function noFlyHint(h){h=noFlyNorm(h); return h>=48?"Am Abreisetag und in den 2 Tagen davor plant die App keine Tauchgänge.":h>=24?"Am Abreisetag und am Tag davor plant die App keine Tauchgänge.":"Am Abreisetag und am Nachmittag davor plant die App keine Tauchgänge.";}
+function eckFlexMark(E){return E&&E.flex?`Daten noch flexibel (± ${E.spiel} ${E.spiel===1?"Tag":"Tage"})`:"";}
+function eckDatesHTML(from,to,o){const err=o.err||"";
+  return `<div class="k-line eck-dates">
+    <label class="k-f eck-date" for="${o.idF}"><span>Startdatum</span><input type="date" id="${o.idF}" data-date="from" value="${from||""}" aria-describedby="eck-derr"></label>
+    <label class="k-f eck-date" for="${o.idT}"><span>Enddatum</span><input type="date" id="${o.idT}" data-date="to" value="${to||""}"${err?' aria-invalid="true"':""} aria-describedby="eck-derr"></label></div>
+  <p class="k-err" id="eck-derr" role="alert"${err?"":" hidden"}>${K_WARN}<span>${kEsc(err)}</span></p>
+  <p class="gp-derived" id="gp-derived" aria-live="polite">${kEsc(o.range)}${o.mark?`<span class="eck-mark" id="eck-mark">${kEsc(o.mark)}</span>`:""}</p>${o.hint?`<p class="hint eck-dhint">${o.hint}</p>`:""}`;}
+function eckDiveHTML(dive,noFly){
+  return `<div class="k-fs"><span class="lbl" id="eckDiveL">Tauchreise</span><div class="opts" role="group" aria-labelledby="eckDiveL"><button type="button" class="opt eck-yn" id="eckdive-1" data-dive="1" aria-pressed="${!!dive}">Ja</button><button type="button" class="opt eck-yn" id="eckdive-0" data-dive="0" aria-pressed="${!dive}">Nein</button></div></div>`+
+    (dive?`<div class="eck-sub"><label class="k-f" for="eck-nofly"><span>Flugverbot nach dem letzten Tauchgang</span><select class="k-sel" id="eck-nofly">${[12,18,24,48].map(h=>`<option value="${h}"${h===noFlyNorm(noFly)?" selected":""}>${h} h${h===24?" (Standard)":""}</option>`).join("")}</select></label><p class="hint" id="eck-noflyhint">${noFlyHint(noFly)}</p></div>`:"");}
+function eckFlexHTML(E){
+  let s=`<div class="k-fs"><span class="lbl" id="eckFlexL">Reisedaten</span><div class="opts" role="group" aria-labelledby="eckFlexL"><button type="button" class="opt" id="eckflex-0" data-flex="0" aria-pressed="${!E.flex}">Fix</button><button type="button" class="opt" id="eckflex-1" data-flex="1" aria-pressed="${E.flex}">Noch flexibel</button></div></div>`;
+  if(!E.flex) return s;
+  return s+`<div class="eck-sub"><div class="k-line">
+    <label class="k-f eck-spiel" for="rs-spiel"><span>Spielraum</span><select class="k-sel" id="rs-spiel" data-eck="spiel">${ECK_SPIEL.map(n=>`<option value="${n}"${n===E.spiel?" selected":""}>± ${n} ${n===1?"Tag":"Tage"}</option>`).join("")}</select></label>
+    <label class="k-f k-grow" for="rs-home"><span>Abflug von (optional)</span><input id="rs-home" data-eck="home" value="${kEsc(E.home)}" autocomplete="off"></label></div>
+  <label class="k-f k-wide" for="rs-stop"><span>Wunsch für Zwischenstopp (optional)</span><input id="rs-stop" data-eck="stop" value="${kEsc(E.stop)}" autocomplete="off" placeholder="z. B. lieber direkt"></label>
+  <div class="k-acts"><button type="button" class="k-btn2" id="rsAskDates">Günstigste Reisedaten anfragen</button><button type="button" class="textbtn" id="rsPasteDates">Antwort einfügen</button></div>
+  <p class="k-muted pl-hint">Schickt Start, Ende, Spielraum und Abflughafen an eine KI. Ihre Antwort teilst du mit der App oder kopierst sie und tippst auf „Antwort einfügen“.</p>
+  ${RS_PASTE==="dates"?rsPasteBox():""}</div>`;}
 function rsInfo(id){let o=null; try{o=JSON.parse(localStorage.getItem("ku-info-"+id)||"null");}catch(e){} return o&&typeof o==="object"?o:{};}
 function rsInfoSave(id,o){try{localStorage.setItem("ku-info-"+id,JSON.stringify(o));}catch(e){}}
 function rsWhere(id){id=id||rsTid(); const E=rsEck(id); let land=E.land;
@@ -2538,38 +2593,29 @@ function rsLandHTML(E,fixed){return `<div class="k-line">
     <label class="k-f k-grow" for="rs-land"><span>Land</span><input id="rs-land" data-eck="land" list="rsDl-land" value="${kEsc(E.land)}" autocomplete="off"${fixed?" disabled":""}></label>
     <label class="k-f k-grow" for="rs-region"><span>Region (optional)</span><input id="rs-region" data-eck="region" value="${kEsc(E.region)}" autocomplete="off"${fixed?" disabled":' placeholder="z. B. Algarve"'}></label></div>
   ${fixed?`<p class="hint rs-fixhint">Bei Bali fest.</p>`:""}<datalist id="rsDl-land">${RS_LANDS.map(l=>`<option value="${l}">`).join("")}</datalist>`;}
-function rsWinErr(E){return E.wFrom&&E.wTo&&E.wTo<E.wFrom?"Spätestens liegt vor frühestens. Prüf den Zeitraum.":"";}
-function rsFlexHTML(E){const err=rsWinErr(E);
-  return `<span class="lbl" id="rsWinL">Zeitraum, je nach Flugpreis (optional)</span><div class="k-line" role="group" aria-labelledby="rsWinL">
-    <label class="k-f k-grow" for="rs-wfrom"><span>Frühestens los</span><input type="date" id="rs-wfrom" data-eck="wFrom" value="${E.wFrom}"></label>
-    <label class="k-f k-grow" for="rs-wto"><span>Spätestens zurück</span><input type="date" id="rs-wto" data-eck="wTo" value="${E.wTo}"${err?' aria-invalid="true"':""} aria-describedby="rs-werr"></label></div>
-  <p class="k-err" id="rs-werr"${err?"":" hidden"}>${K_WARN}<span>${err}</span></p>
-  <div class="k-line"><label class="k-f k-grow" for="rs-home"><span>Abflug von</span><input id="rs-home" data-eck="home" value="${kEsc(E.home)}" autocomplete="off"></label></div>
-  <label class="k-f k-wide" for="rs-stop"><span>Wunsch zum Zwischenstopp</span><input id="rs-stop" data-eck="stop" value="${kEsc(E.stop)}" autocomplete="off" placeholder="z. B. lieber direkt, oder gern 1 Nacht Singapur"></label>
-  <div class="k-acts"><button type="button" class="k-btn2" id="rsAskDates">Günstigste Reisedaten anfragen</button><button type="button" class="textbtn" id="rsPasteDates">Antwort einfügen</button></div>
-  <p class="k-muted pl-hint">Schickt Zeitraum, Dauer und Abflughafen an Claude, ChatGPT oder eine andere KI. Die Antwort teilst du danach mit Kū oder kopierst sie und tippst auf „Antwort einfügen“.</p>
-  ${RS_PASTE==="dates"?rsPasteBox():""}`;}
 function rsDatesPrompt(){const id=CUR, bali=id===PL_BALI, E=rsEck(id), t=bali?allTrips()[0]:gpTrip();
-  const N=bali?TOTAL:gpLen(GP_DRAFT?gpDraftTrip():t), group=bali?gpLoad(PL_BALI).group:(GP_DRAFT?GP_DRAFT.group:gpPlan().group);
+  let from, to;
+  if(bali){from=S.dep; to=isoOf(dayDate(TOTAL));}
+  else {const dt=GP_DRAFT?gpDraftTrip():t; from=dt&&dt.mode==="fix"?dt.from:""; to=dt&&dt.mode==="fix"?dt.to:"";}
+  if(!from||!to||to<=from) return {err:"Trag zuerst Start- und Enddatum ein.",focus:bali?"b-from":"gp-from"};
+  const N=Math.round((gpD(to)-gpD(from))/864e5)+1, sp=E.spiel, group=bali?gpLoad(PL_BALI).group:(GP_DRAFT?GP_DRAFT.group:gpPlan().group);
   let where=rsWhere(id); if(!where&&!bali){const P=GP_DRAFT||gpPlan(); where=P.st.map(s=>s.ort).filter(Boolean).join(", ");}
   if(!where) return {err:"Trag zuerst das Land ein.",focus:"rs-land"};
-  if(!N||N<2) return {err:"Trag zuerst die Anzahl Tage ein.",focus:"gp-days"};
-  if(rsWinErr(E)) return {err:rsWinErr(E),focus:"rs-wto"};
   const name=bali?"Bali 2027":((GP_DRAFT&&GP_DRAFT.name)||t.name);
-  const win=E.wFrom||E.wTo?[E.wFrom?"frühestens los am "+rsLongD(E.wFrom):"",E.wTo?"spätestens zurück am "+rsLongD(E.wTo):""].filter(Boolean).join(", "):"offen, schlag mir gute Monate vor";
   const txt=`Ich suche für meine Reise „${name}“ nach ${where} die günstigsten und besten Reisedaten.
 
+- Geplant: ${rsLongD(from)} bis ${rsLongD(to)}, ${N} Tage, also ${N-1} Nächte${bali?" (Abflug am Abend)":""}
+- Spielraum: ± ${sp} ${sp===1?"Tag":"Tage"}, also frühestens los am ${rsLongD(gpAdd(from,-sp))} und spätestens zurück am ${rsLongD(gpAdd(to,sp))}
+- Dauer: bleibt bei ${N} Tagen
 - Abflug von: ${E.home||"München (MUC)"}
-- Dauer: ${N} Tage, also ${N-1} Nächte${bali?" (Abflug an einem Freitagabend, zurück an einem Sonntag)":""}
-- Zeitraum: ${win}
 - Zwischenstopp: ${E.stop||"egal, Hauptsache günstig und nicht zu lang"}
 - Reisende: ${group}
 
-Bitte vergleich die Flugpreise in diesem Zeitraum und achte auch auf Wetter, Ferienzeiten und Feiertage. Wenn du keine aktuellen Preise abrufen kannst, sag das ehrlich und gib deine beste Einschätzung. Antworte kurz auf Deutsch.
+Bitte vergleich die Flugpreise in diesem Fenster und achte auch auf Wetter, Ferienzeiten und Feiertage. Wenn du keine aktuellen Preise abrufen kannst, sag das ehrlich und gib deine beste Einschätzung. Antworte kurz auf Deutsch.
 
-Gib am Ende genau EINEN JSON-Codeblock für meine App Kū aus:
+Gib am Ende genau EINEN JSON-Codeblock für meine Reise-App aus:
 - "kuTrip" unverändert lassen.
-- "anreise" und "abreise" als "JJJJ-MM-TT", passend zur Dauer.
+- "anreise" und "abreise" als "JJJJ-MM-TT", innerhalb des Spielraums und passend zur Dauer.
 - "begruendung": 1 bis 3 Sätze, warum diese Daten, mit ungefährem Flugpreis, wenn bekannt.
 - Nur gültiges JSON, keine Kommentare.
 
@@ -2577,40 +2623,59 @@ Gib am Ende genau EINEN JSON-Codeblock für meine App Kū aus:
 ${JSON.stringify({kuTrip:id,anreise:"JJJJ-MM-TT",abreise:"JJJJ-MM-TT",begruendung:""})}
 \`\`\``;
   return {txt,name};}
+// Länge eines KI-Vorschlags. Bali bleibt zwischen TOT_MIN und TOT_MAX Tagen.
+function rsPendLen(P){const want=P.ab?Math.round((gpD(P.ab)-gpD(P.an))/864e5)+1:(P.trip===PL_BALI?TOTAL:gpLen(gpTrip())||0);
+  return P.trip===PL_BALI?[Math.max(TOT_MIN,Math.min(TOT_MAX,want)),want]:[want,want];}
 function rsPendHTML(){const P=RS_PEND; if(!P||P.trip!==CUR||SHARED) return ""; const bali=P.trip===PL_BALI, notes=[];
-  let ab=P.ab, N;
-  if(bali){N=TOTAL; const want=gpAdd(P.an,TOTAL-1); const a=gpD(P.an); if(a.getDay()!==5) notes.push(`Bali ist auf einen Abflug am Freitagabend ausgelegt. Dieser Tag ist ein ${RS_WDL[a.getDay()]}.`);
-    if(ab&&ab!==want) notes.push(`Bali dauert immer 17 Tage. Zurück bist du dann am ${rsLongD(want)}.`); ab=want;}
-  else {const old=gpLen(gpTrip()); N=ab?Math.round((gpD(ab)-gpD(P.an))/864e5)+1:(old||0); if(!ab) ab=gpAdd(P.an,Math.max(1,N-1));
-    if(old&&N!==old) notes.push(`Die Reise wird damit ${N} statt ${old} Tage lang. Kū passt die Nächte der letzten Etappen an.`);}
+  let [N,want]=rsPendLen(P), ab;
+  if(bali){if(N!==want) notes.push(`Bali plant ${TOT_MIN} bis ${TOT_MAX} Tage. Die App nimmt ${N} Tage.`); ab=gpAdd(P.an,N-1);
+    if(N!==TOTAL) notes.push(`Die Reise wird damit ${N} statt ${TOTAL} Tage lang. Die Nächte auf Bali passen sich an.`);}
+  else {const old=gpLen(gpTrip()); if(!N) N=Math.max(2,old||2); ab=P.ab||gpAdd(P.an,N-1);
+    if(old&&N!==old) notes.push(`Die Reise wird damit ${N} statt ${old} Tage lang. Die App passt die Nächte der letzten Etappen an.`);}
   const a=gpD(P.an), b=gpD(ab);
   return `<div class="box rs-pend" role="group" aria-labelledby="rsPendQ"><p class="note" id="rsPendQ" tabindex="-1">Vorschlag der KI: <b>${rsDl(a)} – ${rsDl(b)}${b.getFullYear()}</b>, ${N} Tage</p>${P.why?`<p class="rs-why">${kEsc(P.why)}</p>`:""}${notes.map(n=>`<p class="hint">${kEsc(n)}</p>`).join("")}
     <div class="k-acts"><button type="button" class="btn" id="rsPendYes">Daten übernehmen</button><button type="button" class="textbtn" id="rsPendNo">Verwerfen</button></div></div>`;}
 function rsFitNights(st,need){if(!st.length||need<1) return; let sum=st.reduce((a,s)=>a+s.nights,0);
   if(sum<need){st[st.length-1].nights+=need-sum; return;}
   for(let k=st.length-1;k>=0&&sum>need;k--){const take=Math.min(st[k].nights-1,sum-need); st[k].nights-=take; sum-=take;}}
-function rsApplyDates(){const P=RS_PEND; if(!P) return; RS_PEND=null;
-  if(P.trip===PL_BALI){S.dep=P.an; const E=rsEck(PL_BALI); E.flex=false; rsEckSave(PL_BALI,E); normalize(); render("gp-setup-h"); toast("Reisedaten übernommen."); return;}
+function rsApplyDates(){const P=RS_PEND; if(!P) return; RS_PEND=null; ECK_DERR=""; BALI_DD=null;
+  if(P.trip===PL_BALI){const [N]=rsPendLen(P); S.dep=P.an; TOTAL=N; const E=rsEck(PL_BALI); E.flex=false; rsEckSave(PL_BALI,E); normalize(); render("gp-setup-h"); toast(`Reisedaten übernommen: ${rsDl(dayDate(1))} – ${rsDl(dayDate(TOTAL))}`); return;}
   const t=TRIPS.find(x=>x.id===P.trip); if(!t) return; const old=gpLen(t);
   const N=P.ab?Math.round((gpD(P.ab)-gpD(P.an))/864e5)+1:Math.max(2,old||2), ab=P.ab||gpAdd(P.an,N-1);
   Object.assign(t,{mode:"fix",from:P.an,to:ab,days:N}); saveTrips();
   const E=rsEck(t.id); E.flex=false; rsEckSave(t.id,E);
   const pl=gpLoad(t.id); if(pl.st.length){rsFitNights(pl.st,N-1); gpSave(t.id);}
-  if(GP_DRAFT){Object.assign(GP_DRAFT,{mode:"fix",from:P.an,to:ab,days:N}); rsFitNights(GP_DRAFT.st,N-1);}
+  if(GP_DRAFT){Object.assign(GP_DRAFT,{mode:"fix",from:P.an,to:ab,days:N}); rsFitNights(GP_DRAFT.st,N-1); GP_LASTN=N;}
   if(K.seeded) kReseed();
   render("gp-setup-h"); toast(`Reisedaten übernommen: ${rsDl(gpD(P.an))} – ${rsDl(gpD(ab))}`);}
-function rsBaliEckHTML(){const E=rsEck(PL_BALI), P=gpLoad(PL_BALI), t=allTrips()[0], {h,r,B}=nights();
+
+/* ---------- Eckdaten: Start- und Enddatum (Bali sofort, andere Reisen im Entwurf) ---------- */
+let BALI_DD=null, ECK_DERR="", GP_LASTN=0;
+const eckLen=d=>d&&d.from&&d.to&&d.to>=d.from?Math.round((gpD(d.to)-gpD(d.from))/864e5)+1:0;
+function eckShowErr(err){const p=document.getElementById("eck-derr"), to=document.querySelector("[data-date='to']"); if(!p) return;
+  p.hidden=!err; p.querySelector("span").textContent=err; if(to){if(err) to.setAttribute("aria-invalid","true"); else to.removeAttribute("aria-invalid");}}
+function eckDerived(range,mark){const el=document.getElementById("gp-derived"); if(el) el.innerHTML=kEsc(range)+(mark?`<span class="eck-mark" id="eck-mark">${kEsc(mark)}</span>`:"");}
+function eckRangeErr(d){if(!d.from||!d.to) return ""; if(d.to<d.from) return "Das Enddatum liegt vor dem Startdatum."; if(d.to===d.from) return "Die Reise braucht mindestens eine Nacht."; return "";}
+function baliDateErr(d){if(!d.from||!d.to) return "Trag Start- und Enddatum ein."; const e=eckRangeErr(d); if(e) return e; const N=eckLen(d);
+  if(N<TOT_MIN||N>TOT_MAX) return `Bali plant ${TOT_MIN} bis ${TOT_MAX} Tage. Wähl ein Enddatum zwischen ${rsDl(gpD(gpAdd(d.from,TOT_MIN-1)))} und ${rsDl(gpD(gpAdd(d.from,TOT_MAX-1)))}`; return "";}
+const baliRange=d=>gpRangeTxt({mode:"fix",from:d.from,to:d.to});
+// Gemeinsame Logik der beiden Datumsfelder: Start verschiebt das Ende mit, geprüft wird beim Verlassen
+function eckWireDates(o){const f=document.querySelector("[data-date='from']"), t=document.querySelector("[data-date='to']"); if(!f||!t) return;
+  f.addEventListener("input",()=>{const d=o.get(), v=rsIso(f.value), n=o.len(); d.from=v||""; if(v&&n>=2){d.to=gpAdd(v,n-1); t.value=d.to;} o.refresh(); if(ECK_DERR&&!o.err(d,true)){ECK_DERR=""; eckShowErr("");}});
+  t.addEventListener("input",()=>{const d=o.get(); d.to=rsIso(t.value)||""; o.refresh(); if(ECK_DERR&&!o.err(d,true)){ECK_DERR=""; eckShowErr("");}});
+  // Nach dem Prüfen neu zeichnen. Geht der Fokus auf einen Knopf, erst nach dessen Klick (sonst ginge der Klick verloren).
+  [f,t].forEach(el=>el.addEventListener("blur",e=>{const nx=e.relatedTarget; setTimeout(()=>{if(!o.commit()) return;
+    if(nx&&nx.tagName==="BUTTON"){const n=render.n; setTimeout(()=>{if(render.n===n){const a=document.activeElement; render(a&&a.id||null);}},350);} else render(nx&&nx.id?nx.id:null);},0);}));}
+function rsBaliEckHTML(){const E=rsEck(PL_BALI), P=gpLoad(PL_BALI), {h,r,B}=nights(), dd=BALI_DD||{from:S.dep,to:isoOf(dayDate(TOTAL))};
+  const wd=n=>RS_WDL[dayDate(n).getDay()];
   let s=`<div class="sec"><h2 id="gp-setup-h">Eckdaten</h2></div>`+rsPendHTML();
-  s+=`<div class="box">${rsLandHTML(E,true)}
-    <div class="k-fs"><span class="lbl" id="bDurL">Dauer</span><div class="opts" role="group" aria-labelledby="bDurL"><button type="button" class="opt" id="bdur-0" data-bflex="0" aria-pressed="${!E.flex}">Feste Daten</button><button type="button" class="opt" id="bdur-1" data-bflex="1" aria-pressed="${E.flex}">Flexibel</button></div></div>`;
-  if(!E.flex) s+=`<div class="k-line"><label class="k-f k-grow" for="dep"><span>Abflug, Freitag 20:30 ab München</span><input type="date" id="dep" value="${S.dep}"></label></div><div class="field"><span>Zurück in München</span><output id="backOut">${fmtLong(dayDate(TOTAL))}</output></div>`;
-  else s+=`<p class="hint rs-fixhint">Bali dauert immer 17 Tage, Freitagabend bis Sonntag.</p>${rsFlexHTML(E)}<p class="hint">Bis die Daten feststehen, plant Kū mit Abflug am ${fmtLong(dayDate(1))}.</p>`;
-  s+=`<p class="gp-derived">${gpRangeTxt(t)}</p>
-    <div class="field"><span>Reisende</span>${gpStepper("bgrp",P.group,"Reisende",1,20,P.group===1?"Person":"Personen")}<p class="hint">Pauschale Kosten werden durch die Reisenden geteilt.</p></div>
-    <label class="gp-check" for="b-dive"><input type="checkbox" id="b-dive" checked disabled><span>Tauchreise<small>Bei Bali immer: kein Tauchgang am letzten Tag vor dem Flug</small></span></label></div>`;
+  s+=`<div class="box">`+eckDatesHTML(dd.from,dd.to,{idF:"b-from",idT:"b-to",err:ECK_DERR,range:baliRange(dd),mark:eckFlexMark(E),
+      hint:`Abflug am Startdatum um 20:30 ab München, zurück am Enddatum am Morgen. Bali plant ${TOT_MIN} bis ${TOT_MAX} Tage. Verschiebst du den Start, wandert das Ende mit.`})
+    +eckDiveHTML(E.dive,E.noFly)+eckFlexHTML(E)+rsLandHTML(E,true)
+    +`<div class="field" style="margin-bottom:0"><span>Reisende</span>${gpStepper("bgrp",P.group,"Reisende",1,20,P.group===1?"Person":"Personen")}<p class="hint">Pauschale Kosten werden durch die Reisenden geteilt.</p></div></div>`;
   s+=`<div class="sec"><h2>Etappen</h2></div><p class="lede">Singapur und die Nächte in Tulamben legst du hier fest. Wo du danach übernachtest, wählst du in den Wochen bei Übernachtung.</p><div class="box">
     <div class="field"><span id="l-sinH">Stopp in Singapur auf dem Hinweg</span><div class="opts" role="group" aria-labelledby="l-sinH">${SIN_H.map(([v,l])=>`<button type="button" class="opt" id="o-sinH-${v}" data-k="sinH" data-v="${v}" aria-pressed="${S.sinH===v}">${l}</button>`).join("")}</div>
-      <p class="hint">${h===0?"Samstagabend landest du auf Bali.":h===1?"Samstagabend und ganzer Sonntag in Singapur, abends weiter nach Bali.":"Zwei Nächte Singapur, Montagfrüh weiter nach Bali."}</p></div>
+      <p class="hint">${h===0?`${wd(2)}abend landest du auf Bali.`:h===1?`${wd(2)}abend und ganzer ${wd(3)} in Singapur, abends weiter nach Bali.`:`Zwei Nächte Singapur, ${wd(4)}früh weiter nach Bali.`}</p></div>
     <div class="field"><span id="l-sinR">Stopp in Singapur auf dem Rückweg</span><div class="opts" role="group" aria-labelledby="l-sinR">${SIN_R.map(([v,l])=>`<button type="button" class="opt" id="o-sinR-${v}" data-k="sinR" data-v="${v}" aria-pressed="${S.sinR===v}">${l}</button>`).join("")}</div>
       <p class="hint">${S.sinR==="t"?"Frühmorgens nach Singapur, ganzer Tag dort, Nachtflug. Kostet keine Nacht auf Bali.":r?`${r} ${r===1?"Nacht":"Nächte"} in Singapur, dafür ${r} weniger auf Bali.`:"Nachmittags ab Bali, über Singapur direkt nach München."}</p></div>
     <div class="field" style="margin-bottom:0"><span>Nächte in Tulamben</span><div class="stepper"><button type="button" id="tLess" aria-label="Eine Nacht weniger in Tulamben"${S.T<=3?" disabled":""}>−</button><output id="tOut" aria-live="polite">${S.T} Nächte</output><button type="button" id="tMore" aria-label="Eine Nacht mehr in Tulamben"${S.T>=B?" disabled":""}>+</button></div>
@@ -2618,19 +2683,27 @@ function rsBaliEckHTML(){const E=rsEck(PL_BALI), P=gpLoad(PL_BALI), t=allTrips()
   s+=`<div class="box double"><table class="ledger">${rsBaliLedger()}</table></div>`;
   if(!SHARED) s+=`<div class="k-addrow"><button type="button" class="textbtn" data-gpt="w1">Weiter zu Woche 1</button></div>`;
   return s;}
-function rsWireEck(root){
-  root.querySelectorAll("[data-bflex]").forEach(b=>b.onclick=()=>{const E=rsEck(PL_BALI); E.flex=b.dataset.bflex==="1"; rsEckSave(PL_BALI,E); render(b.id);});
-  const dep=document.getElementById("dep"); if(dep&&!gpOn()) dep.onchange=()=>{if(dep.value){S.dep=dep.value; render("dep");}};
+function rsWireEck(root){const bali=!gpOn();
+  root.querySelectorAll("[data-flex]").forEach(b=>b.onclick=()=>{const id=rsTid(), E=rsEck(id), on=b.dataset.flex==="1"; if(E.flex===on) return; E.flex=on; rsEckSave(id,E); if(!on) RS_PASTE=null; render(b.id);});
+  if(bali){
+    root.querySelectorAll("[data-dive]").forEach(b=>b.onclick=()=>{const E=rsEck(PL_BALI), on=b.dataset.dive==="1"; if(E.dive===on) return; E.dive=on; rsEckSave(PL_BALI,E); normalize(); render(b.id);});
+    const nf=document.getElementById("eck-nofly"); if(nf) nf.onchange=()=>{const E=rsEck(PL_BALI); E.noFly=noFlyNorm(nf.value); rsEckSave(PL_BALI,E); normalize(); render("eck-nofly");};
+    eckWireDates({get:()=>BALI_DD||(BALI_DD={from:S.dep,to:isoOf(dayDate(TOTAL))}),len:()=>eckLen(BALI_DD)||TOTAL,
+      refresh:()=>eckDerived(baliRange(BALI_DD),eckFlexMark(rsEck(PL_BALI))),err:d=>baliDateErr(d),
+      commit:()=>{const d=BALI_DD; if(!d||gpOn()) return false; const err=baliDateErr(d); if(err){ECK_DERR=err; eckShowErr(err); return false;}
+        ECK_DERR=""; BALI_DD=null; eckShowErr(""); const N=eckLen(d); if(d.from===S.dep&&N===TOTAL) return false;
+        S.dep=d.from; TOTAL=N; normalize(); toast(`Bali: ${TOTAL} Tage, ${rsDl(dayDate(1))} – ${rsDl(dayDate(TOTAL))}`); return true;}});}
   root.querySelectorAll(".opt[data-k][data-v]").forEach(b=>b.onclick=()=>{S[b.dataset.k]=b.dataset.v; normalize(); render(b.id);});
   const tl=document.getElementById("tLess"), tm=document.getElementById("tMore");
   if(tl) tl.onclick=()=>{S.T--; normalize(); render(S.T<=3?"tMore":"tLess");}; if(tm) tm.onclick=()=>{S.T++; normalize(); render(document.getElementById("tMore").disabled?"tLess":"tMore");};
-  if(!gpOn()) root.querySelectorAll("[data-step='bgrp']").forEach(b=>b.onclick=()=>{const P=gpLoad(PL_BALI); P.group=Math.max(1,Math.min(20,P.group+ +b.dataset.d)); gpSave(PL_BALI); render(b.id);});
+  if(bali) root.querySelectorAll("[data-step='bgrp']").forEach(b=>b.onclick=()=>{const P=gpLoad(PL_BALI); P.group=Math.max(1,Math.min(20,P.group+ +b.dataset.d)); gpSave(PL_BALI); render(b.id);});
   const ask=document.getElementById("rsAskDates"); if(ask) ask.onclick=()=>{const r=rsDatesPrompt(); if(r.err){toast(r.err); rsFocus(r.focus); return;} rsSend("Reisedaten: "+r.name,r.txt);};
   const pd=document.getElementById("rsPasteDates"); if(pd) pd.onclick=()=>rsPasteTry("dates");
   const py=document.getElementById("rsPendYes"); if(py) py.onclick=rsApplyDates;
-  const pn=document.getElementById("rsPendNo"); if(pn) pn.onclick=()=>{RS_PEND=null; render("rsAskDates"); toast("Vorschlag verworfen.");};}
-function rsEckField(el){const id=rsTid(), E=rsEck(id), f=el.dataset.eck; E[f]=f==="wFrom"||f==="wTo"?rsIso(el.value):el.value; rsEckSave(id,E);
-  if(f==="wFrom"||f==="wTo"){const err=rsWinErr(E), p=document.getElementById("rs-werr"), to=document.getElementById("rs-wto"); if(p){p.hidden=!err; p.querySelector("span").textContent=err;} if(to){if(err) to.setAttribute("aria-invalid","true"); else to.removeAttribute("aria-invalid");}}}
+  const pn=document.getElementById("rsPendNo"); if(pn) pn.onclick=()=>{RS_PEND=null; render(document.getElementById("rsAskDates")?"rsAskDates":"gp-setup-h"); toast("Vorschlag verworfen.");};}
+function rsEckField(el){const id=rsTid(), E=rsEck(id), f=el.dataset.eck;
+  if(f==="spiel"){const v=+el.value; if(v===E.spiel) return; E.spiel=ECK_SPIEL.includes(v)?v:3; rsEckSave(id,E); render("rs-spiel"); return;}
+  E[f]=el.value; rsEckSave(id,E);}
 
 /* ---------- Einblick ---------- */
 const RS_IGUIDE={
@@ -2733,7 +2806,7 @@ function rsBaliSlotRow(i,slot,day,dl){const d=S.days[i], inf=dayInfo(i), label=s
     else if(inf.kind==="dep") txt=slot==="am"?"Früh zum Flughafen":"";
     return txt?rsRow({label,html:kEsc(txt),lock:1}):"";}
   const A=ACT[d[slot]], p=A&&A.pl?plById(A.pl):null, opts=rsBaliActOpts(i,slot);
-  return rsRow({day,k:slot,dl,label:(A&&A.f?"Ganzer Tag":label)+(inf.noDive?" · kein Tauchen, Flug naht":""),html:A?rsLink(p,A.n):"Frei",hint:A?rsActHint(A):"",opts:opts.length+(opts.some(o=>o.v===d[slot])?0:1)});}
+  return rsRow({day,k:slot,dl,label:(A&&A.f?"Ganzer Tag":label)+(inf.noDive||(slot==="pm"&&inf.noDivePm)?" · kein Tauchen, Flug naht":""),html:A?rsLink(p,A.n):"Frei",hint:A?rsActHint(A):"",opts:opts.length+(opts.some(o=>o.v===d[slot])?0:1)});}
 function rsBaliDay(t){const day=t.day, dt=dayDate(day), dl=rsDl(dt), {h,r,B}=nights(), rows=[]; let travel="", place="";
   const ctx=rsBaliCtx(day), meal=m=>ctx?rsMealRow(day,m,dl):"";
   if(t.bi===undefined){
@@ -2771,7 +2844,7 @@ function rsGpSlotRow(i,slot,dl){const P=gpPlan(), d=P.days[i]||{}, inf=gpDayInfo
     else if(fullAm) txt=`belegt durch ${pa.name}`; else if(slot==="pm"&&inf.late) txt="Ankunft erst am Abend"; else if(slot==="pm"&&inf.kind==="dep") txt="Heimreise";
     return txt?rsRow({label,html:kEsc(txt),lock:1}):"";}
   const p=gpPlace(d[slot]), opts=rsGpActOpts(i,slot), hasOpts=gpOptions(inf.st).length;
-  return rsRow({day:i+1,k:slot,dl,label:(p&&p.full?"Ganzer Tag":label)+(inf.noDive&&gpOptions(inf.st).some(x=>x.dive)?" · kein Tauchen, Heimflug naht":""),html:p?rsLink(p):"Frei",
+  return rsRow({day:i+1,k:slot,dl,label:(p&&p.full?"Ganzer Tag":label)+((inf.noDive||(slot==="pm"&&inf.noDivePm))&&gpOptions(inf.st).some(x=>x.dive)?" · kein Tauchen, Heimflug naht":""),html:p?rsLink(p):"Frei",
     hint:p?[p.full?"ganzer Tag":"",p.dive?"Tauchgang":"",p.cR?`<span class="sc">${kEsc(p.cR)}</span>`:""].filter(Boolean).join(" · "):(!hasOpts&&!SHARED?`Noch kein Ausflug in ${kEsc(inf.st.ort)}.`:""),opts:opts.length+(opts.some(o=>o.v===(d[slot]||"R"))?0:1)});}
 function rsGpDay(i){const day=i+1, inf=gpDayInfo(i), P=gpPlan(), dl=gpDayLbl(day), dt=gpDate(day), rows=[]; let travel="";
   if(inf.kind==="move") travel=gpTravelTxt(inf.st,i?inf.prev:null)+(inf.st.note?". "+inf.st.note:"");
@@ -2784,11 +2857,11 @@ function rsWeekHTML(w){const N=tTotal(), a=(w-1)*7+1, b=Math.min(N,w*7), ro=!!SH
   const range=tDate(a)?`${tDayLbl(a)} – ${tDayLbl(b)}`:`Tag ${a} bis ${b}`;
   let h=`<div class="sec"><h2>Woche ${w}</h2><span class="rs-range">${kEsc(range)}</span></div>`;
   if(!gpOn()){const TL=buildTimeline(); let dv=0; for(let d=a;d<=b;d++){const t=TL[d-1]; if(t&&t.bi!==undefined) dv+=[S.days[t.bi].am,S.days[t.bi].pm].reduce((s,x)=>s+(ACT[x]?.dv||0),0);}
-    h+=`<p class="lede">${dv?`${dv} ${dv===1?"Tauchgang":"Tauchgänge"} in dieser Woche. `:""}Ganztägiges belegt den Nachmittag, Fahrten ab zwei Stunden den Vormittag. Am letzten Tag vor dem Flug wird nicht getaucht. Antippen des Stifts zeigt, was an dem Tag möglich ist.</p>`;
+    h+=`<p class="lede">${dv?`${dv} ${dv===1?"Tauchgang":"Tauchgänge"} in dieser Woche. `:""}Ganztägiges belegt den Nachmittag, Fahrten ab zwei Stunden den Vormittag.${baliDive().dive?" "+noFlyHint(baliDive().noFly):""} Antippen des Stifts zeigt, was an dem Tag möglich ist.</p>`;
     for(let d=a;d<=b;d++) h+=rsBaliDay(TL[d-1]);
     return h;}
   const P=gpPlan();
-  h+=`<p class="lede">${ro?"":"Ganztägiges belegt den Nachmittag, Fahrten ab zwei Stunden den Vormittag."}${P.dive&&!ro?" Am Tag vor dem Heimflug wird nicht getaucht.":""}${ro?"":" Antippen des Stifts zeigt, was an dem Tag möglich ist."}</p>`;
+  h+=`<p class="lede">${ro?"":"Ganztägiges belegt den Nachmittag, Fahrten ab zwei Stunden den Vormittag."}${P.dive&&!ro?" "+noFlyHint(P.noFly):""}${ro?"":" Antippen des Stifts zeigt, was an dem Tag möglich ist."}</p>`;
   for(let d=a;d<=b;d++){const i=d-1, k=gpStOf(i);
     if(d<N&&(i===gpFirstDay(k)-1||d===a)){const s=P.st[k], n=gpOptions(s).length;
       h+=`<div class="gp-sthead"><span><b>${kEsc(s.ort)}</b> · ${s.nights} ${s.nights===1?"Nacht":"Nächte"}${!ro?` · ${n} ${n===1?"Ausflug":"Ausflüge"}`:""}</span>${ro?"":`<button type="button" class="textbtn k-sm" id="gpnew-${k}-${w}" data-gnew="${k}">Ausflug in ${kEsc(s.ort)} anlegen</button>`}</div>`;}
@@ -2839,6 +2912,7 @@ function renderPlan(){const gen=gpOn(), root=document.getElementById("rs-plan");
     document.getElementById("sub1").textContent=ready?gpStatus():"Noch nicht eingerichtet"; document.getElementById("course1").innerHTML=ready?courseSVG(N,gpToday()):"";}
   else {document.getElementById("t-plan").textContent="Bali 2027"; document.getElementById("coord1").textContent=coordOf(curRegionCode());
     document.getElementById("sub1").textContent=statusLine(); document.getElementById("course1").innerHTML=courseSVG();}
+  const mk=SHARED||tToday()>=1?"":eckFlexMark(rsEck(rsTid())); if(mk) document.getElementById("sub1").insertAdjacentHTML("beforeend",`<span class="eck-mark">${kEsc(mk)}</span>`);
   GP_TAB=rsTabNorm(GP_TAB); const W=rsWeekCount();
   const tabs=[["eck",SHARED?"Überblick":"Eckdaten"],["info","Einblick"],...(W?Array.from({length:W},(x,k)=>["w"+(k+1),"Woche "+(k+1)]):[["w1","Woche 1"]])];
   let h=`<div class="seg-tabs rs-tabs" role="tablist" aria-label="Meine Reise">`+tabs.map(([k,n])=>`<button role="tab" type="button" id="gpt-${k}" data-gpt="${k}" aria-selected="${GP_TAB===k}" aria-controls="rs-panel" tabindex="${GP_TAB===k?0:-1}">${n}</button>`).join("")+`</div><div id="rs-panel" role="tabpanel" aria-labelledby="gpt-${GP_TAB}">`;
