@@ -14,7 +14,7 @@
 /* Kū · Himmel · Reisen. Stil „Kompass & alte Seekarte“ (F2) laut EAW Style Guide.
    App-Aufbau wie die Familie: Kopfzeile, Inhalt, untere Leiste ☰ | Planen | Etappen | Logbuch. */
 :root{
-  --paper:#F2F0E9; --surface:#FBFAF6; --ink:#1F2D3A; --muted:#6C7680; --hair:#D9D6CB; --grid:rgba(31,45,58,.035);
+  --paper:#F2F0E9; --surface:#FBFAF6; --ink:#1F2D3A; --muted:#606A74; --hair:#D9D6CB; --grid:rgba(31,45,58,.035);
   --sea:#E3ECEE; --land:#EFE4C8; --accent:#7A2E3A; --accent-ink:#FFFFFF; --accent-text:#7A2E3A; --accent-line:#7A2E3A; --sepia:#8C6A3C;
   --warn:#C23B35;
   --jost:"Jost","Segoe UI",Roboto,sans-serif; --hand:"La Belle Aurore","Segoe Script",cursive;
@@ -33,7 +33,7 @@ b,strong{font-weight:500}
 button,input,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent-line);outline-offset:3px;border-radius:2px}
 a{color:var(--accent-text);text-decoration:underline;text-decoration-color:var(--accent-line);text-underline-offset:4px}
-.app{max-width:480px;margin:0 auto;min-height:100%;position:relative;overflow:hidden;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.app{max-width:480px;margin:0 auto;min-height:100%;position:relative;overflow:hidden;overflow:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 .appbar{display:flex;justify-content:space-between;align-items:center;padding:calc(16px + env(safe-area-inset-top)) 22px 0;color:var(--muted);font-size:.78rem;letter-spacing:.04em;position:relative;z-index:1}
 .appbar button{border:none;background:none;width:44px;height:44px;margin:-12px -12px -12px 0;display:grid;place-items:center;color:var(--muted);cursor:pointer}
 .view[hidden]{display:none}
@@ -115,7 +115,7 @@ a{color:var(--accent-text);text-decoration:underline;text-decoration-color:var(-
 .leg .s .k{font-size:.62rem;letter-spacing:.12em;color:var(--muted)}
 .leg .s b{font-family:var(--hand);font-weight:400;font-size:2.1rem;line-height:1.1}
 .leg .s small{font-size:.72rem;color:var(--muted)}
-.leg .lab{font-size:.66rem;color:var(--muted);display:flex;justify-content:space-between;gap:8px;letter-spacing:.12em;text-transform:uppercase}
+.leg .lab{font-size:.72rem;color:var(--muted);display:flex;justify-content:space-between;gap:8px;letter-spacing:.04em}
 .codes{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;margin:8px 0}
 .codes.one{grid-template-columns:auto}
 .codes .c{font-weight:300;font-size:1.8rem;letter-spacing:.08em;line-height:1}
@@ -228,10 +228,10 @@ textarea{width:100%;min-height:110px;border:1px solid var(--hair);border-radius:
 .k-addrow.k-end{margin-bottom:0}
 .k-pad,.k-muted.k-pad{margin:0 22px 14px}
 .k-muted{color:var(--muted);font-size:.85rem;margin:6px 0}
-.k-lbl{font-size:.75rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin:0 0 4px}
+.k-lbl{font-size:.75rem;color:var(--muted);letter-spacing:.05em;margin:0 0 4px}
 .k-ico{width:16px;height:16px;flex:0 0 auto;vertical-align:-3px}
 .k-cat{padding:10px 16px 4px}
-.k-cath{display:flex;justify-content:space-between;gap:8px;font-size:.75rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;padding-bottom:6px;border-bottom:1px solid var(--hair)}
+.k-cath{display:flex;justify-content:space-between;gap:8px;font-size:.8rem;color:var(--muted);letter-spacing:.04em;padding-bottom:6px;border-bottom:1px solid var(--hair)}
 .k-item{border-bottom:1px dotted var(--hair)}
 .k-item:last-child{border-bottom:none}
 .k-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;width:100%;min-height:52px;padding:10px 0;border:none;background:none;text-align:left;cursor:pointer;align-items:start}
@@ -474,6 +474,75 @@ textarea{width:100%;min-height:110px;border:1px solid var(--hair);border-radius:
 .gp-div{margin:8px 0 0}
 .gp-divh{margin:0;flex:1 1 10em;align-self:center}
 .gp-share{margin-top:6px}
+/* Neu geordnet (rs-): Wochen, Zeilen mit Stift, Einblick, Kalender, Smileys */
+.rs-tabs{scroll-padding:0 22px}
+.field>.stepper{align-self:flex-start}
+.k-err[hidden]{display:none}
+#rsWinL{display:block;margin-top:14px}
+.ledger td:first-child{white-space:nowrap}
+.rs-tabs button{white-space:nowrap}
+.rs-range{font-size:.8rem;color:var(--muted);white-space:nowrap}
+.rs-day{padding-bottom:4px}
+.rs-day .day-h span{letter-spacing:.02em;text-align:right}
+.rs-travel{margin:6px 0 4px;font-size:.85rem;color:var(--muted);padding-left:10px;border-left:2px solid var(--sepia)}
+.rs-row{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:10px;align-items:center;min-height:56px;padding:7px 0;border-top:1px dotted var(--hair)}
+.rs-rows .rs-row:first-child{border-top:none}
+.rs-rm{min-width:0;display:flex;flex-direction:column;gap:1px}
+.rs-rl{font-size:.72rem;color:var(--muted);letter-spacing:.05em}
+.rs-rv{font-weight:400;overflow-wrap:anywhere;line-height:1.35}
+.rs-rv .actlink{font-weight:400}
+.rs-lock .rs-rv{font-weight:300;color:var(--muted)}
+.rs-rh{font-size:.8rem;color:var(--muted);line-height:1.4}
+.rs-rh .sc{color:var(--sepia)}
+.rs-row .pl-ed{position:static;grid-column:2}
+.rs-row:not(:has(.pl-ed)) .rs-rm{grid-column:1/-1}
+.rs-opts{display:grid;gap:6px;margin:10px 0 8px}
+.rs-opt{width:100%}
+.rs-panel h2{margin-right:40px;margin-bottom:0}
+.rs-fixhint{margin:-6px 0 12px}
+.rs-pend{border-color:var(--accent-line)}
+.rs-pend .note{margin:0}
+.rs-why{margin:6px 0;font-size:.92rem}
+.rs-paste{margin-top:10px;padding-top:10px;border-top:1px dotted var(--hair)}
+.rs-paste textarea{min-height:120px;font-size:.85rem}
+.k-f input:disabled{color:var(--muted);background:transparent;border-style:dashed}
+.rs-ip h3{font-weight:400;font-size:1rem;margin:0 0 8px}
+.rs-stand{font-size:.8rem;color:var(--muted);margin:4px 0 12px}
+.rs-empty{border:1px dashed var(--hair);border-radius:3px;padding:14px 16px;margin:0 0 12px}
+.rs-empty .note{margin:0 0 4px}
+.rs-iacts{margin:8px 0 0;padding-top:10px;border-top:1px solid var(--hair)}
+.rs-ip .pl-hint{margin:0 0 18px}
+.rs-tsel{margin-top:16px}
+.rs-meal .actlink{min-height:28px}
+.rs-cal{margin:0 16px 14px}
+.rs-mon{margin-bottom:12px}
+.rs-mh{font-family:var(--hand);font-size:1.5rem;line-height:1.2;margin:2px 6px 4px}
+.rs-wd,.rs-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.rs-wd span{font-size:.7rem;color:var(--muted);text-align:center;letter-spacing:.04em;padding-bottom:2px}
+.rs-cd{position:relative;min-height:46px;min-width:0;border:1px solid var(--hair);border-radius:2px;background:var(--surface);cursor:pointer;font-variant-numeric:tabular-nums;padding:0;display:grid;place-items:center;font-size:.95rem}
+.rs-cd.rs-has::after,.rs-dot{content:"";position:absolute;bottom:5px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--sepia)}
+.rs-cd.rs-tod{border-color:var(--accent-line);box-shadow:inset 0 0 0 1px var(--accent-line)}
+.rs-cd[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.rs-cd[aria-pressed="true"].rs-has::after{background:var(--accent-ink)}
+.rs-legend{display:flex;flex-wrap:wrap;gap:2px 16px;font-size:.78rem;color:var(--muted);margin:2px 6px 0}
+.rs-legend span{position:relative;display:inline-flex;align-items:center}
+.rs-dot{position:static;display:inline-block;margin:0 6px 0 0}
+.rs-in{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--hair);border-radius:2px;background:var(--paper)}
+.lg-day .pl-sh:first-of-type{margin-top:14px}
+.rs-saved{margin:6px 0 0;font-size:.8rem}
+.lg-tile.rs-vt{grid-column:1/-1;aspect-ratio:auto;background:var(--paper)}
+.rs-vt video{display:block;width:100%;max-height:260px;background:#000}
+.rs-faces{display:flex;flex-wrap:wrap;align-items:center;gap:0;margin-left:-6px}
+.rs-face{width:44px;height:44px;padding:0;border:none;background:none;cursor:pointer;display:grid;place-items:center;color:var(--sepia);border-radius:50%}
+.rs-face:hover{color:var(--accent-text)}
+.rs-fi{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.rs-fi .rs-eye{fill:currentColor;stroke:none}
+.rs-face[aria-pressed="true"] .rs-fc{fill:var(--accent);stroke:var(--accent-line)}
+.rs-face[aria-pressed="true"] .rs-ff{stroke:var(--accent-ink)}
+.rs-face[aria-pressed="true"] .rs-eye{fill:var(--accent-ink)}
+.rs-fl{font-size:.8rem;color:var(--muted);margin-left:6px}
+.rs-ro{display:inline-flex;align-items:center;gap:5px;font-size:.8rem;color:var(--muted);white-space:nowrap}
+.rs-ro .rs-fi{width:20px;height:20px;color:var(--accent-line)}
 /* Untere Leiste */
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--surface);border-top:1px solid var(--hair)}
 .nav .in{max-width:480px;margin:0 auto;display:grid;grid-template-columns:52px repeat(3,1fr);padding:6px 10px calc(10px + env(safe-area-inset-bottom))}
@@ -485,10 +554,20 @@ textarea{width:100%;min-height:110px;border:1px solid var(--hair);border-radius:
 .toast.show{opacity:1}
 .foot{margin:18px 22px 8px;font-size:.78rem;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ===== Barrierefreiheit und UX 16.11.2026: Schriftgröße, Tippflächen, große Bildschirme ===== */
+.leg .s .k, .codes .c small, .codes .brg, .opt small, .leg .s small, .lab span, th { font-size: .75rem; }
+.wp .when, .day-h span, .nav button { font-size: .8125rem; }
+.actlink { min-height: 44px; }
+.seg-tabs button { min-width: 44px; }
+@media (min-width: 900px) { .app, .nav .in { max-width: 760px; } }
+/* Sicherung */
+.bk-confirm{margin:10px 0 16px;padding:14px 16px;border:1px solid var(--accent-line);background:var(--surface);font-size:.9rem;line-height:1.5}
+.bk-confirm p{margin:0 0 8px}
+.bk-acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:10px}
 </style>
 </head>
 <body>
-<div class="app">
+<div class="app" role="main">
   <div class="appbar"><span>Explore another world</span></div>
   <div class="gp-banner" id="gp-banner" hidden></div>
 
@@ -497,35 +576,8 @@ textarea{width:100%;min-height:110px;border:1px solid var(--hair);border-radius:
     <div class="hero"><svg class="rose" id="rose1" viewBox="0 0 200 200" aria-hidden="true"></svg>
       <h1 id="t-plan">Bali 2027</h1><div class="coord" id="coord1"></div><div class="sub" id="sub1"></div></div>
     <div class="course" id="course1"></div>
-    <div id="gp-plan" hidden></div>
-    <div id="bali-plan">
-    <div class="seg-tabs" role="tablist" aria-label="Planen">
-      <button role="tab" id="pt-frame" aria-selected="false" data-p="frame">Rahmen</button>
-      <button role="tab" id="pt-w1" aria-selected="true" data-p="w1">Tauchen</button>
-      <button role="tab" id="pt-w2" aria-selected="false" data-p="w2">Erkunden</button>
-      <button role="tab" id="pt-info" aria-selected="false" data-p="info">Bali</button>
-    </div>
-    <div id="plan-frame" hidden>
-      <div class="sec"><h2>Reise einrichten</h2></div>
-      <div id="bali-setup"></div>
-      <p class="lede">Die Reise dauert immer 17 Tage, Freitagabend bis Sonntag. Jede Nacht in Singapur geht von Bali ab.</p>
-      <div class="box">
-        <label class="field" for="dep"><span>Abflug, Freitag 20:30 ab München</span><input type="date" id="dep"></label>
-        <div class="field"><span>Zurück in München</span><output id="backOut"></output></div>
-        <div class="field"><span id="l-sinH">Stopp in Singapur auf dem Hinweg</span><div class="opts" role="group" aria-labelledby="l-sinH" id="seg-sinH"></div><p class="hint" id="d-sinH"></p></div>
-        <div class="field"><span id="l-sinR">Stopp in Singapur auf dem Rückweg</span><div class="opts" role="group" aria-labelledby="l-sinR" id="seg-sinR"></div><p class="hint" id="d-sinR"></p></div>
-        <div class="field" style="margin-bottom:0"><span>Nächte in Tulamben</span>
-          <div class="stepper"><button type="button" id="tLess" aria-label="Eine Nacht weniger in Tulamben">−</button><output id="tOut" aria-live="polite"></output><button type="button" id="tMore" aria-label="Eine Nacht mehr in Tulamben">+</button></div><p class="hint" id="d-T"></p></div>
-      </div>
-    </div>
-    <div id="plan-w1">
-      <div class="sec"><h2>Tauchen &amp; Entspannen</h2></div>
-      <p class="lede" id="sum1"></p>
-      <div id="days1"></div>
-    </div>
-    <div id="plan-info" hidden>
-      <div class="sec"><h2>Bali kurz erklärt</h2></div>
-      <div class="tabs" role="tablist" aria-label="Inselkunde">
+    <div id="rs-plan"></div>
+    <template id="rs-intro"><div class="tabs" role="tablist" aria-label="Inselkunde">
       <button class="tab" role="tab" id="t-insel" aria-controls="p-insel" aria-selected="true">Die Insel</button>
       <button class="tab" role="tab" id="t-kultur" aria-controls="p-kultur" aria-selected="false" tabindex="-1">Kultur</button>
       <button class="tab" role="tab" id="t-sprache" aria-controls="p-sprache" aria-selected="false" tabindex="-1">Sprache</button>
@@ -607,14 +659,7 @@ textarea{width:100%;min-height:110px;border:1px solid var(--hair);border-radius:
         <li><strong>Strömungen:</strong> An der Westküste gibt es starke Rip-Strömungen. Nur bei Fahnen und Rettungsschwimmern baden.</li>
       </ul>
     </div>
-  
-    </div>
-    <div id="plan-w2" hidden>
-      <div class="sec"><h2>Bali erkunden</h2></div>
-      <p class="lede" id="sum2"></p>
-      <div id="days2"></div>
-    </div>
-    </div>
+  </template>
   </section>
 
   <!-- ================= ETAPPEN ================= -->
@@ -622,7 +667,8 @@ textarea{width:100%;min-height:110px;border:1px solid var(--hair);border-radius:
     <div class="hero"><svg class="rose" id="rose2" viewBox="0 0 200 200" aria-hidden="true"></svg>
       <h1 id="t-legs">Plan</h1><div class="coord" id="coord2">Bali 2027</div><div class="sub" id="sub2"></div></div>
     <div class="course" id="course2"></div>
-    <div class="sec"><h2>Übersicht</h2></div>
+    <div id="rs-tripsel"></div>
+    <div class="sec"><h2>Route</h2></div>
     <div class="box double"><table class="ledger" id="ledger"></table></div>
     <div class="box" id="mapBox"><svg class="map" id="map" viewBox="0 0 640 330" role="img" aria-label="Schematische Karte von Bali mit der Route"></svg></div>
     <div class="sec"><h2>Bordkarten</h2></div>
@@ -635,12 +681,13 @@ textarea{width:100%;min-height:110px;border:1px solid var(--hair);border-radius:
     <div class="hero"><svg class="rose" id="rose3" viewBox="0 0 200 200" aria-hidden="true"></svg>
       <h1 id="t-log">Tagebuch</h1><div class="coord" id="coord3">Bali 2027</div><div class="sub" id="sub3"></div></div>
     <div id="lg-shared"></div>
-    <p class="lede" style="margin-top:12px" id="lg-lede">Ein Eintrag pro Tag, mit Bildern, Gefühl und Bewertung für den Tag und jede Aktivität. Ort und Plan kommen aus deiner Planung, alles bleibt auf diesem Gerät.</p>
+    <p class="lede" style="margin-top:12px" id="lg-lede">Wähl einen Tag. Zu jedem geplanten Ziel und Restaurant hältst du Fotos, Videos, Notiz und Bewertung fest. Alles bleibt auf diesem Gerät.</p>
     <div class="lg-tools" id="lg-tools"><button type="button" class="textbtn" id="lgExport" aria-controls="lgOut">Bewertungen exportieren</button></div>
     <div class="box lg-out" id="lgOut" hidden>
       <div class="lg-xbar"><label class="lbl" for="lgOutTa">Bewertungen als Text, zum Einfügen bei Claude</label><button type="button" class="lg-x" id="lgOutX" aria-label="Export schließen">×</button></div>
       <textarea id="lgOutTa" readonly></textarea>
     </div>
+    <div id="rs-cal"></div>
     <div id="logs"></div>
     <div class="lg-lb" id="lgLb" hidden role="dialog" aria-modal="true" aria-label="Bild"><button type="button" class="lg-lbx" id="lgLbX" aria-label="Bild schließen">×</button><img id="lgLbImg" alt=""></div>
   </section>
@@ -681,7 +728,7 @@ textarea{width:100%;min-height:110px;border:1px solid var(--hair);border-radius:
     <div class="tr-wrap" id="tripList"></div>
     <span class="lbl">Diese Reise</span>
     <ul class="menu">
-      <li><button type="button" data-go="frame">Reise einrichten</button></li>
+      <li><button type="button" data-go="frame">Eckdaten bearbeiten</button></li>
       <li><button type="button" data-go="v-costs">Reisekosten</button></li>
       <li><button type="button" id="copyText">Plan als Text kopieren</button></li>
       <li><button type="button" id="copyLink" aria-expanded="false" aria-controls="gpShare">Link zum Plan kopieren</button></li>
@@ -690,7 +737,11 @@ textarea{width:100%;min-height:110px;border:1px solid var(--hair);border-radius:
     <span class="lbl">Für alle Reisen</span>
     <ul class="menu">
       <li><button type="button" data-go="v-places">Ausflüge verwalten</button></li>
+      <li><button type="button" id="bkMake">Sicherung erstellen</button></li>
+      <li><button type="button" id="bkLoad">Sicherung einspielen</button></li>
     </ul>
+    <input type="file" id="bkFile" accept="application/json,.json" hidden>
+    <div class="bk-confirm" id="bkConfirm" role="alert" hidden></div>
     <span class="lbl">Darstellung</span>
     <div class="opts" role="group" aria-label="Darstellung" id="themeOpts">
       <button class="opt" type="button" data-t="auto">Wie Gerät</button><button class="opt" type="button" data-t="light">Hell</button><button class="opt" type="button" data-t="dark">Dunkel</button>
@@ -703,17 +754,14 @@ textarea{width:100%;min-height:110px;border:1px solid var(--hair);border-radius:
 <div class="sheet" id="plSheet" hidden role="dialog" aria-modal="true" aria-labelledby="plT">
   <div class="panel pl-panel"><button class="x" type="button" id="plX" aria-label="Formular schließen">×</button><div id="plBody"></div></div>
 </div>
+<div class="sheet" id="rsSheet" hidden role="dialog" aria-modal="true" aria-labelledby="rsSheetT" data-lg-overlay>
+  <div class="panel rs-panel"><button class="x" type="button" id="rsSheetX" aria-label="Auswahl schließen">×</button><div id="rsSheetBody"></div></div>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-/* ===== Bali-Infos: Reiter & Rechner ===== */
-const tabs=[...document.querySelectorAll(".tab")];
-function selectTab(t){tabs.forEach(x=>{const on=x===t; x.setAttribute("aria-selected",on); x.tabIndex=on?0:-1; document.getElementById(x.getAttribute("aria-controls")).hidden=!on;});}
-tabs.forEach((t,i)=>{t.addEventListener("click",()=>selectTab(t)); t.addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){const n=tabs[(i+(e.key==="ArrowRight"?1:-1)+tabs.length)%tabs.length]; selectTab(n); n.focus();}});});
-const RATE=20400, eur=document.getElementById("eur"), idr=document.getElementById("idr");
-idr.value=Math.round(eur.value*RATE);
-eur.addEventListener("input",()=>{idr.value=eur.value===""?"":Math.round(eur.value*RATE);});
-idr.addEventListener("input",()=>{eur.value=idr.value===""?"":(idr.value/RATE).toFixed(2);});
+/* Wechselkurs Rupiah (Stand Anfang November 2026), auch für die Kosten */
+const RATE=20400;
 
 /* ================= Daten ================= */
 const TOTAL=17;
@@ -797,6 +845,7 @@ function allowed(id,i,slot){
   const a=ACT[id], inf=dayInfo(i), d=S.days[i];
   if(!a) return [false,""];
   if(a.r!=="*"&&!a.r.includes(d.b)) return [false,"anderer Ort"];
+  if(a.pl&&typeof plById==="function"){const pl=plById(a.pl); if(pl&&pl.type==="restaurant") return [false,"Restaurant, beim Essen wählen"];}
   if(a.dv&&inf.noDive) return [false,"Flugverbot nach dem Tauchen"];
   if(a.s&&a.s!==slot) return [false,a.s==="pm"?"nur nachmittags":"nur vormittags"];
   if(a.f&&slot==="pm") return [false,"ganztägig"];
@@ -807,6 +856,7 @@ function allowed(id,i,slot){
 }
 function validate(){
   S.days.forEach((d,i)=>{
+    if(typeof rsMigrateBali==="function") rsMigrateBali(d,i);
     const inf=dayInfo(i);
     if(!inf.amOpen) d.am=""; else if(d.am&&!allowed(d.am,i,"am")[0]) d.am=inf.kind==="reg"?"R":""; else if(!d.am&&inf.kind==="reg") d.am="R";
     if(d.am&&ACT[d.am]&&ACT[d.am].f) d.pm="";
@@ -892,63 +942,11 @@ function courseSVG(n0,c0){const n=n0||TOTAL, W=436, step=(W-12)/Math.max(1,n-1),
 function statusLine(){const cur=dayIndexToday(); if(cur<1){const n=1-cur; return `Abflug in ${n} ${n===1?"Tag":"Tagen"}, ${fmtLong(dayDate(1))}`;} if(cur>TOTAL) return "Die Reise ist vorbei. Schön war's."; const TL=buildTimeline(); const t=TL[cur-1]; return `Tag ${cur} von 17 · ${NAMES[t.to]||""}`;}
 function curRegionCode(){if(dayIndexToday()<1) return "T"; const cur=Math.min(dayIndexToday(),TOTAL); const t=buildTimeline()[cur-1]; return CODE2REG[t.to]||"T";}
 
-/* ===== Planen ===== */
+/* ===== Planen: Meine Reise kommt aus ku-rs.js (renderPlan) ===== */
 let PT="w1";
-function renderFrame(){
-  document.getElementById("dep").value=S.dep; document.getElementById("backOut").textContent=fmtLong(dayDate(TOTAL));
-  [["sinH",SIN_H],["sinR",SIN_R]].forEach(([k,opts])=>{document.getElementById("seg-"+k).innerHTML=opts.map(([v,l])=>`<button type="button" class="opt" id="o-${k}-${v}" data-k="${k}" data-v="${v}" aria-pressed="${S[k]===v}">${l}</button>`).join("");});
-  document.querySelectorAll("#seg-sinH .opt,#seg-sinR .opt").forEach(b=>b.onclick=()=>{S[b.dataset.k]=b.dataset.v; normalize(); render(b.id);});
-  const {h,r,B}=nights();
-  document.getElementById("d-sinH").textContent=h===0?"Samstagabend landest du auf Bali.":h===1?"Samstagabend und ganzer Sonntag in Singapur, abends weiter nach Bali.":"Zwei Nächte Singapur, Montagfrüh weiter nach Bali.";
-  document.getElementById("d-sinR").textContent=S.sinR==="t"?"Frühmorgens nach Singapur, ganzer Tag dort, Nachtflug. Kostet keine Nacht auf Bali.":r?`${r} ${r===1?"Nacht":"Nächte"} in Singapur, dafür ${r} weniger auf Bali.`:"Nachmittags ab Bali, über Singapur direkt nach München.";
-  document.getElementById("tOut").textContent=S.T+" Nächte"; document.getElementById("tLess").disabled=S.T<=3; document.getElementById("tMore").disabled=S.T>=B;
-  document.getElementById("d-T").textContent=`${B} Nächte auf Bali, davon ${B-S.T} zum Erkunden.`;
-}
 const PIN_ON=`<svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>`;
 const PIN_OFF=`<svg class="pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true"><circle cx="12" cy="12" r="7" stroke-dasharray="2 2"/></svg>`;
-function slotHTML(i,slot,label){
-  const d=S.days[i], inf=dayInfo(i), reg=d.b, open=slot==="am"?inf.amOpen:inf.pmOpen;
-  if(!open){
-    if(slot==="am"&&inf.moveLocksAm) return `<div class="wp">${PIN_OFF}<div><div class="when">${label}</div><div class="locked">Fahrt nach ${REG[reg].name}, ca. ${fmtH(inf.tr)}</div></div></div>`;
-    if(slot==="pm"&&d.am&&ACT[d.am]&&ACT[d.am].f) return `<div class="wp">${PIN_OFF}<div><div class="when">${label}</div><div class="locked">belegt durch ${ACT[d.am].n}</div></div></div>`;
-    return "";
-  }
-  const key=i+"-"+slot, isOpen=OPENSLOT.has(key)||!d[slot], a=ACT[d[slot]];
-  const ids=Object.keys(ACT).filter(k=>ACT[k].r==="*"||ACT[k].r.includes(reg));
-  let h=`<div class="wp">${PIN_ON}<div><div class="wp-h"><span class="when">${label}${inf.noDive?" · kein Tauchen, Flug naht":""}</span>${a?`<button type="button" class="chg" id="chg-${key}" data-key="${key}" aria-expanded="${isOpen}">${isOpen?"Fertig":"Ändern"}</button>`:""}</div>`;
-  if(a) h+=`<div class="what">${a.n}</div><div class="info">${a.f?"ganzer Tag · ":""}${a.dv?a.dv+(a.dv>1?" Tauchgänge · ":" Tauchgang · "):""}${a.score?`<span class="sc">${a.score}</span> · `:""}${a.t}</div>`;
-  if(isOpen) h+=`<div class="opts" role="group" aria-label="${label}">`+ids.map(k=>{const [ok,why]=allowed(k,i,slot), A=ACT[k]; return `<button type="button" class="opt" id="c-${i}-${slot}-${k}" data-i="${i}" data-s="${slot}" data-a="${k}" aria-pressed="${d[slot]===k}" ${ok?"":"disabled"} ${why?`title="${why}"`:""}>${A.n}${A.f?"<small>ganzer Tag</small>":(!ok&&why?`<small>${why}</small>`:"")}</button>`;}).join("")+`</div>`;
-  return h+`</div></div>`;
-}
-function dayCard(i){
-  const d=S.days[i], inf=dayInfo(i), day=bDay(i), dt=dayDate(day);
-  let h=`<article class="day"><div class="day-h"><b>${WD[dt.getDay()]} ${fmtD(dt)}</b><span>TAG ${day} · ${inf.kind==="dep"?"ABREISE":REG[d.b].name.toUpperCase()}</span></div>`;
-  if(inf.kind==="arr"){const hh=nights().h; return h+`<div class="wp">${PIN_OFF}<div><div class="when">Anreise</div><div class="locked">${hh===0?"Abends Landung auf Bali, Fahrer bringt dich ins Resort":hh===1?"Ganzer Tag in Singapur, abends Flug nach Bali":"Vormittags Flug nach Bali, nachmittags Ankommen im Resort"}</div></div></div></article>`;}
-  if(inf.week===2&&inf.kind==="reg"){
-    h+=`<div class="wp">${PIN_ON}<div><div class="when">Übernachtung</div><div class="opts" role="group" aria-label="Übernachtung">`+Object.keys(REG).map(k=>{const t=drive(inf.prev,k); return `<button type="button" class="opt" id="b-${i}-${k}" data-i="${i}" data-b="${k}" aria-pressed="${d.b===k}">${k===inf.prev?`${REG[k].name} bleiben`:REG[k].name}${k===inf.prev?"":`<small>ca. ${fmtH(t)}</small>`}</button>`;}).join("")+`</div></div></div>`;
-  }
-  if(inf.kind==="dep") return h+slotHTML(i,"am","Vormittag")+`<div class="wp">${PIN_OFF}<div><div class="when">Abreise</div><div class="locked">${S.sinR==="t"?"Frühmorgens zum Flughafen, ganzer Tag in Singapur, Nachtflug heim":"Fahrt zum Flughafen, ca. "+fmtH(drive(d.b,"D"))+", dann Flug"}</div></div></div></article>`;
-  return h+slotHTML(i,"am","Vormittag")+slotHTML(i,"pm","Nachmittag")+`</article>`;
-}
 function bDay(i){return 2+nights().h+i;}
-function renderPlan(){
-  if(gpOn()){gpRenderPlan(); return;}
-  document.getElementById("gp-plan").hidden=true; document.getElementById("bali-plan").hidden=false; document.getElementById("t-plan").textContent="Bali 2027"; gpBaliSetup();
-  document.getElementById("coord1").textContent=coordOf(curRegionCode());
-  document.getElementById("sub1").textContent=statusLine();
-  document.getElementById("course1").innerHTML=courseSVG();
-  ["frame","w1","w2","info"].forEach(p=>{document.getElementById("plan-"+p).hidden=p!==PT; document.getElementById("pt-"+p).setAttribute("aria-selected",p===PT);});
-  renderFrame();
-  const {B}=nights(); const w1=[],w2=[]; for(let i=0;i<=B;i++)(i<S.T?w1:w2).push(dayCard(i));
-  document.getElementById("days1").innerHTML=w1.join(""); document.getElementById("days2").innerHTML=w2.join("");
-  const st=stats(), d1=S.days.slice(0,S.T).reduce((s,d)=>s+[d.am,d.pm].reduce((t,x)=>t+(ACT[x]?.dv||0),0),0);
-  document.getElementById("sum1").textContent=`${S.T} Nächte in Tulamben, ${d1} Tauchgänge. Ganztägiges belegt den Nachmittag, am letzten Tag vor dem Flug wird nicht getaucht.`;
-  document.getElementById("sum2").textContent=`${B-S.T} Nächte zum Erkunden, ${fmtH(st.drv)} Fahrzeit gesamt. Erst Übernachtung wählen, dann den Tag. Fahrten über zwei Stunden belegen den Vormittag.`;
-  document.querySelectorAll("#v-plan .opt[data-a]").forEach(b=>b.onclick=()=>{const i=+b.dataset.i,s=b.dataset.s; S.days[i][s]=b.dataset.a; if(s==="am"&&ACT[b.dataset.a].f) S.days[i].pm=""; OPENSLOT.delete(i+"-"+s); validate(); render("chg-"+i+"-"+s);});
-  document.querySelectorAll("#v-plan .opt[data-b]").forEach(b=>b.onclick=()=>{const i=+b.dataset.i; S.days[i].b=b.dataset.b; normalize(); render(b.id);});
-  document.querySelectorAll("#v-plan .chg").forEach(b=>b.onclick=()=>{const k=b.dataset.key; OPENSLOT.has(k)?OPENSLOT.delete(k):OPENSLOT.add(k); render(b.id);});
-}
-document.querySelectorAll(".seg-tabs button").forEach(b=>b.onclick=()=>{PT=b.dataset.p; renderPlan(); b.focus();});
 
 /* ===== Etappen ===== */
 function stations(){const {h,r,B}=nights(); const out=[]; let day=2;
@@ -956,13 +954,12 @@ function stations(){const {h,r,B}=nights(); const out=[]; let day=2;
   S.days.slice(0,B).forEach((d,i)=>{const last=out[out.length-1]; if(last&&last.reg===d.b) last.n++; else out.push({code:REG[d.b].code,name:REG[d.b].name,n:1,day:day+i,reg:d.b});});
   day+=B; if(r) out.push({code:"SIN",name:"Singapur",n:r,day}); return out;}
 function renderLegs(){
+  rsRenderTripSel();
   if(gpOn()){gpRenderLegs(); return;}
   document.getElementById("coord2").textContent="Bali 2027"; document.getElementById("mapBox").hidden=false; document.getElementById("ledger").closest(".box").hidden=false; document.getElementById("simDate").closest(".box").hidden=false;
   document.getElementById("sub2").textContent=statusLine(); document.getElementById("course2").innerHTML=courseSVG();
   const cur=dayIndexToday();
-  const st=stations(); let rows=`<thead><tr><th>Ab</th><th>Code</th><th>Ort</th><th style="text-align:right">Nächte</th></tr></thead><tbody>`;
-  st.forEach(s=>{const dt=dayDate(s.day), done=s.day+s.n<=cur; rows+=`<tr class="${done?"done":""}"><td>${WD[dt.getDay()]} ${fmtD(dt)}</td><td class="code">${s.code}</td><td>${s.name}</td><td style="text-align:right">${s.n}</td></tr>`;});
-  const arr=dayDate(TOTAL); rows+=`<tr><td>${WD[arr.getDay()]} ${fmtD(arr)}</td><td class="code">MUC</td><td>München</td><td style="text-align:right">–</td></tr></tbody>`;
+  const rows=rsBaliLedger();
   document.getElementById("ledger").innerHTML=rows;
   // Karte
   const {B}=nights(); const seq=["D"]; S.days.slice(0,B).forEach(d=>{if(seq[seq.length-1]!==d.b) seq.push(d.b);}); seq.push("D");
@@ -979,15 +976,15 @@ function renderLegs(){
     const dt=dayDate(t.day), cls=t.day<cur?"past":t.day===cur?"today":"", same=t.from===t.to, li=legInfo(CODE2REG[t.from],CODE2REG[t.to]);
     return `<article class="leg ${cls}"><div class="m"><div class="lab"><span>${landOf(t.from,t.to)}</span><span>${t.drive?"ca. "+fmtH(t.drive)+" Fahrt":(t.k==="FLY"?"Flug":"")}</span></div>
       ${same?`<div class="codes one"><span class="c">${t.to}<small>${NAMES[t.to]||""}</small></span></div>`:`<div class="codes"><span class="c">${t.from}<small>${NAMES[t.from]||""}</small></span><span class="brg"><svg viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2 7h92" stroke="currentColor" stroke-dasharray="2 4" fill="none"/><path d="M90 3l6 4-6 4" stroke="currentColor" fill="none"/></svg>${li||""}</span><span class="c">${t.to}<small>${NAMES[t.to]||""}</small></span></div>`}
-      <ul>${t.slots.map(([a,b,id])=>`<li><span>${a}</span><span>${id&&ACT[id]&&id!=="R"?`<button type="button" class="actlink" id="al-${t.day}-${id}" data-act="${id}" data-day="${t.day}">${b}</button>`:b}</span></li>`).join("")}</ul></div>
-      <div class="s"><span class="k">TAG ${t.day}</span><b>${dt.getDate()}</b><small>${WD[dt.getDay()]}, ${dt.toLocaleDateString("de-AT",{month:"short"})}</small></div>
+      <ul>${t.slots.map(([a,b,id])=>`<li><span>${a}</span><span>${id&&ACT[id]&&id!=="R"?`<button type="button" class="actlink" id="al-${t.day}-${id}" data-act="${id}" data-day="${t.day}">${b}</button>`:b}</span></li>`).join("")}${rsMealLi(t.day)}</ul></div>
+      <div class="s"><span class="k">Tag ${t.day}</span><b>${dt.getDate()}</b><small>${WD[dt.getDay()]}, ${dt.toLocaleDateString("de-AT",{month:"short"})}</small></div>
       ${cls==="past"?`<div class="stamp" aria-label="erledigt"><span>BALI · 2027<b>erledigt</b>${String(dt.getDate()).padStart(2,"0")}.${String(dt.getMonth()+1).padStart(2,"0")}.</span></div>`:""}</article>`;}).join("");
 }
 const LAND={MUC:"Deutschland",SIN:"Singapur"};
-function landOf(a,b){const A=(LAND[a]||"Indonesien").toUpperCase(), B=(LAND[b]||"Indonesien").toUpperCase(); return A===B?A:`${A} · ${B}`;}
+function landOf(a,b){const A=LAND[a]||"Indonesien", B=LAND[b]||"Indonesien"; return A===B?A:`${A} · ${B}`;}
 let ACTRET=null;
 function openAct(id,day){if(gpOn()){gpOpenAct(id,day); return;} const A=ACT[id]; if(!A) return; const t=buildTimeline()[day-1], dt=dayDate(day), reg=CODE2REG[t.to];
-  let h=`<div class="lab-s">${WD[dt.getDay()].toUpperCase()} ${fmtD(dt)} · TAG ${day} · ${(NAMES[t.to]||"").toUpperCase()}</div><h2 id="actT">${A.n}</h2>`;
+  let h=`<div class="lab-s">${WD[dt.getDay()]} ${fmtD(dt)} · Tag ${day} · ${NAMES[t.to]||""}</div><h2 id="actT">${A.n}</h2>`;
   h+=`<p class="act-meta">${A.f?"Ganzer Tag":"Halber Tag"}${A.s==="pm"?", nachmittags":""}${A.dv?` · ${A.dv} ${A.dv>1?"Tauchgänge":"Tauchgang"}`:""}${A.score?` · <span class="sc">${A.score}</span>`:""}</p><p>${A.t}</p>`+plActHTML(id);
   const items=(typeof K!=="undefined"&&K.items)?K.items.filter(i=>i.source&&i.source.type==="activity"&&i.source.id===id&&+i.source.day===+day):[];
   h+=`<span class="lbl">Kosten</span>`;
@@ -1005,23 +1002,26 @@ document.getElementById("passes").addEventListener("click",e=>{const b=e.target.
 document.getElementById("simDate").addEventListener("change",e=>{SIM=e.target.value||null; render();});
 
 
-/* ===== Logbuch: Tagebuch, Bilder, Bewertungen pro Tag und Slot ===== */
+/* ===== Tagebuch: Kalender, ein Tag mit Einträgen zu jedem geplanten Ziel, Fotos, Videos und Smileys ===== */
 // Bali behält den Schlüssel "ku-log" (Einträge nach Datum), jede weitere Reise hat "ku-log-<Reise-ID>" (Einträge nach Reisetag "d1", "d2" …)
+// Eintrag: {text, rating, rd, moods, imgs, slots:{am|pm|fr|mi|ab:{act, r, rd, note, imgs}}}. Bewertung 1–5 (früher Kompass-Sterne, jetzt Smileys, gleiche Skala).
+// Medien in IndexedDB "ku-log-files": IDs mit "i" sind Bilder, mit "v" Videos.
 let LOG={}; try{LOG=JSON.parse(localStorage.getItem("ku-log")||"{}")||{};}catch(e){LOG={};}
 let LG_LS=true;
 function lgStore(){try{return gpOn()&&!SHARED?"ku-log-"+CUR:"ku-log";}catch(e){return "ku-log";}}
 const saveLog=()=>{if(SHARED) return; try{localStorage.setItem(lgStore(),JSON.stringify(LOG)); LG_LS=true;}catch(e){LG_LS=false;}};
-function lgReload(){EDIT=null; try{LOG=JSON.parse(localStorage.getItem(lgStore())||"{}")||{};}catch(e){LOG={};}}
+function lgReload(){EDIT=null; LG_SEL=0; LG_PEND=null; clearTimeout(LG_T); try{LOG=JSON.parse(localStorage.getItem(lgStore())||"{}")||{};}catch(e){LOG={};}}
 function lgAct(id){if(!gpOn()) return ACT[id]||null; if(id==="R") return {n:"Frei"}; const p=gpPlace(id); return p?{n:p.name,dv:p.dive?1:0,f:p.full?1:0}:null;}
 const lgDives=t=>gpOn()?(t.dives||0):(t.bi!==undefined?[S.days[t.bi].am,S.days[t.bi].pm].reduce((s,x)=>s+(ACT[x]?.dv||0),0):0);
-let EDIT=null;
+let EDIT=null, LG_SEL=0, LG_T=null, LG_PEND=null;
 const lgEsc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 const lgKey=t=>gpOn()?"d"+t.day:dayDate(t.day).toISOString().slice(0,10);
 const lgEntry=k=>(LOG[k]=LOG[k]||{});
 function lgSlot(k,s,act){const e=lgEntry(k); e.slots=e.slots||{}; const o=(e.slots[s]=e.slots[s]||{}); if(act) o.act=act; return o;}
 function lgTarget(k,s,act){return s==="day"?lgEntry(k):lgSlot(k,s,act);}
+const LG_VMAX=50*1024*1024, LG_VSEC=65;
 
-/* Bilder in IndexedDB "ku-log-files" */
+/* Bilder und Videos in IndexedDB "ku-log-files" */
 const LGDB=(()=>{let p=null;
   const open=()=>p||(p=new Promise((res,rej)=>{try{const r=indexedDB.open("ku-log-files",1);
     r.onupgradeneeded=()=>r.result.createObjectStore("img"); r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); r.onblocked=()=>rej(new Error("blockiert"));}catch(e){rej(e);}}));
@@ -1040,14 +1040,16 @@ async function lgShrink(file){
   const x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,c.width,c.height); x.drawImage(src,0,0,c.width,c.height);
   return await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error("JPEG")),"image/jpeg",.82));
 }
+function lgVidLen(file){return new Promise(res=>{let u=""; try{u=URL.createObjectURL(file);}catch(e){res(0); return;} const v=document.createElement("video"); v.preload="metadata"; v.muted=true;
+  const done=d=>{clearTimeout(to); try{URL.revokeObjectURL(u);}catch(e){} res(d);}; const to=setTimeout(()=>done(0),5000);
+  v.onloadedmetadata=()=>done(isFinite(v.duration)?v.duration:0); v.onerror=()=>done(0); v.src=u;});}
 function lgFillThumbs(){
-  document.querySelectorAll("#logs img[data-img]").forEach(async im=>{const id=im.dataset.img; let u=LG_URL.get(id);
-    if(!u){try{const b=await LGDB.get(id); if(!b){const t=im.closest(".lg-tile"); if(t) t.classList.add("lg-miss"); return;} u=URL.createObjectURL(b); LG_URL.set(id,u);}catch(e){return;}}
-    im.src=u;});
+  document.querySelectorAll("#logs img[data-img],#logs video[data-vid]").forEach(async el=>{const id=el.dataset.img||el.dataset.vid; let u=LG_URL.get(id);
+    if(!u){try{const b=await LGDB.get(id); if(!b){const t=el.closest(".lg-tile"); if(t) t.classList.add("lg-miss"); return;} u=URL.createObjectURL(b); LG_URL.set(id,u);}catch(e){return;}}
+    el.src=u;});
 }
 
 /* Bausteine */
-const LG_STAR=`<path d="M12 2.6l2.2 7.2 7.2 2.2-7.2 2.2L12 21.4l-2.2-7.2L2.6 12l7.2-2.2z"/><path d="M12 9.4v5.2M9.4 12h5.2" stroke-width=".7"/>`;
 function lgSlotsOf(t){
   if(gpOn()) return gpSlotsOf(t);
   if(t.bi===undefined) return [];
@@ -1058,112 +1060,120 @@ function lgSlotsOf(t){
   return out;
 }
 const lgPlace=t=>gpOn()?(t.toName||t.title):t.bi!==undefined&&S.days[t.bi]&&REG[S.days[t.bi].b]?REG[S.days[t.bi].b].name:(NAMES[t.to]||t.title);
-function lgRate(k,s,val,label){
-  return `<div class="lg-rate" role="group" aria-label="${lgEsc(label)}">`+[1,2,3,4,5].map(n=>`<button type="button" class="lg-star${n<=val?" lg-on":""}" id="r-${k}-${s}-${n}" data-act="rate" data-key="${k}" data-slot="${s}" data-r="${n}" aria-label="${n} von 5" aria-pressed="${val===n}"><svg viewBox="0 0 24 24" aria-hidden="true">${LG_STAR}</svg></button>`).join("")+`<span class="lg-rv" aria-hidden="true">${val?val+"/5":"keine"}</span></div>`;
-}
-function lgRo(val){
-  if(!val) return "";
-  return `<span class="lg-ro" role="img" aria-label="Bewertung ${val} von 5">`+[1,2,3,4,5].map(n=>`<svg viewBox="0 0 24 24" aria-hidden="true" class="${n<=val?"lg-on":""}">${LG_STAR}</svg>`).join("")+`<span aria-hidden="true">${val}/5</span></span>`;
-}
+function lgRate(k,s,val,label){return rsFaces(val,n=>`data-act="rate" data-key="${k}" data-slot="${s}" data-r="${n}"`,label,`r-${k}-${s}`);}
+function lgRo(val){return rsFaceRo(val);}
 function lgImgs(k,s,ids,editable,what){
   ids=ids||[];
   let h="";
-  if(ids.length) h+=`<div class="lg-grid${editable?"":" lg-small"}">`+ids.map((id,i)=>`<div class="lg-tile"><button type="button" class="lg-th" id="th-${id}" data-act="zoom" data-img="${id}" aria-label="${lgEsc(what)} ${i+1} groß ansehen"><img data-img="${id}" alt="${lgEsc(what)} ${i+1}"></button>${editable?`<button type="button" class="lg-rm" id="rm-${id}" data-act="rmimg" data-key="${k}" data-slot="${s}" data-img="${id}" aria-label="${lgEsc(what)} ${i+1} entfernen"><span aria-hidden="true">×</span></button>`:""}</div>`).join("")+`</div>`;
+  if(ids.length) h+=`<div class="lg-grid${editable?"":" lg-small"}">`+ids.map((id,i)=>{const vid=id[0]==="v", rm=editable?`<button type="button" class="lg-rm" id="rm-${id}" data-act="rmimg" data-key="${k}" data-slot="${s}" data-img="${id}" aria-label="${lgEsc(what)} ${i+1} entfernen"><span aria-hidden="true">×</span></button>`:"";
+    return vid?`<div class="lg-tile rs-vt"><video data-vid="${id}" controls playsinline preload="metadata" aria-label="Video: ${lgEsc(what)} ${i+1}"></video>${rm}</div>`
+      :`<div class="lg-tile"><button type="button" class="lg-th" id="th-${id}" data-act="zoom" data-img="${id}" aria-label="${lgEsc(what)} ${i+1} groß ansehen"><img data-img="${id}" alt="${lgEsc(what)} ${i+1}"></button>${rm}</div>`;}).join("")+`</div>`;
   if(editable){
-    if(LG_IDB===false) h+=`<p class="hint">Bilder können hier nicht gespeichert werden, der Browser erlaubt keinen Speicher.</p>`;
-    else h+=`<label class="lg-add" id="addl-${k}-${s}"><input type="file" accept="image/*" multiple id="add-${k}-${s}" data-key="${k}" data-slot="${s}">Bilder hinzufügen</label>`;
+    if(LG_IDB===false) h+=`<p class="hint">Fotos und Videos können hier nicht gespeichert werden, der Browser erlaubt keinen Speicher.</p>`;
+    else h+=`<label class="lg-add" id="addl-${k}-${s}"><input type="file" accept="image/*,video/*" multiple id="add-${k}-${s}" data-key="${k}" data-slot="${s}">Fotos oder Videos hinzufügen</label>`;
   }
   return h;
 }
+function lgHas(e){if(!e) return false; return !!(e.text||e.rating||e.rd||(e.imgs||[]).length||(e.moods||[]).some(Boolean)||Object.values(e.slots||{}).some(o=>o&&(o.r||o.rd||o.note||(o.imgs||[]).length)));}
+const lgSlotHas=o=>!!(o&&(o.r||o.rd||o.note||(o.imgs||[]).length));
+// Einträge des Tages aus dem Plan: Ausflüge (Vormittag, Nachmittag) und Restaurants beim Essen, in Tagesfolge
+function lgItems(t){const ord={fr:0,am:1,mi:2,pm:3,ab:4}, es=(LOG[lgKey(t)]||{}).slots||{};
+  const out=lgSlotsOf(t).filter(sl=>!(sl.a==="R"&&!lgSlotHas(es[sl.s]))).map(sl=>{const A=lgAct(sl.a)||{n:""}, pl=gpOn()?(gpPlace(sl.a)?sl.a:""):(ACT[sl.a]&&ACT[sl.a].pl)||"";
+    return {s:sl.s,label:sl.label,a:sl.a,name:A.n,pl,dv:A.dv||0};});
+  RS_MEALS.forEach(([m,n])=>{const p=rsMealPlace(rsMealVal(t.day,m)); if(p) out.push({s:m,label:n,a:p.id,name:p.name,pl:p.id});});
+  Object.keys(es).forEach(s=>{if(!out.some(x=>x.s===s)&&lgSlotHas(es[s])&&ord[s]!==undefined){const a=es[s].act, A=lgAct(a), p=plById(a); out.push({s,label:RS_MEALN[s]||(s==="am"?"Vormittag":"Nachmittag"),a,name:(p&&p.name)||(A&&A.n)||"Nicht mehr im Plan",pl:p?p.id:"",gone:1});}});
+  return out.sort((x,y)=>ord[x.s]-ord[y.s]);}
+function lgDayLbl(t,cur){const dt=tDate(t.day); return `${tDayLbl(t.day)}${dt?" · Tag "+t.day:""}${t.day===cur?" · heute":""}`;}
 
-function lgGrab(){
-  if(!EDIT) return; const k=EDIT, ta=document.getElementById("ta-"+k); if(!ta) return;
-  const e=lgEntry(k); e.text=ta.value;
-  document.querySelectorAll(`#logs textarea[data-slotnote][data-key="${k}"]`).forEach(x=>{
-    const cur=((e.slots||{})[x.dataset.slot]||{}).note||""; if(x.value!==cur) lgSlot(k,x.dataset.slot,x.dataset.a).note=x.value;});
-}
+/* Kalender */
+function lgCalHTML(TL,cur){
+  const cell=t=>{const dt=tDate(t.day), has=lgHas(LOG[lgKey(t)]), tod=t.day===cur;
+    const lab=(dt?`${RS_WDL[dt.getDay()]}, ${dt.getDate()}. ${RS_MON[dt.getMonth()]}, Tag ${t.day}`:`Tag ${t.day}`)+(has?", mit Eintrag":"")+(tod?", heute":"");
+    return `<button type="button" class="rs-cd${has?" rs-has":""}${tod?" rs-tod":""}" id="lgd-${t.day}" data-lgday="${t.day}" aria-pressed="${t.day===LG_SEL}" aria-label="${lab}"><span aria-hidden="true">${dt?dt.getDate():t.day}</span></button>`;};
+  let h=`<div class="rs-cal" role="group" aria-label="Reisetage">`;
+  if(!tDate(1)) h+=`<div class="rs-mh">Tag 1 bis ${TL.length}</div><div class="rs-grid">${TL.map(cell).join("")}</div>`;
+  else {const months=[]; TL.forEach(t=>{const d=tDate(t.day), k=d.getFullYear()*12+d.getMonth(); let m=months[months.length-1]; if(!m||m.k!==k){m={k,d,list:[]}; months.push(m);} m.list.push(t);});
+    h+=months.map(m=>{const off=(tDate(m.list[0].day).getDay()+6)%7;
+      return `<div class="rs-mon"><div class="rs-mh">${RS_MON[m.d.getMonth()]} ${m.d.getFullYear()}</div><div class="rs-wd" aria-hidden="true">${["Mo","Di","Mi","Do","Fr","Sa","So"].map(x=>`<span>${x}</span>`).join("")}</div><div class="rs-grid">${"<span></span>".repeat(off)}${m.list.map(cell).join("")}</div></div>`;}).join("");}
+  return h+`<p class="rs-legend"><span><i class="rs-dot" aria-hidden="true"></i>mit Eintrag</span><span>Tippe auf einen Tag, um ihn zu sehen.</span></p></div>`;}
 
+/* Ein Tag */
+function lgDayHTML(t,cur){const key=lgKey(t), e=LOG[key]||{}, es=e.slots||{}, future=t.day>cur, items=lgItems(t), mood=e.moods||[];
+  const meals=RS_MEALS.map(([m])=>{const v=rsMealVal(t.day,m), p=rsMealPlace(v); return v==="I"&&rsMealCtx(t.day)?`<li><span>${RS_MEALS_SHORT[m]}</span> inklusive</li>`:p?`<li><span>${RS_MEALS_SHORT[m]}</span> ${lgEsc(p.name)}</li>`:"";}).join("");
+  let h=`<article class="box double lg-day${t.day===cur?" lg-today":""}" id="log-${key}" aria-labelledby="lgh-${key}"><div class="log-h"><span>${lgEsc(lgDayLbl(t,cur))}</span><b id="lgh-${key}" tabindex="-1">${lgEsc(lgPlace(t))}</b></div>
+    <div class="inset"><div class="chart">${chartSVG(t.day)}</div><div class="lg-sum"><ul class="lg-plan" style="margin-top:0">${t.slots.map(([a,b])=>`<li><span>${lgEsc(a)}</span> ${lgEsc(b)}</li>`).join("")}${meals}</ul>${future?`<p class="hint">Noch nicht erlebt. Notizen gehen trotzdem schon.</p>`:""}</div></div>`;
+  h+=`<h3 class="pl-sh">Der Tag</h3>
+    <div class="lg-f"><label class="lbl" for="ta-${key}">Notiz zum Tag</label><textarea id="ta-${key}" data-lgf="text" data-key="${key}" data-slot="day">${lgEsc(e.text||"")}</textarea></div>
+    <div class="lg-f"><span class="lbl" id="dr-${key}">Wie war der Tag?</span>${lgRate(key,"day",e.rating||0,"Wie war der Tag?")}</div>
+    <div class="lg-f"><label class="lbl" for="rd-${key}-day">Kurz gesagt</label><input class="rs-in" id="rd-${key}-day" data-lgf="rd" data-key="${key}" data-slot="day" value="${lgEsc(e.rd||"")}" autocomplete="off" placeholder="z. B. ruhiger Tag am Riff"></div>
+    <div class="lg-f"><span class="lbl" id="ml-${key}">Tagesgefühl</span><div class="moods" role="group" aria-labelledby="ml-${key}">`+MOODS.map(([n,p],mi)=>`<button type="button" id="m-${key}-${mi}" data-act="mood" data-key="${key}" data-m="${mi}" aria-label="${n}" aria-pressed="${!!mood[mi]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">${p}</svg></button>`).join("")+`</div></div>
+    <div class="lg-f"><span class="lbl">Fotos und Videos vom Tag</span>${lgImgs(key,"day",e.imgs,true,"Tagesbild")}</div>`;
+  if(items.length) h+=`<h3 class="pl-sh">Aus dem Plan</h3>`+items.map(it=>{const o=es[it.s]||{}, old=!it.gone&&o.act&&o.act!==it.a&&lgSlotHas(o)?((plById(o.act)||{}).name||(lgAct(o.act)||{}).n||""):"";
+    return `<section class="lg-slot" aria-labelledby="lgw-${key}-${it.s}"><div class="lg-when">${lgEsc(it.label)}${it.dv?` · ${it.dv} ${it.dv>1?"Tauchgänge":"Tauchgang"}`:""}</div><div class="lg-what" id="lgw-${key}-${it.s}">${it.pl?`<button type="button" class="actlink" data-rsplace="${lgEsc(it.pl)}">${lgEsc(it.name)}</button>`:lgEsc(it.name)}</div>
+      ${old?`<p class="hint">Bewertet wurde ${lgEsc(old)}. Der Plan hat sich seither geändert.</p>`:""}${it.gone?`<p class="hint">Steht nicht mehr im Plan. Dein Eintrag bleibt.</p>`:""}
+      <div class="lg-f"><span class="lbl">Meine Bewertung</span>${lgRate(key,it.s,o.r||0,"Bewertung: "+it.name)}</div>
+      <div class="lg-f"><label class="lbl" for="rd-${key}-${it.s}">Kurz gesagt</label><input class="rs-in" id="rd-${key}-${it.s}" data-lgf="rd" data-key="${key}" data-slot="${it.s}" data-a="${lgEsc(it.a)}" value="${lgEsc(o.rd||"")}" autocomplete="off"></div>
+      <div class="lg-f"><label class="lbl" for="sn-${key}-${it.s}">Notiz</label><textarea id="sn-${key}-${it.s}" data-lgf="note" data-key="${key}" data-slot="${it.s}" data-a="${lgEsc(it.a)}" rows="2">${lgEsc(o.note||"")}</textarea></div>
+      <div class="lg-f">${lgImgs(key,it.s,o.imgs,true,it.name)}</div></section>`;}).join("");
+  else h+=`<p class="hint">Für diesen Tag steht kein Ausflug und kein Restaurant im Plan.</p>`;
+  const n=(e.imgs||[]).length+Object.values(es).reduce((s,o)=>s+((o&&o.imgs)||[]).length,0), dives=lgDives(t), reg=CODE2REG[t.to];
+  h+=`<div class="facts">${gpOn()?`<span>Ort <b>${lgEsc(t.toName||"")}</b></span>`:`<span>Position <b>${coordOf(reg)}</b></span>`}${dives?`<span>Tauchgänge <b>${dives}</b></span>`:""}${n?`<span>Fotos und Videos <b>${n}</b></span>`:""}</div>
+    <p class="hint rs-saved" id="lgSaved" role="status" aria-live="polite">Alles wird sofort auf diesem Gerät gesichert.</p></article>`;
+  return h;}
+
+function lgFlush(){if(!LG_PEND) return; clearTimeout(LG_T); const f=LG_PEND; LG_PEND=null; f();}
+function lgGrab(){lgFlush();}
 function renderLog(){
-  lgGrab();
+  lgFlush();
   document.getElementById("sub3").textContent=tStatus(); document.getElementById("coord3").textContent=tName();
-  const shared=!!SHARED; ["lg-lede","lg-tools"].forEach(id=>document.getElementById(id).hidden=shared);
+  const shared=!!SHARED, cal=document.getElementById("rs-cal"), logs=document.getElementById("logs"); ["lg-lede","lg-tools"].forEach(id=>document.getElementById(id).hidden=shared);
   document.getElementById("lg-shared").innerHTML=shared?`<div class="box gp-note" style="margin-top:12px"><p class="note">Das Tagebuch bleibt privat und ist im geteilten Plan nicht dabei.</p><p class="hint">Übernimm den Plan in deine Reisen, dann kannst du dein eigenes Tagebuch führen.</p></div>`:"";
-  if(shared){document.getElementById("logs").innerHTML=""; return;}
-  if(gpOn()&&!gpReady()){document.getElementById("logs").innerHTML=gpEmptyHTML("lg"); gpWireEmpty(document.getElementById("logs")); return;}
-  const cur=tToday(), TL=tTimeline();
-  let list;
-  if(cur<1) list=TL.slice();
-  else {const past=TL.filter(t=>t.day<=cur).reverse(), fut=TL.filter(t=>t.day>cur); list=past.concat(fut);}
-  let firstFuture=cur>=1;
-  document.getElementById("logs").innerHTML=list.map(t=>{
-    const key=lgKey(t), e=LOG[key]||{}, dt=tDate(t.day), reg=CODE2REG[t.to], future=t.day>cur, isToday=t.day===cur;
-    const slots=lgSlotsOf(t), es=e.slots||{};
-    const dives=lgDives(t);
-    const editing=EDIT===key, mood=(e.moods||[]);
-    const has=!!(e.text||e.rating||(e.imgs||[]).length||mood.some(Boolean)||Object.values(es).some(o=>o&&(o.r||o.note||(o.imgs||[]).length)));
-    let h="";
-    if(future&&firstFuture){h+=`<div class="sec"><h2>Noch vor dir</h2></div>`; firstFuture=false;}
-    h+=`<article class="box double${isToday?" lg-today":""}" id="log-${key}"><div class="log-h"><span>${gpOn()?`${tDayLbl(t.day)}${dt?" · Tag "+t.day:""}${isToday?" · heute":""}`:`${WD[dt.getDay()].toUpperCase()} ${fmtD(dt)} · TAG ${t.day}${isToday?" · HEUTE":""}`}</span><b>${lgEsc(t.toName||NAMES[t.to]||t.title)}</b></div>
-      <div class="inset"><div class="chart">${chartSVG(t.day)}</div><div class="lg-sum">`;
-    if(!editing){
-      h+=`<p class="note ${e.text?"":"empty"}">${e.text?lgEsc(e.text).replace(/\n/g,"<br>"):(future?"Noch nicht erlebt.":"Noch kein Eintrag.")}</p>`;
-      if(!slots.length) h+=`<ul class="lg-plan">${t.slots.map(([a,b])=>`<li><span>${lgEsc(a)}</span> ${lgEsc(b)}</li>`).join("")}</ul>`;
-      if(e.rating||mood.some(Boolean)) h+=`<div class="lg-meta">${lgRo(e.rating)}${MOODS.filter((m,mi)=>mood[mi]).map(([n,p])=>`<span class="lg-mood" role="img" aria-label="${n}" title="${n}"><svg viewBox="0 0 24 24" fill="none" stroke="var(--accent-line)" stroke-width="1.3" aria-hidden="true">${p}</svg></span>`).join("")}</div>`;
-    } else h+=`<ul class="lg-plan" style="margin-top:0">${t.slots.map(([a,b])=>`<li><span>${lgEsc(a)}</span> ${lgEsc(b)}</li>`).join("")}</ul><p class="hint">Bewertungen, Gefühl und Bilder werden sofort gesichert.</p>`;
-    h+=`</div></div>`;
-    if(!editing){
-      h+=lgImgs(key,"day",e.imgs,false,"Tagesbild");
-      if(slots.length) h+=`<ul class="lg-slots">`+slots.map(sl=>{const o=es[sl.s]||{}, A=lgAct(sl.a)||{n:""};
-        return `<li><div class="lg-when">${gpOn()?sl.label:sl.label.toUpperCase()}</div><div class="lg-row"><span class="lg-what">${lgEsc(A.n)}</span>${lgRo(o.r)}</div>${o.note?`<p class="lg-sn">${lgEsc(o.note)}</p>`:""}${lgImgs(key,sl.s,o.imgs,false,A.n+", Bild")}</li>`;}).join("")+`</ul>`;
-    } else {
-      h+=`<div class="lg-edit" id="ed-${key}">
-        <div class="lg-f"><label class="lbl" for="ta-${key}">Notiz zum Tag</label><textarea id="ta-${key}">${lgEsc(e.text||"")}</textarea></div>
-        <div class="lg-f"><span class="lbl" id="ml-${key}">Tagesgefühl</span><div class="moods" role="group" aria-labelledby="ml-${key}">`+MOODS.map(([n,p],mi)=>`<button type="button" id="m-${key}-${mi}" data-act="mood" data-key="${key}" data-m="${mi}" aria-label="${n}" aria-pressed="${!!mood[mi]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">${p}</svg></button>`).join("")+`</div></div>
-        <div class="lg-f"><span class="lbl">Tagesbewertung</span>${lgRate(key,"day",e.rating||0,"Tagesbewertung")}</div>
-        <div class="lg-f"><span class="lbl">Tagesbilder</span>${lgImgs(key,"day",e.imgs,true,"Tagesbild")}</div>`;
-      h+=slots.map(sl=>{const o=es[sl.s]||{}, A=lgAct(sl.a)||{n:""}, old=o.act&&o.act!==sl.a&&lgAct(o.act)&&(o.r||o.note)?lgAct(o.act).n:"";
-        return `<div class="lg-slot"><div class="lg-when">${gpOn()?sl.label:sl.label.toUpperCase()}</div><div class="lg-what">${lgEsc(A.n)}</div>${old?`<p class="hint">Bewertet wurde ${lgEsc(old)}. Der Plan hat sich seither geändert.</p>`:""}
-          ${lgRate(key,sl.s,o.r||0,"Bewertung "+sl.label+": "+A.n)}
-          <div class="lg-f"><label class="lbl" for="sn-${key}-${sl.s}">Kurze Notiz</label><textarea id="sn-${key}-${sl.s}" data-slotnote="1" data-key="${key}" data-slot="${sl.s}" data-a="${sl.a}" rows="2">${lgEsc(o.note||"")}</textarea></div>
-          <div class="lg-f">${lgImgs(key,sl.s,o.imgs,true,A.n+", Bild")}</div></div>`;}).join("");
-      h+=`</div>`;
-    }
-    h+=`<div class="facts">${gpOn()?`<span>Ort <b>${lgEsc(t.toName||"")}</b></span>`:`<span>Position <b>${coordOf(reg)}</b></span>`}${dives?`<span>Tauchgänge <b>${dives}</b></span>`:""}${(e.imgs||[]).length+Object.values(es).reduce((s,o)=>s+((o&&o.imgs)||[]).length,0)?`<span>Bilder <b>${(e.imgs||[]).length+Object.values(es).reduce((s,o)=>s+((o&&o.imgs)||[]).length,0)}</b></span>`:""}</div>`;
-    h+=`<div class="row-actions">${editing?`<button type="button" class="btn" id="save-${key}" data-act="save" data-key="${key}">Speichern</button>`:`<button type="button" class="textbtn" id="edit-${key}" data-act="edit" data-key="${key}" aria-expanded="false">${has?"Bearbeiten":"Schreiben"}</button>`}</div></article>`;
-    return h;}).join("");
-  if(!LG_LS) document.getElementById("logs").insertAdjacentHTML("afterbegin",`<p class="lede">Dieser Browser speichert gerade nichts. Einträge gehen beim Schließen verloren.</p>`);
+  if(shared){cal.innerHTML=""; logs.innerHTML=""; return;}
+  if(gpOn()&&!gpReady()){cal.innerHTML=""; logs.innerHTML=gpEmptyHTML("lg"); gpWireEmpty(logs); return;}
+  const cur=tToday(), TL=tTimeline(), N=TL.length; if(!N){cal.innerHTML=""; logs.innerHTML=""; return;}
+  if(!LG_SEL||LG_SEL>N) LG_SEL=cur>=1&&cur<=N?cur:cur>N?N:1;
+  cal.innerHTML=lgCalHTML(TL,cur);
+  logs.innerHTML=(LG_LS?"":`<p class="lede">Dieser Browser speichert gerade nichts. Einträge gehen beim Schließen verloren.</p>`)+lgDayHTML(TL[LG_SEL-1],cur);
   lgFillThumbs();
 }
 const lgFocus=id=>{const el=document.getElementById(id); if(el) el.focus({preventScroll:true});};
+function lgMark(k){const b=document.getElementById("lgd-"+LG_SEL); if(b) b.classList.toggle("rs-has",lgHas(LOG[k]));}
+function lgSaved(){const s=document.getElementById("lgSaved"); if(s) s.textContent=LG_LS?"Gesichert.":"Speichern hat nicht geklappt, der Browser erlaubt keinen Speicher.";}
 
 /* Bedienung (einmal, per Delegation) */
+document.getElementById("rs-cal").addEventListener("click",ev=>{const b=ev.target.closest("[data-lgday]"); if(!b) return; lgFlush(); LG_SEL=+b.dataset.lgday; renderLog(); lgFocus("lgd-"+LG_SEL);});
 const LGL=document.getElementById("logs");
+LGL.addEventListener("input",ev=>{const el=ev.target; if(!el.dataset||!el.dataset.lgf) return; const k=el.dataset.key, s=el.dataset.slot, f=el.dataset.lgf, a=el.dataset.a, v=el.value;
+  if(LG_PEND&&LG_PEND.el!==el) lgFlush();
+  LG_PEND=()=>{lgTarget(k,s,a)[f]=v; saveLog(); lgMark(k); lgSaved();}; LG_PEND.el=el; clearTimeout(LG_T); LG_T=setTimeout(lgFlush,450);});
+LGL.addEventListener("focusout",ev=>{if(ev.target.dataset&&ev.target.dataset.lgf) lgFlush();});
 LGL.addEventListener("click",ev=>{
+  const pl=ev.target.closest("[data-rsplace]"); if(pl){lgFlush(); plView(pl.dataset.rsplace); return;}
   const b=ev.target.closest("button[data-act]"); if(!b||!LGL.contains(b)) return;
-  const k=b.dataset.key, s=b.dataset.slot, act=b.dataset.act;
-  if(act==="edit"){lgGrab(); EDIT=k; renderLog(); lgFocus("ta-"+k); const a=document.getElementById("log-"+k); if(a&&a.scrollIntoView) a.scrollIntoView({block:"start",behavior:"auto"}); window.scrollBy(0,-8); return;}
-  if(act==="save"){lgGrab(); saveLog(); EDIT=null; renderLog(); toast(LG_LS?"Eintrag gespeichert.":"Speichern hat nicht geklappt, der Browser erlaubt keinen Speicher."); lgFocus("edit-"+k); return;}
-  if(act==="mood"){lgGrab(); const e=lgEntry(k), m=+b.dataset.m; e.moods=e.moods||[]; e.moods[m]=!e.moods[m]; saveLog(); renderLog(); lgFocus(b.id); return;}
-  if(act==="rate"){lgGrab(); const sl=lgSlotsOf(tTimeline().find(t=>lgKey(t)===k)||{}).find(x=>x.s===s);
-    const o=lgTarget(k,s,sl&&sl.a), n=+b.dataset.r, f=s==="day"?"rating":"r"; o[f]=o[f]===n?0:n; saveLog(); renderLog(); lgFocus(b.id); return;}
-  if(act==="rmimg"){lgGrab(); const id=b.dataset.img, o=lgTarget(k,s); o.imgs=(o.imgs||[]).filter(x=>x!==id); saveLog();
+  const k=b.dataset.key, s=b.dataset.slot, act=b.dataset.act; lgFlush();
+  if(act==="mood"){const e=lgEntry(k), m=+b.dataset.m; e.moods=e.moods||[]; e.moods[m]=!e.moods[m]; saveLog(); renderLog(); lgFocus(b.id); return;}
+  if(act==="rate"){const t=tTimeline().find(x=>lgKey(x)===k), it=t?lgItems(t).find(x=>x.s===s):null;
+    const o=lgTarget(k,s,it&&!it.gone?it.a:""), n=+b.dataset.r, f=s==="day"?"rating":"r"; o[f]=o[f]===n?0:n; saveLog(); renderLog(); lgFocus(b.id); return;}
+  if(act==="rmimg"){const id=b.dataset.img, o=lgTarget(k,s); o.imgs=(o.imgs||[]).filter(x=>x!==id); saveLog();
     try{LGDB.del(id).catch(()=>{});}catch(e){} const u=LG_URL.get(id); if(u){URL.revokeObjectURL(u); LG_URL.delete(id);}
-    renderLog(); toast("Bild entfernt."); lgFocus("add-"+k+"-"+s); return;}
+    renderLog(); toast(id[0]==="v"?"Video entfernt.":"Bild entfernt."); lgFocus("add-"+k+"-"+s); return;}
   if(act==="zoom"){lgOpen(b); return;}
 });
 LGL.addEventListener("change",async ev=>{
   const inp=ev.target; if(!inp.matches||!inp.matches('input[type="file"][data-key]')) return;
-  const k=inp.dataset.key, s=inp.dataset.slot, files=[...(inp.files||[])].filter(f=>/^image\//.test(f.type)||!f.type);
-  if(!files.length) return;
-  lgGrab(); toast(files.length===1?"Bild wird verkleinert …":files.length+" Bilder werden verkleinert …");
-  let ok=0, fail=0; const sl=lgSlotsOf(tTimeline().find(t=>lgKey(t)===k)||{}).find(x=>x.s===s);
-  for(const f of files){
-    try{const blob=await lgShrink(f), id="i"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-      await LGDB.put(id,blob); const o=lgTarget(k,s,sl&&sl.a); o.imgs=(o.imgs||[]).concat(id); ok++;}
-    catch(e){fail++;}
-  }
+  const k=inp.dataset.key, s=inp.dataset.slot, all=[...(inp.files||[])]; inp.value="";
+  const vids=all.filter(f=>/^video\//.test(f.type)), imgs=all.filter(f=>/^image\//.test(f.type)||(!f.type&&!/\.(mp4|mov|webm|m4v|3gp)$/i.test(f.name)));
+  if(!vids.length&&!imgs.length){toast("Nur Fotos und Videos gehen hier."); return;}
+  lgFlush(); toast(vids.length?"Wird gespeichert …":imgs.length===1?"Bild wird verkleinert …":imgs.length+" Bilder werden verkleinert …");
+  let ok=0, fail=0; const msgs=[]; const t=tTimeline().find(x=>lgKey(x)===k), it=t?lgItems(t).find(x=>x.s===s):null, a=it&&!it.gone?it.a:"";
+  const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+  for(const f of imgs){try{const blob=await lgShrink(f), id=uid("i"); await LGDB.put(id,blob); const o=lgTarget(k,s,a); o.imgs=(o.imgs||[]).concat(id); ok++;}catch(e){fail++;}}
+  for(const f of vids){
+    if(f.size>LG_VMAX){msgs.push(`„${f.name}“ ist zu groß. Videos bitte bis etwa 50 MB, das ist rund eine Minute.`); continue;}
+    const sec=await lgVidLen(f); if(sec>LG_VSEC){msgs.push(`„${f.name}“ ist ${Math.round(sec)} Sekunden lang. Kürz es in der Galerie auf eine Minute und füg es dann hinzu.`); continue;}
+    try{const id=uid("v"); await LGDB.put(id,f); const o=lgTarget(k,s,a); o.imgs=(o.imgs||[]).concat(id); ok++;}catch(e){fail++;}}
   saveLog(); renderLog();
-  toast(ok&&!fail?(ok===1?"Bild gespeichert.":ok+" Bilder gespeichert."):ok?`${ok} gespeichert, ${fail} ging nicht.`:"Bild konnte nicht gespeichert werden.");
+  toast(msgs.length?msgs[0]:ok&&!fail?(ok===1?"Gespeichert.":ok+" Dateien gespeichert."):ok?`${ok} gespeichert, ${fail} ging nicht.`:"Das ließ sich nicht speichern. Probier es noch einmal.");
   lgFocus("add-"+k+"-"+s);
 });
 
@@ -1183,24 +1193,22 @@ document.addEventListener("keydown",e=>{const lb=document.getElementById("lgLb")
 /* Export der Bewertungen */
 function lgExportText(){
   const TL=tTimeline(), N=tTotal(), d1=tDate(1), dN=tDate(N), L=[], good=[], bad=[];
-  const one=s=>String(s||"").replace(/\s*\n+\s*/g," ").trim();
+  const one=s=>String(s||"").replace(/\s*\n+\s*/g," ").trim(), rv=r=>`${r}/5 (${RS_FACE_L[r-1]})`;
   L.push("# Meine Reisebewertungen: "+tName(),"",
     d1?`Reise: ${fmtD(d1)}${d1.getFullYear()} bis ${fmtD(dN)}${dN.getFullYear()}, ${N} Tage (aus der Reise-App Kū).`:`Reise: ${N} Tage, noch ohne Datum (aus der Reise-App Kū).`,
-    "Skala: 1 = schwach, 5 = großartig.",
+    "Skala: 1 = sehr schlecht, 2 = schlecht, 3 = okay, 4 = gut, 5 = großartig.",
     "Bitte berücksichtige diese Bewertungen, wenn du künftige Reisen für mich planst.","");
   let n=0;
   TL.forEach(t=>{
     const k=lgKey(t), e=LOG[k]; if(!e) return; const dt=tDate(t.day), es=e.slots||{}, out=[];
-    if(e.rating) out.push(`- Tag gesamt: ${e.rating}/5`);
+    if(e.rating||one(e.rd)) out.push(`- Tag gesamt: ${e.rating?rv(e.rating):"ohne Bewertung"}${one(e.rd)?", kurz gesagt: "+one(e.rd):""}`);
     const md=MOODS.filter((m,i)=>(e.moods||[])[i]).map(m=>m[0]); if(md.length) out.push(`- Tagesgefühl: ${md.join(", ")}`);
     if(one(e.text)) out.push(`- Notiz zum Tag: ${one(e.text)}`);
-    const plan=lgSlotsOf(t), order=["am","pm"];
-    order.forEach(s=>{const o=es[s]; if(!o||!(o.r||one(o.note))) return;
-      const p=plan.find(x=>x.s===s), a=lgAct(o.act)||(p&&lgAct(p.a)); const name=a?a.n:"Aktivität", lab=p?p.label:(s==="am"?"Vormittag":"Nachmittag");
-      const extra=a&&a.dv?` (${a.dv} ${a.dv>1?"Tauchgänge":"Tauchgang"})`:"";
-      out.push(`- ${lab}: ${name}${extra}: ${o.r?o.r+"/5":"ohne Bewertung"}${one(o.note)?". Notiz: "+one(o.note):""}`);
+    lgItems(t).forEach(it=>{const o=es[it.s]; if(!o||!(o.r||one(o.note)||one(o.rd))) return;
+      const extra=it.dv?` (${it.dv} ${it.dv>1?"Tauchgänge":"Tauchgang"})`:"";
+      out.push(`- ${it.label}: ${it.name}${extra}: ${o.r?rv(o.r):"ohne Bewertung"}${one(o.rd)?", kurz gesagt: "+one(o.rd):""}${one(o.note)?". Notiz: "+one(o.note):""}`);
       if(o.r) n++;
-      if(o.r>=4) good.push(`${name}, ${lgPlace(t)} (${o.r}/5)`); else if(o.r&&o.r<=2) bad.push(`${name}, ${lgPlace(t)} (${o.r}/5)`);});
+      if(o.r>=4) good.push(`${it.name}, ${lgPlace(t)} (${o.r}/5)`); else if(o.r&&o.r<=2) bad.push(`${it.name}, ${lgPlace(t)} (${o.r}/5)`);});
     if(e.rating) n++;
     if(!out.length) return;
     L.push(`## ${dt?`${WD[dt.getDay()]} ${fmtD(dt)}${dt.getFullYear()} · `:""}Tag ${t.day} · ${lgPlace(t)}`, ...out, "");
@@ -1210,7 +1218,7 @@ function lgExportText(){
   return {txt:L.join("\n").trim()+"\n", n};
 }
 document.getElementById("lgExport").addEventListener("click",()=>{
-  lgGrab(); const {txt,n}=lgExportText(), box=document.getElementById("lgOut"), ta=document.getElementById("lgOutTa");
+  lgFlush(); const {txt,n}=lgExportText(), box=document.getElementById("lgOut"), ta=document.getElementById("lgOutTa");
   ta.value=txt; box.hidden=false;
   const fail=()=>{toast("Kopieren hat nicht geklappt. Markiere den Text unten."); ta.focus(); ta.select();};
   try{navigator.clipboard.writeText(txt).then(()=>toast(n?`${n} ${n===1?"Bewertung":"Bewertungen"} kopiert. Füge sie bei Claude ein.`:"Kopiert. Noch keine Bewertungen eingetragen.")).catch(fail);}catch(e){fail();}
@@ -1294,7 +1302,8 @@ function kReseed(){const keep=K.items.filter(i=>!i.auto||i.source), have=new Set
    Ein Posten kann eine Quelle haben: source={type:"activity",id:<ACT-Schlüssel>,day:<Reisetag>}.
    Hat die Aktivität einen Eintrag in den Ausflügen (ku-places.js), gelten dessen Kosten samt Währung. */
 const K_DIVE_PRICE=32;
-const kSrcKey=src=>src?`${src.type}:${src.id}:${src.day}`:"";
+// Essen aus dem Plan: source={type:"meal",id:<Restaurant-ID>,day,m:"fr"|"mi"|"ab"}, „inklusive“ kostet nichts und erscheint nicht.
+const kSrcKey=src=>src?`${src.type}:${src.id}:${src.day}${src.m?":"+src.m:""}`:"";
 function kActOf(id){if(!gpOn()) return ACT[id]||null; const p=gpPlace(id); return p?{n:p.name,dv:p.dive?1:0,pl:p.id}:null;}
 function activityCostPrice(actId){
   if(gpOn()){const p=gpPlace(actId); if(!p) return {a:0,c:"EUR"}; const a=kNum(p.cost.a); return {a:isNaN(a)||a<0?0:a,c:p.cost.c||"EUR",per:p.cost.per};}
@@ -1303,14 +1312,17 @@ function activityCostPrice(actId){
   if(p){const a=kNum(p.cost.a), c=p.cost.c||"EUR"; if(isNaN(a)||a<=0) return {a:dv,c:"EUR"}; if(c==="EUR") return {a:a+dv,c}; return dv?{a:Math.round((kToE(a,c)+dv)*100)/100,c:"EUR"}:{a,c};}
   return {a:(A.fee||0)+dv,c:"EUR"};}
 function activityCostEstimate(actId){const p=activityCostPrice(actId); return kToE(p.a,p.c);}
-function plannedActivities(){if(gpOn()) return gpPlannedActs();
+function plannedActivities(){const meals=typeof rsPlannedMeals==="function"?rsPlannedMeals():[]; if(gpOn()) return gpPlannedActs().concat(meals);
   const out=[], h=nights().h;
-  S.days.forEach((d,i)=>[d.am,d.pm].forEach(x=>{if(x&&ACT[x]&&activityCostEstimate(x)>0) out.push({type:"activity",id:x,day:2+h+i});})); return out;}
+  S.days.forEach((d,i)=>[d.am,d.pm].forEach(x=>{if(x&&ACT[x]&&activityCostEstimate(x)>0) out.push({type:"activity",id:x,day:2+h+i});})); return out.concat(meals);}
+function kSrcInfo(src){if(src.type==="meal"){const p=plById(src.id); if(!p) return null; const a=kNum(p.cost.a);
+    return {n:`${p.name} · ${RS_MEALN[src.m]||"Essen"}`,cat:"essen",pr:{a:isNaN(a)||a<0?0:a,c:p.cost.c||"EUR",per:p.cost.per}};}
+  const A=kActOf(src.id); if(!A) return null;
+  return {n:A.n,cat:(typeof plCostCat==="function"&&plCostCat(src.id))||((A.dv||(!gpOn()&&src.id==="g"))?"tauchen":"aktivitaet"),pr:activityCostPrice(src.id)};}
 // Legt den Posten zu einer eingeplanten Aktivität an oder bringt ihn auf den Stand des Plans. Gibt den Posten zurück.
-function upsertActivityCost(src){const key=kSrcKey(src), A=kActOf(src.id); if(!A) return null;
+function upsertActivityCost(src){const key=kSrcKey(src), I=kSrcInfo(src); if(!I) return null; const A={n:I.n};
   let it=K.items.find(i=>i.source&&kSrcKey(i.source)===key);
-  const pr=activityCostPrice(src.id), a=pr.a, c=pr.c, per=pr.per==="pauschal"?"pauschal":"person";
-  const cat=(typeof plCostCat==="function"&&plCostCat(src.id))||((A.dv||(!gpOn()&&src.id==="g"))?"tauchen":"aktivitaet");
+  const pr=I.pr, a=pr.a, c=pr.c, per=pr.per==="pauschal"?"pauschal":"person", cat=I.cat;
   if(!it){it={id:kUid(),source:{...src},auto:true,name:A.n,cat,link:"d:"+src.day,status:"angebot",price:{a,c},per,dep:[],due:[],site:[{a,c,m:"bar"}],exp:[],files:[]}; K.items.push(it); return it;}
   it.gone=false; it.link="d:"+src.day;
   if(it.auto){it.name=A.n; it.cat=cat; it.price={a,c}; it.per=per; it.site=[{a,c,m:"bar"}];}
@@ -1319,7 +1331,7 @@ const kHasData=it=>it.dep.length||it.exp.length||it.files.length;
 function kSyncActivities(){const plan=plannedActivities(), keys=new Set(plan.map(kSrcKey)), before=JSON.stringify(K.items);
   K.dismissed=(K.dismissed||[]).filter(k=>keys.has(k));
   plan.forEach(src=>{if(!K.dismissed.includes(kSrcKey(src))) upsertActivityCost(src);});
-  K.items=K.items.filter(it=>{if(!it.source||it.source.type!=="activity"||keys.has(kSrcKey(it.source))) return true;
+  K.items=K.items.filter(it=>{if(!it.source||(it.source.type!=="activity"&&it.source.type!=="meal")||keys.has(kSrcKey(it.source))) return true;
     if(!kHasData(it)) return false; it.gone=true; return true;});
   if(JSON.stringify(K.items)!==before) kSave();}
 
@@ -1512,7 +1524,6 @@ function kWire(root){
     K_EDIT=null; K_DRAFT=null; K_ERR=""; K_OPEN.add(it.id); kSave(); renderCosts(); toast(isNew?"Posten angelegt.":"Gespeichert."); kFocus("krow-"+it.id);};
 }
 
-function renderDock(){}
 
 /* ===== Menü, Navigation, Darstellung ===== */
 let VIEW="v-plan";
@@ -1526,26 +1537,23 @@ function closeSheet(){if(!sheet.hidden){sheet.hidden=true; menuBtn.focus();}}
 menuBtn.onclick=()=>{renderTrips(); openSheet();}; document.getElementById("sheetX").onclick=closeSheet;
 sheet.addEventListener("click",e=>{if(e.target===sheet) closeSheet();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape") closeSheet(); if(e.key==="Tab"&&!sheet.hidden){const f=[...sheet.querySelectorAll("button")]; const i=f.indexOf(document.activeElement); if(e.shiftKey&&i<=0){e.preventDefault(); f[f.length-1].focus();} else if(!e.shiftKey&&i===f.length-1){e.preventDefault(); f[0].focus();}}});
-document.querySelectorAll(".menu button[data-go]").forEach(b=>b.onclick=()=>{const g=b.dataset.go; if(g==="frame"){if(gpOn()) GP_TAB="rahmen"; else PT="frame"; renderPlan(); show("v-plan"); const h=document.getElementById(gpOn()?"gp-setup-h":"bali-setup-h"); if(h){h.tabIndex=-1; h.focus();}} else show(g);});
+document.querySelectorAll(".menu button[data-go]").forEach(b=>b.onclick=()=>{const g=b.dataset.go; if(g==="frame"){GP_TAB="eck"; render(); show("v-plan"); const h=document.getElementById("gp-setup-h"); if(h){h.tabIndex=-1; h.focus();}} else show(g);});
 let THEME="auto"; try{THEME=localStorage.getItem("ku-theme")||"auto";}catch(e){}
 function applyTheme(){if(THEME==="auto") document.documentElement.removeAttribute("data-theme"); else document.documentElement.dataset.theme=THEME;
   document.querySelectorAll("#themeOpts .opt").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===THEME));}
 document.querySelectorAll("#themeOpts .opt").forEach(b=>b.onclick=()=>{THEME=b.dataset.t; try{localStorage.setItem("ku-theme",THEME);}catch(e){} applyTheme();});
 function toast(t){const el=document.getElementById("toast"); el.textContent=t; el.classList.add("show"); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove("show"),2600);}
 async function copy(txt,msg){try{await navigator.clipboard.writeText(txt); toast(msg);}catch(e){toast("Kopieren hat nicht geklappt. Nimm den Link aus der Adressleiste.");}}
-document.getElementById("copyText").onclick=()=>{if(gpOn()){copy(gpPlanText(),"Plan kopiert."); return;} const L=["Bali 2027, 17 Tage",""]; buildTimeline().forEach(t=>{const dt=dayDate(t.day); L.push(`${WD[dt.getDay()]} ${fmtD(dt)} ${t.title}`); t.slots.forEach(([a,b])=>L.push(`   ${a}: ${b}`));}); copy(L.join("\n"),"Plan kopiert.");};
+document.getElementById("copyText").onclick=()=>{if(gpOn()){copy(gpPlanText(),"Plan kopiert."); return;} const L=["Bali 2027, 17 Tage",""]; buildTimeline().forEach(t=>{const dt=dayDate(t.day); L.push(`${WD[dt.getDay()]} ${fmtD(dt)} ${t.title}`); t.slots.forEach(([a,b])=>L.push(`   ${a}: ${b}`)); const m=rsMealTxt(t.day); if(m) L.push(`   Essen: ${m}`);}); copy(L.join("\n"),"Plan kopiert.");};
 document.getElementById("copyLink").onclick=()=>gpShareToggle();
 function code(){return "p"+S.dep.replace(/-/g,"")+S.sinH+S.sinR+S.T+"-"+S.days.map(d=>d.b+(d.am||"0")+(d.pm||"0")).join("");}
-function readHash(){const m=location.hash.replace("#","").match(/^p(\d{8})([012])([t012])(\d)-([A-Za-z0-9]+)$/); if(!m) return;
+function readHash(){let h=location.hash.replace("#",""); if(!/^p\d{8}/.test(h)){try{h=localStorage.getItem("ku-bali-plan")||"";}catch(e){h="";}} const m=h.match(/^p(\d{8})([012])([t012])(\d)-([A-Za-z0-9]+)$/); if(!m) return;
   S.dep=`${m[1].slice(0,4)}-${m[1].slice(4,6)}-${m[1].slice(6)}`; S.sinH=m[2]; S.sinR=m[3]; S.T=+m[4]; const s=m[5]; S.days=[]; for(let i=0;i+2<s.length;i+=3) S.days.push({b:s[i],am:s[i+1]==="0"?"":s[i+1],pm:s[i+2]==="0"?"":s[i+2]});}
-document.getElementById("dep").addEventListener("change",e=>{const v=e.target.value; if(v){S.dep=v; render();}});
-document.getElementById("tLess").onclick=()=>{S.T--; normalize(); render("tLess");};
-document.getElementById("tMore").onclick=()=>{S.T++; normalize(); render("tMore");};
 const proj=p=>[(p.x-114.40)/(1.35)*600+20,(-p.y-8.03)/(.85)*290+20];
 const OUTLINE=[[114.43,-8.10],[114.55,-8.08],[114.75,-8.17],[114.95,-8.15],[115.10,-8.10],[115.25,-8.09],[115.40,-8.14],[115.55,-8.21],[115.71,-8.37],[115.62,-8.46],[115.50,-8.55],[115.35,-8.60],[115.26,-8.69],[115.23,-8.79],[115.20,-8.85],[115.12,-8.85],[115.06,-8.82],[115.10,-8.75],[115.15,-8.72],[115.10,-8.65],[114.95,-8.50],[114.75,-8.40],[114.60,-8.34],[114.45,-8.24]];
 function render(focusId){gpValidate(); renderPlan(); renderLegs(); renderLog(); renderCosts(); renderPlaces();
   if(focusId){const el=document.getElementById(focusId); if(el&&!el.disabled) el.focus({preventScroll:true});}
-  if(!gpKeepHash()) try{history.replaceState(null,"","#"+code());}catch(e){}
+  if(!gpKeepHash()){try{history.replaceState(null,"","#"+code());}catch(e){} try{localStorage.setItem("ku-bali-plan",code());}catch(e){}}
   document.title="Kū – "+tName();}
 /* ===== Reisen: geplant und vergangen ===== */
 let TRIPS=[]; try{TRIPS=JSON.parse(localStorage.getItem("ku-trips")||"[]");}catch(e){}
@@ -1570,12 +1578,12 @@ function renderTrips(){
   const end=x=>x.to&&x.mode!=="days"?new Date(x.to+"T12:00:00").getTime():Infinity;
   const planned=list.filter(x=>end(x)>=t0).sort((a,b)=>(a.mode==="days"||!a.from?"9999":a.from).localeCompare(b.mode==="days"||!b.from?"9999":b.from));
   const past=list.filter(x=>end(x)<t0).sort((a,b)=>b.from.localeCompare(a.from));
-  const row=(x,isPast)=>`<button type="button" class="tr ${isPast?"past":""}" data-trip="${x.id}"><span><b>${x.name.replace(/</g,"&lt;")}</b><small>${tripWhen(x)}</small></span>${x.id===CUR&&!SHARED?'<span class="mark">GEÖFFNET</span>':""}</button>`;
-  let h=`<span class="tr-h">GEPLANTE REISEN</span>`+(planned.length?planned.map(x=>row(x,false)).join(""):`<p class="tr-empty">Noch keine geplante Reise.</p>`);
+  const row=(x,isPast)=>`<button type="button" class="tr ${isPast?"past":""}" data-trip="${x.id}"><span><b>${x.name.replace(/</g,"&lt;")}</b><small>${tripWhen(x)}</small></span>${x.id===CUR&&!SHARED?'<span class="mark">geöffnet</span>':""}</button>`;
+  let h=`<span class="tr-h">Geplante Reisen</span>`+(planned.length?planned.map(x=>row(x,false)).join(""):`<p class="tr-empty">Noch keine geplante Reise.</p>`);
   if(TRIPFORM) h+=`<form class="tr-form" id="trForm" novalidate><label for="trName">Name<input id="trName" required placeholder="z. B. Portugal 2027" autocomplete="off"></label>
-    <p class="tr-empty" id="trErr" role="alert"></p><p class="tr-empty">Dauer, Etappen und Reisende legst du gleich danach fest.</p><div class="row-actions" style="margin:0"><button type="button" class="textbtn" id="trCancel">Abbrechen</button><button type="submit" class="btn">Reise anlegen</button></div></form>`;
+    <p class="tr-empty" id="trErr" role="alert"></p><p class="tr-empty">Land, Dauer und Etappen legst du gleich danach in den Eckdaten fest.</p><div class="row-actions" style="margin:0"><button type="button" class="textbtn" id="trCancel">Abbrechen</button><button type="submit" class="btn">Reise anlegen</button></div></form>`;
   else h+=`<button type="button" class="textbtn" id="trNew">Neue Reise</button>`;
-  h+=`<span class="tr-h">VERGANGENE REISEN</span>`+(past.length?past.map(x=>row(x,true)).join(""):`<p class="tr-empty">Noch keine vergangene Reise.</p>`);
+  h+=`<span class="tr-h">Vergangene Reisen</span>`+(past.length?past.map(x=>row(x,true)).join(""):`<p class="tr-empty">Noch keine vergangene Reise.</p>`);
   const box=document.getElementById("tripList"); box.innerHTML=h;
   const sh=document.getElementById("gpShare"); if(sh&&!sh.contains(document.activeElement)){sh.hidden=true; document.getElementById("copyLink").setAttribute("aria-expanded","false");}
   box.querySelectorAll(".tr").forEach(b=>b.onclick=()=>gpSwitch(b.dataset.trip));
@@ -1586,7 +1594,7 @@ function renderTrips(){
     if(!n){err.textContent="Gib der Reise einen Namen."; document.getElementById("trName").focus(); return;}
     const id="t"+Date.now().toString(36);
     TRIPS.push({id,name:n,mode:"fix",from:"",to:"",days:0,created:Date.now()}); saveTrips(); TRIPFORM=false;
-    gpSwitch(id,{tab:"rahmen"}); toast(`„${n}“ angelegt. Leg jetzt Dauer und Etappen fest.`);});
+    gpSwitch(id,{tab:"eck"}); toast(`„${n}“ angelegt. Leg jetzt Land, Dauer und Etappen fest.`);});
 }
 
 /* ===== Ausflüge: Ziele, Ideen und Restaurants, planbar in den Etappen =====
@@ -1645,12 +1653,12 @@ function plSync(){
 // Wird ein Posten in den Kosten einer Kategorie zugeordnet? (ku-costs.js fragt hier nach)
 function plCostCat(actId){const p=gpOn()?gpPlace(actId):plByAct(actId); if(!p) return null; return p.type==="restaurant"?"essen":p.type==="unterkunft"?"unterkunft":null;}
 // Wo steht der Ausflug im Plan?
-function plWhere(p){if(p.trip&&p.trip!==PL_BALI) return gpWhere(p);
-  if(!p.act||!ACT[p.act]) return []; const out=[];
+function plWhere(p){if(p.trip&&p.trip!==PL_BALI) return gpWhere(p).concat(rsMealWhere(p));
+  if(!p.act||!ACT[p.act]) return rsMealWhere(p); const out=[];
   S.days.forEach((d,i)=>{const day=bDay(i), dt=dayDate(day);
     if(d.am===p.act) out.push({i,s:"am",txt:`Tag ${day} · ${WD[dt.getDay()]} ${fmtD(dt)} · ${ACT[p.act].f?"ganzer Tag":"Vormittag"}`});
     if(d.pm===p.act) out.push({i,s:"pm",txt:`Tag ${day} · ${WD[dt.getDay()]} ${fmtD(dt)} · Nachmittag`});});
-  return out;}
+  return out.concat(rsMealWhere(p));}
 function plCommit(){plSave(); plSync(); normalize(); render();}
 
 /* ---- Fotos (IndexedDB "ku-places-files", sonst nur im Arbeitsspeicher) ---- */
@@ -1815,7 +1823,7 @@ function plImport(){
 let PL_EDIT=null, PL_RET=null, PL_PH=null, PL_DEL=false;
 function plIn(k,label,val,o={}){return `<label class="k-f ${o.cls||"k-wide"}" for="plf-${k}"><span>${label}</span><input id="plf-${k}" data-k="${k}" value="${plE(val)}" autocomplete="off" ${o.attrs||""}></label>`;}
 function plTa(k,label,val){return `<label class="k-f k-wide" for="plf-${k}"><span>${label}</span><textarea id="plf-${k}" data-k="${k}" rows="3">${plE(val)}</textarea></label>`;}
-function plStars(v){return `<div class="lg-rate" role="group" aria-labelledby="plf-myRl" id="plStars">`+[1,2,3,4,5].map(n=>`<button type="button" class="lg-star${n<=v?" lg-on":""}" id="plS-${n}" data-star="${n}" aria-label="${n} von 5" aria-pressed="${v===n}"><svg viewBox="0 0 24 24" aria-hidden="true">${LG_STAR}</svg></button>`).join("")+`<span class="lg-rv" aria-hidden="true">${v?v+"/5":"keine"}</span></div>`;}
+function plStars(v){return `<div id="plStars">${rsFaces(v,n=>`data-star="${n}"`,"Meine Bewertung","plS")}</div>`;}
 function plBregOpts(v){const o=[["","Nicht im Planer"],...Object.keys(REG).map(k=>[k,`${REG[k].name} (${PL_AREA[k]})`]),["*","Überall auf Bali"]];
   if(v&&!o.some(x=>x[0]===v)&&plRegOK(v)) o.push([v,[...v].map(c=>REG[c].name).join(" oder ")]);
   return o.map(([k,n])=>`<option value="${k}"${k===v?" selected":""}>${plE(n)}</option>`).join("");}
@@ -1901,8 +1909,8 @@ function plWireForm(){const f=document.getElementById("plForm");
   const group=(sel)=>f.querySelectorAll(sel).forEach(b=>b.onclick=()=>f.querySelectorAll(sel).forEach(x=>x.setAttribute("aria-pressed",x===b)));
   group("[data-ty]"); group("[data-per]"); group("[data-full]");
   f.querySelectorAll("[data-star]").forEach(b=>b.onclick=()=>{const n=+b.dataset.star, cur=+(f.querySelector("[data-star][aria-pressed=true]")||{dataset:{star:0}}).dataset.star, v=cur===n?0:n;
-    f.querySelectorAll("[data-star]").forEach(x=>{const m=+x.dataset.star; x.classList.toggle("lg-on",m<=v); x.setAttribute("aria-pressed",m===v);});
-    f.querySelector("#plStars .lg-rv").textContent=v?v+"/5":"keine";});
+    f.querySelectorAll("[data-star]").forEach(x=>x.setAttribute("aria-pressed",+x.dataset.star===v));
+    f.querySelector("#plStars .lg-rv").textContent=v?RS_FACE_L[v-1]:"noch offen";});
   document.getElementById("plf-trip").onchange=e=>{document.getElementById("plBali").hidden=e.target.value!==PL_BALI; plAutoReg(); plWhereUpd();};
   document.getElementById("plf-breg").onchange=plWhereUpd;
   document.getElementById("plCancel").onclick=()=>plClose();
@@ -1916,7 +1924,8 @@ function plWhereUpd(){const box=document.getElementById("plWhere"); if(!box||PL_
   if(t!==p.trip&&t!==PL_BALI) box.innerHTML=`<p class="k-muted">Speichere, um ihn ${t?"im Plan dieser Reise zu sehen":"als Idee abzulegen"}.</p>`;
   else if(t!==p.trip||(t===PL_BALI&&b!==p.breg)) box.innerHTML=`<p class="k-muted">Speichere, um ihn ${plRegOK(b)&&t===PL_BALI?"im Planer zu sehen":"aus dem Planer zu nehmen"}.</p>`; else box.innerHTML=plWhereHTML(p,plWhere(p));
   plWireWhere();}
-function plWireWhere(){const g=document.getElementById("plGoPlan"); if(g) g.onclick=()=>{if(g.dataset.gp){const tr=g.dataset.gp, i=+g.dataset.i; plClose(); gpSwitch(tr,{tab:"tage",day:i}); return;}const i=+g.dataset.i; PT=i>=0?(i<S.T?"w1":"w2"):(plById(PL_EDIT)&&plById(PL_EDIT).breg==="T"?"w1":"w2"); plClose(); renderPlan(); show("v-plan");};}
+function plWireWhere(){const g=document.getElementById("plGoPlan"); if(g) g.onclick=()=>{if(g.dataset.gp){const tr=g.dataset.gp, i=+g.dataset.i; plClose(); gpSwitch(tr,{tab:"tage",day:i}); return;}const i=+g.dataset.i; plClose(); if(gpOn()){gpSwitch(PL_BALI,{tab:"tage",day:i>=0?bDay(i)-1:-1}); return;}
+    const day=i>=0?bDay(i):0; GP_TAB=day?"w"+rsWeekOf(day):rsDefTab(); render(); show("v-plan"); const el=day&&document.getElementById("rsday-"+day); if(el){el.scrollIntoView({block:"start"}); window.scrollBy(0,-8); const h=document.getElementById("rsdh-"+day); if(h){h.tabIndex=-1; h.focus({preventScroll:true});}}};}
 function plAskDel(){const p=plById(PL_EDIT); if(!p) return; const box=document.getElementById("plDelBox"), w=plWhere(p);
   box.innerHTML=`<div class="k-confirm" role="group" aria-labelledby="plDq"><p id="plDq" tabindex="-1">„${plE(p.name)}“ löschen?${p.photo?" Das Foto wird mitgelöscht.":""}${w.length?` Er steht ${w.length===1?"an einem Tag":"an "+w.length+" Tagen"} im Plan und wird dort durch freie Zeit ersetzt.`:""}${p.seed?" Die Aktivität bleibt im Planer, nur deine Angaben dazu gehen verloren.":""}</p>
     <div class="k-acts"><button type="button" class="k-btn2" id="plDy">„${plE(p.name.length>28?p.name.slice(0,26)+"…":p.name)}“ löschen</button><button type="button" class="textbtn" id="plDn">Behalten</button></div></div>`;
@@ -1992,6 +2001,7 @@ async function plHttp(url,blob){const H=window.Capacitor&&window.Capacitor.Plugi
     if(blob){const b64=String(r.data||""); const bin=atob(b64.replace(/^data:[^,]*,/,"")); const a=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) a[i]=bin.charCodeAt(i); return new Blob([a],{type:(r.headers&&(r.headers["Content-Type"]||r.headers["content-type"]))||"image/jpeg"});}
     return typeof r.data==="string"?r.data:null;}catch(e){return null;}}
 async function plFromShare(text,subject){
+  if(/"kuTrip"\s*:/.test(String(text||""))){rsFromAnswer(text); return;}
   if(/"name"\s*:/.test(String(text||""))){show("v-places"); PL_IMP=true; PL_IMPERR=""; renderPlaces(); const ta=document.getElementById("plImpTa"); if(ta){ta.value=text; plImport(); const ids=[...String(text).matchAll(/"kuId"\s*:\s*"([^"]+)"/g)].map(m=>m[1]).filter(id=>plById(id)); if(ids.length===1&&!PL_IMPERR) setTimeout(()=>plView(ids[0]),200);} return;}
   const {pre,urls}=plShareParse(text,subject);
   if(!urls.length&&!pre.name){toast("Im geteilten Inhalt war kein Link."); return;}
@@ -2057,8 +2067,9 @@ function plView(id){const p=plById(id); if(!p) return; const where=plWhere(p), t
 const GP_WEB="https://roseeyaquarius.github.io/ku-web/";
 /* ===== Planer für alle weiteren Reisen (alles außer Bali 2027) =====
    Reise in "ku-trips": {id,name,mode,from,to,days}. mode: "fix" (An- und Abreise), "start" (Anreise + Tage), "days" (nur Tage, ohne Datum).
-   Plan je Reise in "ku-plan-<id>": {v,group,dive,back:{mode,h,dep},st:[{ort,region,land,code,nights,mode,h,dep,note}],days:[{am,pm}]}
-   Slot-Werte: "" = gesperrt, "R" = frei, sonst Ausflugs-ID aus "ku-places". Bali nutzt davon nur group (Reisende).
+   Plan je Reise in "ku-plan-<id>": {v,group,dive,back:{mode,h,dep},st:[{ort,region,land,code,nights,mode,h,dep,note}],days:[{am,pm,fr,mi,ab}]}
+   Slot-Werte: "" = gesperrt, "R" = frei, sonst Ausflugs-ID aus "ku-places". Essen fr/mi/ab: "I" inklusive, "O" offen, sonst Restaurant-ID.
+   Bali nutzt davon nur group (Reisende). Oberfläche (Eckdaten, Wochen) in ku-rs.js.
    Geteilte Pläne: #t=<z|j><base64url>, z = deflate-raw, j = reines JSON. */
 const GP_MODES=["Flug","Zug","Auto","Bus","Fähre","Boot","Roller","zu Fuß"];
 const GP_DUR=[["fix","An- und Abreise"],["start","Anreise und Tage"],["days","Nur Anzahl Tage"]];
@@ -2072,7 +2083,7 @@ function gpCleanSt(s){s=s||{}; return {ort:String(s.ort||""),region:String(s.reg
   nights:Math.max(1,Math.round(+s.nights||1)),mode:GP_MODES.includes(s.mode)?s.mode:"",h:s.h===""||s.h==null||isNaN(+s.h)?"":+s.h,dep:/^\d\d:\d\d$/.test(s.dep||"")?s.dep:"",note:String(s.note||"")};}
 function gpCleanPlan(s){s=s&&typeof s==="object"?s:{}; const b=s.back||{};
   return {v:1,group:Math.max(1,Math.round(+s.group||1)),dive:!!s.dive,back:{mode:GP_MODES.includes(b.mode)?b.mode:"",h:b.h===""||b.h==null||isNaN(+b.h)?"":+b.h,dep:/^\d\d:\d\d$/.test(b.dep||"")?b.dep:""},
-    st:Array.isArray(s.st)?s.st.map(gpCleanSt):[],days:Array.isArray(s.days)?s.days.map(d=>({am:String((d&&d.am)??"R"),pm:String((d&&d.pm)??"R")})):[]};}
+    st:Array.isArray(s.st)?s.st.map(gpCleanSt):[],days:Array.isArray(s.days)?s.days.map(d=>{const o={am:String((d&&d.am)??"R"),pm:String((d&&d.pm)??"R")}; ["fr","mi","ab"].forEach(m=>{if(d&&d[m]) o[m]=String(d[m]);}); return o;}):[]};}
 function gpLoad(id){if(GPS[id]) return GPS[id]; let s=null; try{s=JSON.parse(localStorage.getItem("ku-plan-"+id)||"null");}catch(e){} GPS[id]=gpCleanPlan(s); return GPS[id];}
 function gpSave(id){if(SHARED&&id===SHARED.trip.id) return; try{localStorage.setItem("ku-plan-"+id,JSON.stringify(GPS[id]));}catch(e){}}
 function gpPlan(){return SHARED?SHARED.plan:gpLoad(CUR);}
@@ -2113,15 +2124,16 @@ function gpPlaces(){return SHARED?SHARED.places:PL.items.filter(p=>p.trip===CUR)
 function gpPlace(id){if(!id||id==="R") return null; return gpPlaces().find(p=>p.id===id)||null;}
 function gpMatch(p,st){if(!st) return false; const o=gpLow(st.ort), r=gpLow(st.region);
   return (!!gpLow(p.stadt)&&gpLow(p.stadt)===o)||(!!r&&gpLow(p.region)===r)||(!gpLow(p.stadt)&&!r&&gpLow(p.region)===o&&!!o);}
-const gpOptions=st=>gpPlaces().filter(p=>p.type!=="unterkunft"&&gpMatch(p,st)).sort((a,b)=>a.name.localeCompare(b.name,"de"));
+const gpOptions=st=>gpPlaces().filter(p=>p.type!=="unterkunft"&&p.type!=="restaurant"&&gpMatch(p,st)).sort((a,b)=>a.name.localeCompare(b.name,"de"));
 function gpAllowed(id,i,slot){if(id==="R") return [true,""]; const p=gpPlace(id), inf=gpDayInfo(i); if(!p) return [false,"nicht mehr da"];
   if(!gpMatch(p,inf.st)) return [false,"anderer Ort"];
+  if(p.type==="restaurant") return [false,"Restaurant, beim Essen wählen"];
   if(p.dive&&inf.noDive) return [false,"kein Tauchen vor dem Heimflug"];
   if(p.full&&slot==="pm") return [false,"ganztägig"];
   if(p.full&&!(inf.amOpen&&inf.pmOpen)) return [false,"braucht den ganzen Tag"];
   return [true,""];}
 function gpValidate(){if(!gpOn()||SHARED||!gpReady()) return; const P=gpPlan(), N=gpLen(gpTrip()), before=JSON.stringify(P.days);
-  for(let i=0;i<N;i++){const d=P.days[i]||(P.days[i]={am:"R",pm:"R"}), inf=gpDayInfo(i);
+  for(let i=0;i<N;i++){const d=P.days[i]||(P.days[i]={am:"R",pm:"R"}), inf=gpDayInfo(i); rsMigrateGp(d);
     if(!inf.amOpen) d.am=""; else if(!d.am||!gpAllowed(d.am,i,"am")[0]) d.am="R";
     const a=gpPlace(d.am); if(a&&a.full) d.pm=""; else if(!inf.pmOpen) d.pm=""; else if(!d.pm||!gpAllowed(d.pm,i,"pm")[0]) d.pm="R";}
   if(JSON.stringify(P.days)!==before) gpSave(CUR);}
@@ -2159,7 +2171,7 @@ function gpWhere(p){const t=TRIPS.find(x=>x.id===p.trip); if(!t) return []; cons
 function gpWhereHTML(p,where){const tr=p.trip;
   if(where.length) return `<span class="lbl">Im Plan</span><ul class="pl-wl">`+where.map(w=>`<li>${gE(w.txt)}</li>`).join("")+`</ul><button type="button" class="textbtn" id="plGoPlan" data-gp="${gE(tr)}" data-i="${where[0].i}">Im Plan ansehen</button>`;
   if(!p.stadt&&!p.region) return `<p class="k-muted">Trag Stadt oder Region ein, dann erscheint er im Plan an den Tagen dort.</p>`;
-  return `<p class="k-muted">Noch nicht eingeplant. Er erscheint unter Meine Reise › Tage an allen Tagen in ${gE(p.stadt||p.region)}.</p><button type="button" class="textbtn" id="plGoPlan" data-gp="${gE(tr)}" data-i="-1">Zu den Tagen</button>`;}
+  return `<p class="k-muted">Noch nicht eingeplant. ${p.type==="restaurant"?"Du wählst es unter Meine Reise › Woche beim Essen":"Er erscheint unter Meine Reise › Woche"} an allen Tagen in ${gE(p.stadt||p.region)}.</p><button type="button" class="textbtn" id="plGoPlan" data-gp="${gE(tr)}" data-i="-1">Zu den Wochen</button>`;}
 function gpPlannedActs(){const out=[], N=gpLen(gpTrip()); if(!gpReady()) return out; const P=gpPlan();
   for(let i=0;i<N;i++){const inf=gpDayInfo(i), d=P.days[i]||{}; [[d.am,inf.amOpen],[d.pm,inf.pmOpen]].forEach(([x,ok])=>{const p=gpPlace(x); if(ok&&p&&plCostE(p)>0) out.push({type:"activity",id:p.id,day:i+1});});}
   return out;}
@@ -2172,7 +2184,7 @@ function gpSeeds(){const out=[], P=gpPlan(), N=gpLen(gpTrip()); if(!gpReady()) r
   mk("ins","Reiseversicherung","versicherung","");
   return out;}
 function gpPlanText(){const N=tTotal(), L=[`${tName()}, ${N} Tage${tGroup()>1?", "+tGroup()+" Reisende":""}`,""];
-  gpTimeline().forEach(t=>{L.push(`${gpDayLbl(t.day)}${gpDate(t.day)?" (Tag "+t.day+")":""} ${t.title}`); t.slots.forEach(([a,b])=>L.push(`   ${a}: ${b}`));});
+  gpTimeline().forEach(t=>{L.push(`${gpDayLbl(t.day)}${gpDate(t.day)?" (Tag "+t.day+")":""} ${t.title}`); t.slots.forEach(([a,b])=>L.push(`   ${a}: ${b}`)); const m=rsMealTxt(t.day); if(m) L.push(`   Essen: ${m}`);});
   if(!gpReady()) L.push("Noch keine Etappen festgelegt.");
   return L.join("\n");}
 
@@ -2180,13 +2192,12 @@ function gpPlanText(){const N=tTotal(), L=[`${tName()}, ${N} Tage${tGroup()>1?",
 function gpSwitch(id,o){o=o||{}; if(SHARED){SHARED=null; gpBanner();}
   CUR=TRIPS.some(t=>t.id===id)?id:PL_BALI; try{localStorage.setItem("ku-cur",CUR);}catch(e){}
   GP_DRAFT=null; GP_ERR=[]; GP_DELST=-1; GP_DELTRIP=false; GP_OPEN.clear(); lgReload(); kReload();
-  GP_TAB=o.tab||(gpOn()&&!gpReady()?"rahmen":"tage"); GP_GOTO=o.day>=0?o.day:-1;
-  if(!gpOn()&&o.tab==="tage") PT="w1";
-  closeSheet(); render(); show("v-plan");
-  if(GP_GOTO>=0){const el=document.getElementById("gpday-"+GP_GOTO); if(el){el.scrollIntoView({block:"start"}); window.scrollBy(0,-8);}}
-  const h=document.getElementById(GP_TAB==="rahmen"&&gpOn()?"gp-setup-h":"t-plan"); if(h){h.tabIndex=-1; h.focus({preventScroll:GP_GOTO>=0});}
+  RS_PASTE=null; GP_TAB=rsTabNorm(o.tab||null); GP_GOTO=o.day>=0?o.day:-1; if(GP_GOTO>=0&&(gpReady()||!gpOn())) GP_TAB="w"+rsWeekOf(GP_GOTO+1);
+  closeSheet(); render(); show(o.view||"v-plan"); if(o.view&&o.view!=="v-plan"){GP_GOTO=-1; return;}
+  if(GP_GOTO>=0){const el=document.getElementById("rsday-"+(GP_GOTO+1)); if(el){el.scrollIntoView({block:"start"}); window.scrollBy(0,-8);}}
+  const h=document.getElementById(GP_TAB==="eck"?"gp-setup-h":"t-plan"); if(h){h.tabIndex=-1; h.focus({preventScroll:GP_GOTO>=0});}
   GP_GOTO=-1;}
-function gpInit(){if(gpOn()){lgReload(); kReload();} GP_TAB=gpOn()&&!gpReady()?"rahmen":"tage";}
+function gpInit(){if(gpOn()){lgReload(); kReload();} GP_TAB=rsDefTab();}
 
 /* ---- Bausteine ---- */
 const GP_UP=`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>`;
@@ -2195,21 +2206,14 @@ function gpStepper(id,val,label,min,max,unit){return `<div class="stepper"><butt
 function gpIn(id,label,val,o={}){return `<label class="k-f ${o.cls||"k-grow"}" for="${id}"><span>${label}</span><input id="${id}" ${o.attrs||""} value="${gE(val)}" autocomplete="off"></label>`;}
 function gpModeSel(id,val,label){return `<label class="k-f k-grow" for="${id}"><span>${label}</span><select class="k-sel" id="${id}" data-f="mode"><option value="">offen</option>`+GP_MODES.map(m=>`<option${m===val?" selected":""}>${m}</option>`).join("")+`</select></label>`;}
 function gpEmptyHTML(ctx){const t=gpTrip();
-  return `<div class="box gp-empty" style="margin-top:12px"><p class="note">${!gpLen(t)?"Für diese Reise fehlt noch die Dauer.":"Die Etappen passen noch nicht zur Dauer der Reise."}</p><p class="hint">${ctx==="lg"?"Das Tagebuch richtet sich nach deinem Plan.":ctx==="legs"?"Bordkarten gibt es, sobald Dauer und Etappen stehen.":"Leg Dauer und Etappen fest, dann planst du hier Tag für Tag."}</p>${SHARED?"":`<div class="row-actions" style="justify-content:flex-start"><button type="button" class="btn" data-gpgo="rahmen">Reise einrichten</button></div>`}</div>`;}
-function gpWireEmpty(root){root.querySelectorAll("[data-gpgo]").forEach(b=>b.onclick=()=>{GP_TAB="rahmen"; render(); show("v-plan"); const h=document.getElementById("gp-setup-h"); if(h){h.tabIndex=-1; h.focus();}});}
+  return `<div class="box gp-empty" style="margin-top:12px"><p class="note">${!gpLen(t)?"Für diese Reise fehlt noch die Dauer.":"Die Etappen passen noch nicht zur Dauer der Reise."}</p><p class="hint">${ctx==="lg"?"Das Tagebuch richtet sich nach deinem Plan.":ctx==="legs"?"Bordkarten gibt es, sobald Dauer und Etappen stehen.":"Leg Dauer und Etappen fest, dann planst du hier Tag für Tag."}</p>${SHARED?"":`<div class="row-actions" style="justify-content:flex-start"><button type="button" class="btn" data-gpgo="eck">Eckdaten festlegen</button></div>`}</div>`;}
+function gpWireEmpty(root){root.querySelectorAll("[data-gpgo]").forEach(b=>b.onclick=()=>{GP_TAB="eck"; render(); show("v-plan"); const h=document.getElementById("gp-setup-h"); if(h){h.tabIndex=-1; h.focus();}});}
 
-/* ---- Bali: Reise einrichten (gleicher Block, Dauer fest) ---- */
-function gpBaliSetup(){const box=document.getElementById("bali-setup"); if(!box) return; const P=gpLoad(PL_BALI), t=allTrips()[0];
-  box.innerHTML=`<div class="box"><div class="k-fs" style="margin-top:0"><span class="lbl" id="bDurL">Dauer festlegen</span><div class="opts" role="group" aria-labelledby="bDurL">`+GP_DUR.map(([k,n])=>`<button type="button" class="opt" aria-pressed="${k==="start"}"${k==="start"?"":" disabled"}>${n}${k==="start"?"":"<small>bei Bali fest</small>"}</button>`).join("")+`</div></div>
-    <p class="gp-derived" id="bali-derived">${gpRangeTxt(t)}</p>
-    <div class="field" style="margin-bottom:0"><span id="bGrpL">Reisende</span>${gpStepper("bgrp",P.group,"Reisende",1,20,P.group===1?"Person":"Personen")}<p class="hint">Pauschale Kosten werden durch die Reisenden geteilt.</p></div></div>`;
-  box.querySelectorAll("[data-step]").forEach(b=>b.onclick=()=>{P.group=Math.max(1,Math.min(20,P.group+ +b.dataset.d)); gpSave(PL_BALI); render(b.id);});
-  const h=document.querySelector("#plan-frame .sec h2"); if(h) h.id="bali-setup-h";}
-
-/* ---- Meine Reise: Rahmen und Tage ---- */
+/* ---- Meine Reise: Eckdaten (Entwurf mit Speichern) ---- */
 function gpDraftFromSaved(){const t=gpTrip()||{}, P=gpPlan(), N=gpLen(t);
   const st=P.st.length?P.st.map(s=>({...s})):[gpCleanSt({nights:Math.max(1,N-1||1)})];
-  return {name:t.name||"",mode:t.mode||"fix",from:t.from||"",to:t.mode==="fix"?(t.to||""):"",days:N||t.days||"",group:P.group,dive:P.dive,back:{...P.back},st};}
+  const mode=t.mode==="days"?"days":"fix", to=t.mode==="fix"?(t.to||""):t.mode==="start"&&t.from&&N?gpAdd(t.from,N-1):"";
+  return {name:t.name||"",mode,from:mode==="days"?"":t.from||"",to,days:N||t.days||"",group:P.group,dive:P.dive,back:{...P.back},st};}
 const gpDirty=()=>!!GP_DRAFT&&JSON.stringify(GP_DRAFT)!==JSON.stringify(gpDraftFromSaved());
 function gpDraftTrip(){const d=GP_DRAFT; return {mode:d.mode,from:d.from,to:d.to,days:d.days};}
 function gpNightStat(){const d=GP_DRAFT, N=gpLen(gpDraftTrip()), sum=d.st.reduce((a,s)=>a+s.nights,0);
@@ -2220,17 +2224,17 @@ function gpNightStat(){const d=GP_DRAFT, N=gpLen(gpDraftTrip()), sum=d.st.reduce
 function gpDatalists(){const vals=k=>plUniq([...PL.items.map(p=>p[k==="ort"?"stadt":k]),...(GP_DRAFT?GP_DRAFT.st.map(s=>s[k]):[])]);
   return ["ort","region","land"].map(k=>`<datalist id="gpDl-${k}">`+vals(k).map(v=>`<option value="${gE(v)}">`).join("")+`</datalist>`).join("");}
 function gpRahmenHTML(){if(!GP_DRAFT) GP_DRAFT=gpDraftFromSaved(); const d=GP_DRAFT, t=gpTrip(), [nc,nt]=gpNightStat(), err=GP_ERR;
-  let h=`<div class="sec"><h2 id="gp-setup-h">Reise einrichten</h2></div>`;
+  let h=`<div class="sec"><h2 id="gp-setup-h">Eckdaten</h2></div>`+rsPendHTML();
   if(err.length) h+=`<div class="box k-alert gp-errs" role="alert" id="gp-errs"><p class="note">Speichern geht noch nicht:</p><ul>`+err.map(e=>`<li>${gE(e.m)}</li>`).join("")+`</ul></div>`;
-  h+=`<div class="box">${gpIn("gp-name","Name der Reise",d.name,{cls:"k-wide",attrs:'data-d="name"'})}
-    <div class="k-fs"><span class="lbl" id="gpDurL">Dauer festlegen</span><div class="opts" role="group" aria-labelledby="gpDurL">`+GP_DUR.map(([k,n])=>`<button type="button" class="opt" id="gpdur-${k}" data-dur="${k}" aria-pressed="${d.mode===k}">${n}</button>`).join("")+`</div></div><div class="k-line">`;
+  h+=`<div class="box">${gpIn("gp-name","Name der Reise",d.name,{cls:"k-wide",attrs:'data-d="name"'})}${rsLandHTML(rsEck(CUR),false)}
+    <div class="k-fs"><span class="lbl" id="gpDurL">Dauer</span><div class="opts" role="group" aria-labelledby="gpDurL">`+[["fix","Feste Daten"],["days","Flexibel"]].map(([k,n])=>`<button type="button" class="opt" id="gpdur-${k}" data-dur="${k}" aria-pressed="${d.mode===k}">${n}</button>`).join("")+`</div></div><div class="k-line">`;
   if(d.mode==="fix") h+=gpIn("gp-from","Anreise",d.from,{attrs:'type="date" data-d="from"'})+gpIn("gp-to","Abreise",d.to,{attrs:'type="date" data-d="to"'});
   else if(d.mode==="start") h+=gpIn("gp-from","Anreise",d.from,{attrs:'type="date" data-d="from"'})+gpIn("gp-days","Anzahl Tage",d.days,{cls:"gp-num",attrs:'type="number" min="2" max="365" inputmode="numeric" data-d="days"'});
   else h+=gpIn("gp-days","Anzahl Tage",d.days,{cls:"gp-num",attrs:'type="number" min="2" max="365" inputmode="numeric" data-d="days"'});
-  h+=`</div><p class="gp-derived" id="gp-derived" aria-live="polite">${gE(gpRangeTxt(gpDraftTrip()))}</p>${d.mode==="days"?`<p class="hint" style="margin-top:-8px">Ohne Datum zeigt der Plan Tag 1, Tag 2 und so weiter. Daten kannst du später ergänzen, der Plan bleibt.</p>`:""}
+  h+=`</div><p class="gp-derived" id="gp-derived" aria-live="polite">${gE(gpRangeTxt(gpDraftTrip()))}</p>${d.mode==="days"?`<p class="hint" style="margin-top:-8px">Ohne Datum zeigt der Plan Tag 1, Tag 2 und so weiter. Daten kannst du später ergänzen, der Plan bleibt.</p>${rsFlexHTML(rsEck(CUR))}`:""}
     <div class="field"><span>Reisende</span>${gpStepper("gpgrp",d.group,"Reisende",1,20,d.group===1?"Person":"Personen")}<p class="hint">Pauschale Kosten werden durch die Reisenden geteilt.</p></div>
     <label class="gp-check" for="gp-dive"><input type="checkbox" id="gp-dive"${d.dive?" checked":""}><span>Tauchreise<small>Kein Tauchgang am Tag vor dem Heimflug und am Abreisetag</small></span></label></div>`;
-  h+=`<div class="sec"><h2>Etappen</h2></div><p class="lede">Wo du übernachtest, in der Reihenfolge der Reise. Die Nächte müssen zur Dauer passen.</p>
+  h+=`<div class="sec"><h2>Etappen</h2></div><p class="lede">Wo du übernachtest, in der Reihenfolge der Reise. Die Nächte müssen zur Dauer passen. Einzelne Nächte verschiebst du auch in den Wochen bei Übernachtung.</p>
     <p class="gp-nstat gp-${nc}" id="gp-nstat" aria-live="polite">${nt}</p>`;
   d.st.forEach((s,k)=>{const nm=s.ort.trim()||"ohne Ort", e=err.filter(x=>x.k===k);
     h+=`<section class="box gp-st" aria-labelledby="gpst-h-${k}"><div class="gp-st-h"><b id="gpst-h-${k}">Etappe ${k+1} · <span id="gpst-n-${k}">${gE(nm)}</span></b><span class="gp-st-mv">
@@ -2248,8 +2252,8 @@ function gpRahmenHTML(){if(!GP_DRAFT) GP_DRAFT=gpDraftFromSaved(); const d=GP_DR
     ${gpIn("gpb-h","Fahrzeit in Stunden",d.back.h===""?"":String(d.back.h).replace(".",","),{cls:"gp-num",attrs:'data-b="h" inputmode="decimal"'})}${gpIn("gpb-dep","Abfahrt",d.back.dep,{cls:"gp-num",attrs:'type="time" data-b="dep"'})}</div>
     <p class="hint" style="margin:0">Fährst du vor 12 Uhr los, bleibt am Abreisetag kein Vormittag frei.</p></div>`;
   h+=gpDatalists();
-  h+=`<div class="k-addrow gp-save"><button type="button" class="btn" id="gp-save">Rahmen speichern</button>${gpDirty()?`<button type="button" class="textbtn" id="gp-reset">Änderungen verwerfen</button><span class="k-muted" id="gp-dirty">Noch nicht gespeichert</span>`:""}</div>`;
-  if(gpReady()&&!gpDirty()) h+=`<div class="k-addrow"><button type="button" class="textbtn" data-gpt="tage">Weiter zu den Tagen</button></div>`;
+  h+=`<div class="k-addrow gp-save"><button type="button" class="btn" id="gp-save">Eckdaten speichern</button>${gpDirty()?`<button type="button" class="textbtn" id="gp-reset">Änderungen verwerfen</button><span class="k-muted" id="gp-dirty">Noch nicht gespeichert</span>`:""}</div>`;
+  if(gpReady()&&!gpDirty()) h+=`<div class="k-addrow"><button type="button" class="textbtn" data-gpt="w1">Weiter zu Woche 1</button></div>`;
   h+=`<div class="box gp-deltrip">${GP_DELTRIP?`<div class="k-confirm" style="margin:0;border:none;padding:0" role="group" aria-labelledby="gpdtq"><p id="gpdtq" tabindex="-1">„${gE(t.name)}“ löschen? Plan, Tagebuch und Kosten dieser Reise gehen verloren. Ausflüge bleiben als Ideen erhalten.</p><div class="k-acts"><button type="button" class="k-btn2" id="gp-deltrip-yes">„${gE(t.name.length>24?t.name.slice(0,22)+"…":t.name)}“ löschen</button><button type="button" class="textbtn" id="gp-deltrip-no">Behalten</button></div></div>`
     :`<button type="button" class="textbtn" id="gp-deltrip">Reise löschen</button>`}</div>`;
   return h;}
@@ -2258,45 +2262,6 @@ function gpRahmenRO(){const t=gpTrip(), P=gpPlan();
   h+=`<div class="sec"><h2>Etappen</h2></div><div class="box double"><table class="ledger"><thead><tr><th>Ab</th><th>Code</th><th>Ort</th><th style="text-align:right">Nächte</th></tr></thead><tbody>`+
     P.st.map((s,k)=>`<tr><td>${gpDayLbl(gpFirstDay(k))}</td><td class="code">${gE(gpCode(s))}</td><td>${gE(s.ort)}${s.mode?`<small class="gp-sub">${gE(s.mode)}${s.h?", ca. "+fmtH(+s.h):""}</small>`:""}</td><td style="text-align:right">${s.nights}</td></tr>`).join("")+`</tbody></table></div>`;
   return h;}
-function gpSlotHTML(i,slot,label){const P=gpPlan(), d=P.days[i]||{}, inf=gpDayInfo(i), ro=!!SHARED, fullAm=slot==="pm"&&inf.amOpen&&gpPlace(d.am)&&gpPlace(d.am).full, open=fullAm?false:slot==="am"?inf.amOpen:inf.pmOpen;
-  if(!open){
-    if(slot==="am"&&inf.kind==="move") return `<div class="wp">${PIN_OFF}<div><div class="when">${label}</div><div class="locked">Unterwegs nach ${gE(inf.st.ort)}</div></div></div>`;
-    if(slot==="am"&&inf.kind==="dep") return `<div class="wp">${PIN_OFF}<div><div class="when">${label}</div><div class="locked">Abfahrt vor 12 Uhr</div></div></div>`;
-    if(fullAm) return `<div class="wp">${PIN_OFF}<div><div class="when">${label}</div><div class="locked">belegt durch ${gE(gpPlace(d.am).name)}</div></div></div>`;
-    if(slot==="pm"&&inf.late) return `<div class="wp">${PIN_OFF}<div><div class="when">${label}</div><div class="locked">Ankunft erst am Abend</div></div></div>`;
-    return "";}
-  const key=i+"-"+slot, isOpen=!ro&&GP_OPEN.has(key), p=gpPlace(d[slot]), opts=gpOptions(inf.st);
-  let h=`<div class="wp">${PIN_ON}<div><div class="wp-h"><span class="when">${label}${inf.noDive&&opts.some(x=>x.dive)?" · kein Tauchen, Heimflug naht":""}</span>${ro?"":`<button type="button" class="chg" id="gpchg-${key}" data-gkey="${key}" aria-expanded="${isOpen}">${isOpen?"Fertig":"Ändern"}</button>`}</div>`;
-  if(p) h+=`<div class="what">${gE(p.name)}</div><div class="info">${p.full?"ganzer Tag · ":""}${p.dive?"Tauchgang · ":""}${p.cR?`<span class="sc">${gE(p.cR)}</span> · `:""}${gE(p.cFb||PL_TYPEN[p.type])}</div>`;
-  else h+=`<div class="what">Frei</div>${!opts.length&&!ro?`<div class="info">Noch kein Ausflug in ${gE(inf.st.ort)}.</div>`:""}`;
-  if(isOpen) h+=`<div class="opts" role="group" aria-label="${label}, ${gE(gpDayLbl(i+1))}">`+[{id:"R",name:"Frei",free:1},...opts].map(o=>{const [ok,why]=gpAllowed(o.id,i,slot);
-      return `<button type="button" class="opt" id="gpc-${i}-${slot}-${o.id}" data-gi="${i}" data-gs="${slot}" data-gp="${o.id}" aria-pressed="${(d[slot]||"R")===o.id}" ${ok?"":"disabled"}>${gE(o.name)}${o.free?"<small>relaxen</small>":o.full&&ok?"<small>ganzer Tag</small>":!ok&&why?`<small>${why}</small>`:o.dive?"<small>Tauchgang</small>":""}</button>`;}).join("")+`</div>`;
-  return h+`</div></div>`;}
-function gpDayCard(i){const inf=gpDayInfo(i), P=gpPlan(), dt=gpDate(i+1);
-  let h=`<article class="day" id="gpday-${i}"><div class="day-h"><b>${gpDayLbl(i+1)}</b><span>${dt?"Tag "+(i+1)+" · ":""}${inf.kind==="dep"?"Abreise":gE(inf.st.ort)}</span></div>`;
-  if(inf.kind==="move") h+=`<div class="wp">${PIN_OFF}<div><div class="when">Anreise</div><div class="locked">${gE(gpTravelTxt(inf.st,i?inf.prev:null))}</div>${inf.st.note?`<div class="info">${gE(inf.st.note)}</div>`:""}</div></div>`;
-  h+=gpSlotHTML(i,"am","Vormittag");
-  if(inf.kind==="dep") return h+`<div class="wp">${PIN_OFF}<div><div class="when">Heimreise</div><div class="locked">${gE(gpBackTxt(P.back,inf.st))}</div></div></div></article>`;
-  return h+gpSlotHTML(i,"pm","Nachmittag")+`</article>`;}
-function gpTageHTML(){if(!gpReady()) return gpEmptyHTML("plan");
-  const P=gpPlan(), N=gpLen(gpTrip()), ro=!!SHARED; let dives=0, acts=0;
-  P.days.slice(0,N).forEach(d=>[d.am,d.pm].forEach(x=>{const p=gpPlace(x); if(p){acts++; if(p.dive) dives++;}}));
-  let h=`<div class="sec"><h2>Tag für Tag</h2></div><p class="lede">${N} Tage in ${P.st.length} ${P.st.length===1?"Etappe":"Etappen"}, ${acts} ${acts===1?"Ausflug":"Ausflüge"} eingeplant${P.dive?`, ${dives} ${dives===1?"Tauchgang":"Tauchgänge"}`:""}. ${ro?"":"Ganztägiges belegt den Nachmittag, Fahrten ab zwei Stunden den Vormittag."}${P.dive&&!ro?" Am Tag vor dem Heimflug wird nicht getaucht.":""}</p>`;
-  P.st.forEach((s,k)=>{const f=gpFirstDay(k)-1, last=k===P.st.length-1?N-1:f+s.nights-1, n=gpOptions(s).length;
-    h+=`<div class="gp-sthead"><span><b>${gE(s.ort)}</b> · ${s.nights} ${s.nights===1?"Nacht":"Nächte"}${!ro?` · ${n} ${n===1?"Ausflug":"Ausflüge"}`:""}</span>${ro?"":`<button type="button" class="textbtn k-sm" id="gpnew-${k}" data-gnew="${k}">Ausflug in ${gE(s.ort)} anlegen</button>`}</div>`;
-    for(let i=f;i<=last;i++) h+=gpDayCard(i);});
-  return h;}
-function gpRenderPlan(){
-  document.getElementById("bali-plan").hidden=true; const root=document.getElementById("gp-plan"); root.hidden=false;
-  const t=gpTrip(), ready=gpReady(), N=gpLen(t);
-  document.getElementById("t-plan").textContent=t?t.name:"Reise";
-  document.getElementById("coord1").textContent=gpRangeTxt(t);
-  document.getElementById("sub1").textContent=ready?gpStatus():"Noch nicht eingerichtet";
-  document.getElementById("course1").innerHTML=ready?courseSVG(N,gpToday()):"";
-  if(!GP_TAB) GP_TAB=ready?"tage":"rahmen";
-  let h=`<div class="seg-tabs" role="tablist" aria-label="Meine Reise">`+[["rahmen",SHARED?"Überblick":"Rahmen"],["tage","Tage"]].map(([k,n])=>`<button role="tab" type="button" id="gpt-${k}" data-gpt="${k}" aria-selected="${GP_TAB===k}" aria-controls="gp-panel" tabindex="${GP_TAB===k?0:-1}">${n}</button>`).join("")+`</div><div id="gp-panel" role="tabpanel" aria-labelledby="gpt-${GP_TAB}">`;
-  h+=GP_TAB==="rahmen"?(SHARED?gpRahmenRO():gpRahmenHTML()):gpTageHTML();
-  root.innerHTML=h+`</div>`; gpWirePlan(root);}
 function gpReadField(el){const k=el.dataset.s, f=el.dataset.f, b=el.dataset.b, dd=el.dataset.d;
   const num=v=>{v=String(v).trim(); if(!v) return ""; const n=kNum(v); return isNaN(n)?v:n;};
   if(dd){GP_DRAFT[dd]=dd==="days"?(el.value===""?"":Math.round(+el.value)):el.value; if(dd==="name") GP_DRAFT.name=el.value;}
@@ -2307,24 +2272,10 @@ function gpRefreshInfo(){const d=document.getElementById("gp-derived"); if(d) d.
   const ns=document.getElementById("gp-nstat"); if(ns){const [c,tx]=gpNightStat(); ns.textContent=tx; ns.className="gp-nstat gp-"+c;}
   const dirty=document.getElementById("gp-dirty"), sv=document.querySelector(".gp-save");
   if(!dirty&&sv&&gpDirty()) sv.insertAdjacentHTML("beforeend",`<span class="k-muted" id="gp-dirty">Noch nicht gespeichert</span>`);}
-function gpWirePlan(root){
-  const tabs=[...root.querySelectorAll(".seg-tabs [data-gpt]")];
-  root.querySelectorAll("[data-gpt]").forEach(b=>b.onclick=()=>{GP_TAB=b.dataset.gpt; render("gpt-"+GP_TAB);});
-  tabs.forEach((b,i)=>b.onkeydown=e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault(); tabs[(i+(e.key==="ArrowRight"?1:-1)+tabs.length)%tabs.length].click();}});
-  gpWireEmpty(root);
-  // Tage
-  root.querySelectorAll("[data-gkey]").forEach(b=>b.onclick=()=>{const k=b.dataset.gkey; GP_OPEN.has(k)?GP_OPEN.delete(k):GP_OPEN.add(k); render(b.id);});
-  root.querySelectorAll("[data-gp][data-gi]").forEach(b=>b.onclick=()=>{const i=+b.dataset.gi, s=b.dataset.gs, P=gpPlan(); const d=P.days[i]||(P.days[i]={am:"R",pm:"R"});
-    d[s]=b.dataset.gp; const p=gpPlace(d[s]); if(s==="am"&&p&&p.full) d.pm=""; else if(s==="am"&&!d.pm) d.pm="R";
-    GP_OPEN.delete(i+"-"+s); gpSave(CUR); render("gpchg-"+i+"-"+s);});
-  root.querySelectorAll("[data-gnew]").forEach(b=>b.onclick=()=>{const s=gpPlan().st[+b.dataset.gnew]; plOpen(null,b,{trip:CUR,stadt:s.ort,region:s.region,land:s.land,type:"ausflug"});});
-  if(GP_TAB!=="rahmen"||SHARED) return;
-  // Rahmen
-  root.oninput=e=>{const el=e.target; if(GP_DRAFT&&el.matches("input[data-s],input[data-b],input[data-d]")){gpReadField(el); gpRefreshInfo();}};
-  root.onchange=e=>{const el=e.target; if(GP_DRAFT&&el.matches("[data-s],[data-b],[data-d]")){gpReadField(el); gpRefreshInfo();}};
+function gpWireEck(root){
   const dv=document.getElementById("gp-dive"); if(dv) dv.onchange=()=>{GP_DRAFT.dive=dv.checked; gpRefreshInfo();};
   root.querySelectorAll("[data-dur]").forEach(b=>b.onclick=()=>{const d=GP_DRAFT, N=gpLen(gpDraftTrip()), m=b.dataset.dur; if(m===d.mode) return;
-    d.mode=m; if(N){d.days=N; if(m==="fix"&&d.from) d.to=gpAdd(d.from,N-1);} if(m!=="fix") d.to=""; render(b.id);});
+    d.mode=m; if(N){d.days=N; if(m==="fix"&&d.from) d.to=gpAdd(d.from,N-1);} if(m!=="fix") d.to=""; if(m==="days") d.from=""; render(b.id);});
   root.querySelectorAll("[data-step]").forEach(b=>b.onclick=()=>{const id=b.dataset.step, dd=+b.dataset.d;
     if(id==="gpgrp") GP_DRAFT.group=Math.max(1,Math.min(20,GP_DRAFT.group+dd));
     else {const k=+id.split("-")[1], s=GP_DRAFT.st[k]; s.nights=Math.max(1,s.nights+dd);}
@@ -2359,11 +2310,11 @@ function gpSaveRahmen(){const d=GP_DRAFT, E=[]; d.name=String(d.name||"").trim()
   if(d.mode==="days") t.from="";
   saveTrips(); const P=gpLoad(CUR); P.group=d.group; P.dive=d.dive; P.back={...d.back}; P.st=d.st.map(gpCleanSt); gpSave(CUR);
   if(K.seeded) kReseed();
-  GP_DRAFT=null; GP_ERR=[]; render("gp-save"); toast("Rahmen gespeichert.");}
+  GP_DRAFT=null; GP_ERR=[]; render("gp-save"); toast("Eckdaten gespeichert.");}
 function gpDeleteTrip(){const t=TRIPS.find(x=>x.id===CUR); if(!t) return; const name=t.name, id=t.id;
   Object.values(LOG).forEach(e=>{(e.imgs||[]).forEach(x=>{try{LGDB.del(x).catch(()=>{});}catch(er){}}); Object.values(e.slots||{}).forEach(o=>(o.imgs||[]).forEach(x=>{try{LGDB.del(x).catch(()=>{});}catch(er){}}));});
   (K.items||[]).forEach(it=>(it.files||[]).forEach(f=>kDel(f.id)));
-  ["ku-plan-","ku-log-","ku-costs-"].forEach(k=>{try{localStorage.removeItem(k+id);}catch(e){}}); delete GPS[id];
+  ["ku-plan-","ku-log-","ku-costs-","ku-eck-","ku-info-"].forEach(k=>{try{localStorage.removeItem(k+id);}catch(e){}}); delete GPS[id];
   PL.items.forEach(p=>{if(p.trip===id) p.trip="";}); plSave();
   TRIPS=TRIPS.filter(x=>x.id!==id); saveTrips(); gpSwitch(PL_BALI); toast(`„${name}“ gelöscht.`);}
 
@@ -2386,7 +2337,7 @@ function gpRenderLegs(){const t=gpTrip(), ready=gpReady(), N=gpLen(t), cur=gpTod
     const land=[...new Set(x.land)].join(" · ")||"Reise", how=x.mode?(x.drive?`${x.mode}, ca. ${fmtH(x.drive)}`:x.mode):"";
     return `<article class="leg ${cls}"><div class="m"><div class="lab"><span>${gE(land)}</span><span>${gE(how)}</span></div>
       ${one?`<div class="codes one"><span class="c">${gE(x.to)}<small>${gE(x.toName)}</small></span></div>`:`<div class="codes"><span class="c">${gE(x.from)}<small>${gE(x.fromName)}</small></span><span class="brg"><svg viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden="true"><path d="M2 7h92" stroke="currentColor" stroke-dasharray="2 4" fill="none"/><path d="M90 3l6 4-6 4" stroke="currentColor" fill="none"/></svg>${gE(x.mode||"")}</span><span class="c">${gE(x.to)}<small>${gE(x.toName)}</small></span></div>`}
-      <ul>${x.slots.map(([a,b,id])=>`<li><span>${gE(a)}</span><span>${id?`<button type="button" class="actlink" id="al-${x.day}-${id}" data-act="${id}" data-day="${x.day}">${gE(b)}</button>`:gE(b)}</span></li>`).join("")}</ul></div>
+      <ul>${x.slots.map(([a,b,id])=>`<li><span>${gE(a)}</span><span>${id?`<button type="button" class="actlink" id="al-${x.day}-${id}" data-act="${id}" data-day="${x.day}">${gE(b)}</button>`:gE(b)}</span></li>`).join("")}${rsMealLi(x.day)}</ul></div>
       <div class="s"><span class="k">Tag ${x.day}</span><b>${dt?dt.getDate():x.day}</b><small>${dt?`${WD[dt.getDay()]}, ${dt.toLocaleDateString("de-AT",{month:"short"})}`:"ohne Datum"}</small></div>
       ${cls==="past"?`<div class="stamp" aria-label="erledigt"><span>${gE(stamp)}<b>erledigt</b>${String(dt.getDate()).padStart(2,"0")}.${String(dt.getMonth()+1).padStart(2,"0")}.</span></div>`:""}</article>`;}).join("");}
 function gpOpenAct(id,day){const p=gpPlace(id); if(!p) return; const t=gpTimeline()[day-1], ro=!!SHARED;
@@ -2414,7 +2365,8 @@ function gpSharedCostsHTML(){const rows=gpSharedRows(), g=tGroup();
 const GP_PF=["name","type","land","region","stadt","addr","maps","web","insta","cR","cFb"];
 function gpPayloadFrom(t,P,places,N){const idx=new Map(), pl=[];
   const ref=v=>{if(!v) return ""; if(v==="R") return "R"; const p=places(v); if(!p) return "R"; if(!idx.has(p.id)){idx.set(p.id,pl.length); pl.push([...GP_PF.map(k=>p[k]||""),p.cost.a===""?"":p.cost.a,p.cost.c,p.cost.per==="pauschal"?1:0,p.full?1:0,p.dive?1:0]);} return idx.get(p.id);};
-  const d=[]; for(let i=0;i<N;i++){const x=P.days[i]||{am:"",pm:""}; d.push([ref(x.am),ref(x.pm)]);}
+  const mref=v=>!v||v==="I"||v==="O"?(v||""):(()=>{const r=ref(v); return r==="R"?"O":r;})();
+  const d=[]; for(let i=0;i<N;i++){const x=P.days[i]||{am:"",pm:""}; d.push([ref(x.am),ref(x.pm),mref(x.fr),mref(x.mi),mref(x.ab)]);}
   return {v:1,n:t.name,m:t.mode,f:t.mode==="days"?"":t.from||"",dn:N,g:P.group,dv:P.dive?1:0,b:[P.back.mode,P.back.h,P.back.dep],
     s:P.st.map(s=>[s.ort,s.region,s.land,s.nights,s.mode,s.h,s.dep,s.note,s.code]),d,p:pl};}
 function gpBaliPayload(){const {h,r,B}=nights(), st=[], days=[];
@@ -2426,8 +2378,9 @@ function gpBaliPayload(){const {h,r,B}=nights(), st=[], days=[];
   push("Nachtflug nach München","","",1,"Flug",S.sinR==="t"?3:drive(S.days[B].b,"D"),"FLG");
   for(let i=0;i<TOTAL;i++) days.push({am:"",pm:""});
   buildTimeline().forEach(t=>{if(t.bi===undefined) return; const d=S.days[t.bi]; days[t.day-1]={am:d.am||"",pm:d.pm||""};});
+  for(let day=1;day<=TOTAL;day++) if(rsBaliCtx(day)) RS_MEALS.forEach(([m])=>{days[day-1][m]=rsMealVal(day,m);});
   const P={group:gpLoad(PL_BALI).group,dive:true,back:{mode:"Zug",h:"",dep:""},st,days};
-  const look=v=>{const A=ACT[v]; return A&&A.pl?plById(A.pl):null;};
+  const look=v=>{if(String(v).length>1) return plById(v)||null; const A=ACT[v]; return A&&A.pl?plById(A.pl):null;};
   return gpPayloadFrom({name:"Bali 2027",mode:"start",from:S.dep},P,look,TOTAL);}
 function gpPayload(){if(!gpOn()) return gpBaliPayload(); return gpPayloadFrom(gpTrip(),gpPlan(),gpPlace,gpLen(gpTrip()));}
 const gpB64=u8=>{let s=""; for(let i=0;i<u8.length;i+=8192) s+=String.fromCharCode.apply(null,u8.subarray(i,i+8192)); return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");};
@@ -2443,10 +2396,11 @@ function gpFromPayload(o){if(!o||o.v!==1||!Array.isArray(o.s)) throw new Error("
   const places=(o.p||[]).map((a,i)=>{const f={}; GP_PF.forEach((k,j)=>f[k]=a[j]||""); const n=GP_PF.length;
     return plClean({...f,id:"s"+i,cost:{a:a[n],c:a[n+1],per:a[n+2]?"pauschal":"person"},full:!!a[n+3],dive:!!a[n+4],trip:"shared"});});
   const ref=v=>v===""||v==null?"":v==="R"?"R":places[+v]?places[+v].id:"R";
+  const mref=v=>v===""||v==null?"":v==="I"||v==="O"?v:places[+v]?places[+v].id:"O";
   const N=Math.max(0,+o.dn||0), mode=["fix","start","days"].includes(o.m)?o.m:"days", from=o.f||"";
   const trip={id:"shared",name:String(o.n||"Geteilte Reise"),mode,from:mode==="days"?"":from,days:N,to:from&&mode!=="days"?gpAdd(from,N-1):""};
   const plan=gpCleanPlan({group:o.g,dive:!!o.dv,back:{mode:(o.b||[])[0],h:(o.b||[])[1],dep:(o.b||[])[2]},
-    st:o.s.map(a=>({ort:a[0],region:a[1],land:a[2],nights:a[3],mode:a[4],h:a[5],dep:a[6],note:a[7],code:a[8]})),days:(o.d||[]).map(x=>({am:ref(x[0]),pm:ref(x[1])}))});
+    st:o.s.map(a=>({ort:a[0],region:a[1],land:a[2],nights:a[3],mode:a[4],h:a[5],dep:a[6],note:a[7],code:a[8]})),days:(o.d||[]).map(x=>{const o2={am:ref(x[0]),pm:ref(x[1])}; ["fr","mi","ab"].forEach((m,j)=>{const v=mref(x[2+j]); if(v) o2[m]=v;}); return o2;})});
   return {by:String(o.by||""),trip,plan,places};}
 let GP_LINK="";
 function gpShareToggle(){const box=document.getElementById("gpShare"), b=document.getElementById("copyLink"), open=box.hidden; box.hidden=!open; b.setAttribute("aria-expanded",open);
@@ -2472,19 +2426,530 @@ function gpBanner(){const b=document.getElementById("gp-banner"); if(!SHARED){b.
 function gpImportShared(){if(!SHARED) return; const id="t"+Date.now().toString(36), map={};
   let name=SHARED.trip.name; if(allTrips().some(t=>t.name===name)) name+=SHARED.by?` (von ${SHARED.by})`:" (geteilt)";
   SHARED.places.forEach(p=>{const n=plClean({...p,id:plUid(),trip:id,photo:"",myR:0,myFb:"",note:"",seed:"",act:""}); map[p.id]=n.id; PL.items.push(n);});
-  const P=JSON.parse(JSON.stringify(SHARED.plan)); P.days=P.days.map(d=>({am:map[d.am]||d.am,pm:map[d.pm]||d.pm}));
+  const P=JSON.parse(JSON.stringify(SHARED.plan)); P.days=P.days.map(d=>{const o={am:map[d.am]||d.am,pm:map[d.pm]||d.pm}; ["fr","mi","ab"].forEach(m=>{if(d[m]) o[m]=map[d[m]]||d[m];}); return o;});
   const t=SHARED.trip; TRIPS.push({id,name,mode:t.mode,from:t.from,to:t.to,days:t.days,created:Date.now()}); saveTrips();
   GPS[id]=gpCleanPlan(P); gpSave(id); plSave(); plSync();
   SHARED=null; gpBanner(); gpSwitch(id,{tab:"tage"}); toast(`„${name}“ ist jetzt in deinen Reisen.`);}
+
+/* ===== Kū neu geordnet: Eckdaten, Einblick, Wochen mit Essen, Plan-Auswahl, Smileys =====
+   Gilt für alle Reisen mit derselben Oberfläche. Bali behält darunter seine Regeln (17 Tage, Fahrzeiten, Tauchsicherheit).
+   Daten:
+   - "ku-eck-<Reise>"   {land,region,flex,wFrom,wTo,home,stop}  Land, Region, Zeitraum, Abflughafen, Zwischenstopp
+   - "ku-info-<Reise>"  {geografie:{text,stand,at},…}           Einblick, von der KI aktualisiert
+   - "ku-meals-bali-2027" {"<Tag>":{fr,mi,ab}}                  Essen bei Bali (sonst in ku-plan-<id>.days[i].fr/mi/ab)
+   Essen-Werte: "I" = in der Unterkunft (inklusive), "O" = offen / spontan, sonst ID eines Restaurants aus "ku-places". */
+const RS_INFO=[["geografie","Geografie"],["sprache","Sprache"],["waehrung","Währung"],["wetter","Wetter"],["einreise","Einreise"],["kultur","Kultur"],["hinweise","Wichtige Hinweise"]];
+const RS_MEALS=[["fr","Frühstück"],["mi","Mittagessen"],["ab","Abendessen"]];
+const RS_MEALN=Object.fromEntries(RS_MEALS);
+const RS_MEALS_SHORT={fr:"Frühstück",mi:"Mittag",ab:"Abend"};
+const RS_INKL="In der Unterkunft (inklusive)", RS_OPENT="Offen / spontan";
+const RS_MON=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+const RS_WDL=["Sonntag","Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag"];
+const RS_LANDS=["Ägypten","Australien","Costa Rica","Deutschland","Frankreich","Griechenland","Indonesien","Island","Italien","Japan","Kanada","Kap Verde","Kroatien","Malaysia","Malediven","Malta","Marokko","Mexiko","Neuseeland","Norwegen","Österreich","Philippinen","Portugal","Schweiz","Singapur","Slowenien","Spanien","Sri Lanka","Thailand","Türkei","USA","Vietnam"];
+const RS_PEN=`<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>`;
+const RS_BALI_WETTER=`Ende August und Anfang September ist auf Bali **Trockenzeit**. Es regnet selten, die Luft ist weniger schwül als im Winter.
+
+- Tagsüber meist **27 bis 31 °C**, nachts um 23 °C.
+- In den Bergen (Munduk, Sidemen) ist es spürbar kühler, abends oft nur 16 bis 20 °C. Eine leichte Jacke einpacken.
+- Das Meer hat etwa **26 bis 27 °C**. Für mehrere Tauchgänge am Tag ist ein 3-mm-Anzug angenehm.
+- Die Sonne ist stark: Sonnencreme ohne schädliche Stoffe für das Riff, Hut, Sonnenbrille.
+
+Die Werte sind Erfahrungswerte, kein Wetterbericht. Kurz vor der Reise nachschauen.`;
+let RS_INFOTAB="geografie", RS_PEND=null, RS_PASTE=null, RS_SH=null;
+
+/* ---------- Kleine Hilfen ---------- */
+const rsIso=v=>/^\d{4}-\d\d-\d\d$/.test(v||"")&&!isNaN(new Date(v+"T12:00:00"))?v:"";
+const rsTid=()=>SHARED?"shared":CUR;
+function rsEck(id){id=id||rsTid(); let o=null; try{o=JSON.parse(localStorage.getItem("ku-eck-"+id)||"null");}catch(e){} o=o&&typeof o==="object"?o:{}; const bali=id===PL_BALI;
+  return {land:bali?"Indonesien":String(o.land||""),region:bali?"Bali":String(o.region||""),flex:!!o.flex,wFrom:rsIso(o.wFrom),wTo:rsIso(o.wTo),home:o.home==null?"München (MUC)":String(o.home),stop:String(o.stop||"")};}
+function rsEckSave(id,o){if(id==="shared") return; try{localStorage.setItem("ku-eck-"+id,JSON.stringify(o));}catch(e){}}
+function rsInfo(id){let o=null; try{o=JSON.parse(localStorage.getItem("ku-info-"+id)||"null");}catch(e){} return o&&typeof o==="object"?o:{};}
+function rsInfoSave(id,o){try{localStorage.setItem("ku-info-"+id,JSON.stringify(o));}catch(e){}}
+function rsWhere(id){id=id||rsTid(); const E=rsEck(id); let land=E.land;
+  if(!land&&id!==PL_BALI){const P=id==="shared"?(SHARED?SHARED.plan:null):gpLoad(id); const s=P&&P.st.find(x=>x.land); if(s) land=s.land;}
+  return [E.region,land].filter(Boolean).join(", ");}
+function rsStand(s){const m=String(s||"").match(/^(\d{4})-(\d{1,2})/); if(m&&+m[2]>=1&&+m[2]<=12) return RS_MON[+m[2]-1]+" "+m[1]; return s?String(s):"unbekannt";}
+const rsDl=d=>`${WD[d.getDay()]} ${fmtD(d)}`;
+const rsLongD=iso=>{const d=gpD(iso); return `${d.getDate()}. ${RS_MON[d.getMonth()]} ${d.getFullYear()}`;};
+function rsFocus(id){const el=document.getElementById(id); if(el){if(!/INPUT|SELECT|BUTTON|TEXTAREA|A/.test(el.tagName)&&!el.hasAttribute("tabindex")) el.tabIndex=-1; el.focus({preventScroll:true});}}
+function rsWeekOf(day){return Math.max(1,Math.ceil(day/7));}
+function rsWeekCount(){const N=tTotal(); if(gpOn()&&!gpReady()) return 0; return N?Math.ceil(N/7):0;}
+function rsDefTab(){if(gpOn()&&!SHARED&&!gpReady()) return "eck"; const N=tTotal(), c=tToday(); return N&&c>=1&&c<=N?"w"+rsWeekOf(c):"w1";}
+function rsTabNorm(t){if(t==="rahmen") return "eck"; if(!t||t==="tage") return rsDefTab(); const m=/^w(\d+)$/.exec(t); if(m){const W=rsWeekCount(); return W?"w"+Math.min(Math.max(1,+m[1]),W):"w1";} return t==="eck"||t==="info"?t:rsDefTab();}
+
+/* ---------- Text mit wenig Auszeichnung: Absätze, **fett**, Listen ---------- */
+function rsMd(src){const lines=String(src||"").replace(/\r/g,"").split("\n"); let h="", para=[], list=[];
+  const inl=s=>kEsc(s).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>");
+  const fp=()=>{if(para.length){h+=`<p>${para.map(inl).join("<br>")}</p>`; para=[];}};
+  const fl=()=>{if(list.length){h+=`<ul>${list.map(x=>`<li>${inl(x)}</li>`).join("")}</ul>`; list=[];}};
+  lines.forEach(l=>{const t=l.trim(), m=t.match(/^(?:[-*•]|\d+[.)])\s+(.*)$/);
+    if(!t){fp(); fl(); return;}
+    if(m){fp(); list.push(m[1]); return;}
+    if(/^#{1,4}\s+/.test(t)){fp(); fl(); h+=`<p><strong>${inl(t.replace(/^#+\s+/,""))}</strong></p>`; return;}
+    fl(); para.push(t);});
+  fp(); fl(); return h;}
+
+/* ---------- Bali-Einblick aus "Bali kurz erklärt" (Vorlage rs-intro) ---------- */
+function rsNodeMd(el){let s=""; el.childNodes.forEach(n=>{if(n.nodeType===3) s+=n.textContent; else if(n.nodeType===1) s+=/^(STRONG|B)$/.test(n.tagName)?"**"+rsNodeMd(n)+"**":rsNodeMd(n);}); return s.replace(/\s+/g," ").replace(/\*\*\s+/g,"**").trim();}
+function rsIntroSeed(){if(rsIntroSeed.c) return rsIntroSeed.c; const text={}, extra={}, tpl=document.getElementById("rs-intro");
+  const map={"p-insel":"geografie","p-kultur":"kultur","p-sprache":"sprache","p-geld":"waehrung","p-einreise":"einreise","p-achtung":"hinweise"};
+  if(tpl) Object.entries(map).forEach(([pid,sec])=>{const p=tpl.content.querySelector("#"+pid); if(!p) return; const parts=[];
+    [...p.children].forEach(c=>{
+      if(c.classList.contains("figs")) parts.push([...c.querySelectorAll(".fig")].map(f=>`- **${(f.querySelector("b")||{}).textContent||""}** ${(f.querySelector("span")||{}).textContent||""}`.trim()).join("\n"));
+      else if(c.matches("table.phr,.calc")) (extra[sec]=extra[sec]||[]).push(c.outerHTML);
+      else if(c.tagName==="UL") parts.push([...c.children].map(li=>"- "+rsNodeMd(li)).join("\n"));
+      else parts.push(rsNodeMd(c));});
+    text[sec]=parts.filter(Boolean).join("\n\n");});
+  text.wetter=RS_BALI_WETTER;
+  return rsIntroSeed.c={text,extra};}
+function rsWireCalc(root){const eur=root.querySelector("#eur"), idr=root.querySelector("#idr"); if(!eur||!idr) return; const R=(K&&K.rates&&K.rates.IDR)||RATE;
+  if(idr.value==="") idr.value=Math.round(eur.value*R);
+  eur.oninput=()=>{idr.value=eur.value===""?"":Math.round(eur.value*R);}; idr.oninput=()=>{eur.value=idr.value===""?"":(idr.value/R).toFixed(2);};}
+
+/* ---------- KI: Anfrage schicken, Antwort lesen ---------- */
+async function rsSend(title,txt){const Sh=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Share;
+  if(Sh){try{await Sh.share({title,text:txt,dialogTitle:"An KI schicken"}); return;}catch(e){if(e&&/cancel/i.test(String(e.message||e))) return;}}
+  if(navigator.share){try{await navigator.share({title,text:txt}); return;}catch(e){if(e&&e.name==="AbortError") return;}}
+  copy(txt,"Anfrage kopiert. Füg sie bei deiner KI ein.");}
+function rsParse(txt){txt=String(txt||""); const c=[], re=/```(?:json)?\s*([\s\S]*?)```/gi; let m; while((m=re.exec(txt))) c.push(m[1]);
+  const a=txt.indexOf("{"), b=txt.lastIndexOf("}"); if(a>=0&&b>a) c.push(txt.slice(a,b+1));
+  for(const s of c){try{let o=JSON.parse(s.trim()); if(Array.isArray(o)) o=o[0]; if(o&&typeof o==="object"&&o.kuTrip) return o;}catch(e){}}
+  return null;}
+function rsGo(id,tab){if(SHARED||id!==CUR) gpSwitch(id,{tab}); else {GP_TAB=tab; render(); show("v-plan");}}
+function rsFromAnswer(txt){const o=rsParse(txt);
+  if(!o){toast("In der Antwort fehlt der JSON-Block für Kū. Kopier die ganze Antwort der KI."); return false;}
+  const id=String(o.kuTrip); if(!allTrips().some(t=>t.id===id)){toast("Die Antwort gehört zu einer Reise, die es hier nicht gibt."); return false;}
+  if(o.abschnitt!==undefined){const a=gpLow(o.abschnitt), sec=RS_INFO.find(([k,n])=>k===a||gpLow(n)===a||(a==="hinweise"&&k==="hinweise"));
+    const text=String(o.text||"").trim(); if(!sec||!text){toast("Die Antwort hat keinen passenden Abschnitt oder keinen Text."); return false;}
+    const I=rsInfo(id); I[sec[0]]={text,stand:String(o.stand||"").trim(),at:Date.now()}; rsInfoSave(id,I);
+    RS_INFOTAB=sec[0]; RS_PASTE=null; rsGo(id,"info"); rsFocus("rsi-"+sec[0]); toast(`${sec[1]} aktualisiert, Stand ${rsStand(o.stand)}.`); return true;}
+  if(o.anreise!==undefined){const an=rsIso(o.anreise), ab=o.abreise?rsIso(o.abreise):"";
+    if(!an||(o.abreise&&!ab)){toast("Die Daten in der Antwort sind ungültig. Erwartet wird JJJJ-MM-TT."); return false;}
+    if(ab&&ab<=an){toast("Die Abreise liegt nicht nach der Anreise. Frag die KI bitte noch einmal."); return false;}
+    RS_PEND={trip:id,an,ab,why:String(o.begruendung||"").trim()}; RS_PASTE=null; rsGo(id,"eck"); rsFocus("rsPendQ"); return true;}
+  toast("Mit dieser Antwort kann Kū nichts anfangen."); return false;}
+async function rsPasteTry(kind){let txt=""; try{txt=await Promise.race([navigator.clipboard.readText(),new Promise((r,j)=>setTimeout(()=>j(new Error("t")),1200))]);}catch(e){}
+  if(txt&&rsParse(txt)&&rsFromAnswer(txt)) return;
+  RS_PASTE=kind; render("rsPasteTa");}
+function rsPasteBox(){return `<div class="rs-paste" id="rsPaste"><label class="k-f k-wide" for="rsPasteTa"><span>Antwort der KI</span><textarea id="rsPasteTa" rows="5" spellcheck="false" placeholder="Ganze Antwort hier einfügen"></textarea></label><div class="k-acts"><button type="button" class="btn" id="rsPasteGo">Antwort übernehmen</button><button type="button" class="textbtn" id="rsPasteX">Abbrechen</button></div></div>`;}
+
+/* ---------- Eckdaten ---------- */
+function rsLandHTML(E,fixed){return `<div class="k-line">
+    <label class="k-f k-grow" for="rs-land"><span>Land</span><input id="rs-land" data-eck="land" list="rsDl-land" value="${kEsc(E.land)}" autocomplete="off"${fixed?" disabled":""}></label>
+    <label class="k-f k-grow" for="rs-region"><span>Region (optional)</span><input id="rs-region" data-eck="region" value="${kEsc(E.region)}" autocomplete="off"${fixed?" disabled":' placeholder="z. B. Algarve"'}></label></div>
+  ${fixed?`<p class="hint rs-fixhint">Bei Bali fest.</p>`:""}<datalist id="rsDl-land">${RS_LANDS.map(l=>`<option value="${l}">`).join("")}</datalist>`;}
+function rsWinErr(E){return E.wFrom&&E.wTo&&E.wTo<E.wFrom?"Spätestens liegt vor frühestens. Prüf den Zeitraum.":"";}
+function rsFlexHTML(E){const err=rsWinErr(E);
+  return `<span class="lbl" id="rsWinL">Zeitraum, je nach Flugpreis (optional)</span><div class="k-line" role="group" aria-labelledby="rsWinL">
+    <label class="k-f k-grow" for="rs-wfrom"><span>Frühestens los</span><input type="date" id="rs-wfrom" data-eck="wFrom" value="${E.wFrom}"></label>
+    <label class="k-f k-grow" for="rs-wto"><span>Spätestens zurück</span><input type="date" id="rs-wto" data-eck="wTo" value="${E.wTo}"${err?' aria-invalid="true"':""} aria-describedby="rs-werr"></label></div>
+  <p class="k-err" id="rs-werr"${err?"":" hidden"}>${K_WARN}<span>${err}</span></p>
+  <div class="k-line"><label class="k-f k-grow" for="rs-home"><span>Abflug von</span><input id="rs-home" data-eck="home" value="${kEsc(E.home)}" autocomplete="off"></label></div>
+  <label class="k-f k-wide" for="rs-stop"><span>Wunsch zum Zwischenstopp</span><input id="rs-stop" data-eck="stop" value="${kEsc(E.stop)}" autocomplete="off" placeholder="z. B. lieber direkt, oder gern 1 Nacht Singapur"></label>
+  <div class="k-acts"><button type="button" class="k-btn2" id="rsAskDates">Günstigste Reisedaten anfragen</button><button type="button" class="textbtn" id="rsPasteDates">Antwort einfügen</button></div>
+  <p class="k-muted pl-hint">Schickt Zeitraum, Dauer und Abflughafen an Claude, ChatGPT oder eine andere KI. Die Antwort teilst du danach mit Kū oder kopierst sie und tippst auf „Antwort einfügen“.</p>
+  ${RS_PASTE==="dates"?rsPasteBox():""}`;}
+function rsDatesPrompt(){const id=CUR, bali=id===PL_BALI, E=rsEck(id), t=bali?allTrips()[0]:gpTrip();
+  const N=bali?TOTAL:gpLen(GP_DRAFT?gpDraftTrip():t), group=bali?gpLoad(PL_BALI).group:(GP_DRAFT?GP_DRAFT.group:gpPlan().group);
+  let where=rsWhere(id); if(!where&&!bali){const P=GP_DRAFT||gpPlan(); where=P.st.map(s=>s.ort).filter(Boolean).join(", ");}
+  if(!where) return {err:"Trag zuerst das Land ein.",focus:"rs-land"};
+  if(!N||N<2) return {err:"Trag zuerst die Anzahl Tage ein.",focus:"gp-days"};
+  if(rsWinErr(E)) return {err:rsWinErr(E),focus:"rs-wto"};
+  const name=bali?"Bali 2027":((GP_DRAFT&&GP_DRAFT.name)||t.name);
+  const win=E.wFrom||E.wTo?[E.wFrom?"frühestens los am "+rsLongD(E.wFrom):"",E.wTo?"spätestens zurück am "+rsLongD(E.wTo):""].filter(Boolean).join(", "):"offen, schlag mir gute Monate vor";
+  const txt=`Ich suche für meine Reise „${name}“ nach ${where} die günstigsten und besten Reisedaten.
+
+- Abflug von: ${E.home||"München (MUC)"}
+- Dauer: ${N} Tage, also ${N-1} Nächte${bali?" (Abflug an einem Freitagabend, zurück an einem Sonntag)":""}
+- Zeitraum: ${win}
+- Zwischenstopp: ${E.stop||"egal, Hauptsache günstig und nicht zu lang"}
+- Reisende: ${group}
+
+Bitte vergleich die Flugpreise in diesem Zeitraum und achte auch auf Wetter, Ferienzeiten und Feiertage. Wenn du keine aktuellen Preise abrufen kannst, sag das ehrlich und gib deine beste Einschätzung. Antworte kurz auf Deutsch.
+
+Gib am Ende genau EINEN JSON-Codeblock für meine App Kū aus:
+- "kuTrip" unverändert lassen.
+- "anreise" und "abreise" als "JJJJ-MM-TT", passend zur Dauer.
+- "begruendung": 1 bis 3 Sätze, warum diese Daten, mit ungefährem Flugpreis, wenn bekannt.
+- Nur gültiges JSON, keine Kommentare.
+
+\`\`\`json
+${JSON.stringify({kuTrip:id,anreise:"JJJJ-MM-TT",abreise:"JJJJ-MM-TT",begruendung:""})}
+\`\`\``;
+  return {txt,name};}
+function rsPendHTML(){const P=RS_PEND; if(!P||P.trip!==CUR||SHARED) return ""; const bali=P.trip===PL_BALI, notes=[];
+  let ab=P.ab, N;
+  if(bali){N=TOTAL; const want=gpAdd(P.an,TOTAL-1); const a=gpD(P.an); if(a.getDay()!==5) notes.push(`Bali ist auf einen Abflug am Freitagabend ausgelegt. Dieser Tag ist ein ${RS_WDL[a.getDay()]}.`);
+    if(ab&&ab!==want) notes.push(`Bali dauert immer 17 Tage. Zurück bist du dann am ${rsLongD(want)}.`); ab=want;}
+  else {const old=gpLen(gpTrip()); N=ab?Math.round((gpD(ab)-gpD(P.an))/864e5)+1:(old||0); if(!ab) ab=gpAdd(P.an,Math.max(1,N-1));
+    if(old&&N!==old) notes.push(`Die Reise wird damit ${N} statt ${old} Tage lang. Kū passt die Nächte der letzten Etappen an.`);}
+  const a=gpD(P.an), b=gpD(ab);
+  return `<div class="box rs-pend" role="group" aria-labelledby="rsPendQ"><p class="note" id="rsPendQ" tabindex="-1">Vorschlag der KI: <b>${rsDl(a)} – ${rsDl(b)}${b.getFullYear()}</b>, ${N} Tage</p>${P.why?`<p class="rs-why">${kEsc(P.why)}</p>`:""}${notes.map(n=>`<p class="hint">${kEsc(n)}</p>`).join("")}
+    <div class="k-acts"><button type="button" class="btn" id="rsPendYes">Daten übernehmen</button><button type="button" class="textbtn" id="rsPendNo">Verwerfen</button></div></div>`;}
+function rsFitNights(st,need){if(!st.length||need<1) return; let sum=st.reduce((a,s)=>a+s.nights,0);
+  if(sum<need){st[st.length-1].nights+=need-sum; return;}
+  for(let k=st.length-1;k>=0&&sum>need;k--){const take=Math.min(st[k].nights-1,sum-need); st[k].nights-=take; sum-=take;}}
+function rsApplyDates(){const P=RS_PEND; if(!P) return; RS_PEND=null;
+  if(P.trip===PL_BALI){S.dep=P.an; const E=rsEck(PL_BALI); E.flex=false; rsEckSave(PL_BALI,E); normalize(); render("gp-setup-h"); toast("Reisedaten übernommen."); return;}
+  const t=TRIPS.find(x=>x.id===P.trip); if(!t) return; const old=gpLen(t);
+  const N=P.ab?Math.round((gpD(P.ab)-gpD(P.an))/864e5)+1:Math.max(2,old||2), ab=P.ab||gpAdd(P.an,N-1);
+  Object.assign(t,{mode:"fix",from:P.an,to:ab,days:N}); saveTrips();
+  const E=rsEck(t.id); E.flex=false; rsEckSave(t.id,E);
+  const pl=gpLoad(t.id); if(pl.st.length){rsFitNights(pl.st,N-1); gpSave(t.id);}
+  if(GP_DRAFT){Object.assign(GP_DRAFT,{mode:"fix",from:P.an,to:ab,days:N}); rsFitNights(GP_DRAFT.st,N-1);}
+  if(K.seeded) kReseed();
+  render("gp-setup-h"); toast(`Reisedaten übernommen: ${rsDl(gpD(P.an))} – ${rsDl(gpD(ab))}`);}
+function rsBaliEckHTML(){const E=rsEck(PL_BALI), P=gpLoad(PL_BALI), t=allTrips()[0], {h,r,B}=nights();
+  let s=`<div class="sec"><h2 id="gp-setup-h">Eckdaten</h2></div>`+rsPendHTML();
+  s+=`<div class="box">${rsLandHTML(E,true)}
+    <div class="k-fs"><span class="lbl" id="bDurL">Dauer</span><div class="opts" role="group" aria-labelledby="bDurL"><button type="button" class="opt" id="bdur-0" data-bflex="0" aria-pressed="${!E.flex}">Feste Daten</button><button type="button" class="opt" id="bdur-1" data-bflex="1" aria-pressed="${E.flex}">Flexibel</button></div></div>`;
+  if(!E.flex) s+=`<div class="k-line"><label class="k-f k-grow" for="dep"><span>Abflug, Freitag 20:30 ab München</span><input type="date" id="dep" value="${S.dep}"></label></div><div class="field"><span>Zurück in München</span><output id="backOut">${fmtLong(dayDate(TOTAL))}</output></div>`;
+  else s+=`<p class="hint rs-fixhint">Bali dauert immer 17 Tage, Freitagabend bis Sonntag.</p>${rsFlexHTML(E)}<p class="hint">Bis die Daten feststehen, plant Kū mit Abflug am ${fmtLong(dayDate(1))}.</p>`;
+  s+=`<p class="gp-derived">${gpRangeTxt(t)}</p>
+    <div class="field"><span>Reisende</span>${gpStepper("bgrp",P.group,"Reisende",1,20,P.group===1?"Person":"Personen")}<p class="hint">Pauschale Kosten werden durch die Reisenden geteilt.</p></div>
+    <label class="gp-check" for="b-dive"><input type="checkbox" id="b-dive" checked disabled><span>Tauchreise<small>Bei Bali immer: kein Tauchgang am letzten Tag vor dem Flug</small></span></label></div>`;
+  s+=`<div class="sec"><h2>Etappen</h2></div><p class="lede">Singapur und die Nächte in Tulamben legst du hier fest. Wo du danach übernachtest, wählst du in den Wochen bei Übernachtung.</p><div class="box">
+    <div class="field"><span id="l-sinH">Stopp in Singapur auf dem Hinweg</span><div class="opts" role="group" aria-labelledby="l-sinH">${SIN_H.map(([v,l])=>`<button type="button" class="opt" id="o-sinH-${v}" data-k="sinH" data-v="${v}" aria-pressed="${S.sinH===v}">${l}</button>`).join("")}</div>
+      <p class="hint">${h===0?"Samstagabend landest du auf Bali.":h===1?"Samstagabend und ganzer Sonntag in Singapur, abends weiter nach Bali.":"Zwei Nächte Singapur, Montagfrüh weiter nach Bali."}</p></div>
+    <div class="field"><span id="l-sinR">Stopp in Singapur auf dem Rückweg</span><div class="opts" role="group" aria-labelledby="l-sinR">${SIN_R.map(([v,l])=>`<button type="button" class="opt" id="o-sinR-${v}" data-k="sinR" data-v="${v}" aria-pressed="${S.sinR===v}">${l}</button>`).join("")}</div>
+      <p class="hint">${S.sinR==="t"?"Frühmorgens nach Singapur, ganzer Tag dort, Nachtflug. Kostet keine Nacht auf Bali.":r?`${r} ${r===1?"Nacht":"Nächte"} in Singapur, dafür ${r} weniger auf Bali.`:"Nachmittags ab Bali, über Singapur direkt nach München."}</p></div>
+    <div class="field" style="margin-bottom:0"><span>Nächte in Tulamben</span><div class="stepper"><button type="button" id="tLess" aria-label="Eine Nacht weniger in Tulamben"${S.T<=3?" disabled":""}>−</button><output id="tOut" aria-live="polite">${S.T} Nächte</output><button type="button" id="tMore" aria-label="Eine Nacht mehr in Tulamben"${S.T>=B?" disabled":""}>+</button></div>
+      <p class="hint">${B} Nächte auf Bali, davon ${B-S.T} zum Erkunden.</p></div></div>`;
+  s+=`<div class="box double"><table class="ledger">${rsBaliLedger()}</table></div>`;
+  if(!SHARED) s+=`<div class="k-addrow"><button type="button" class="textbtn" data-gpt="w1">Weiter zu Woche 1</button></div>`;
+  return s;}
+function rsWireEck(root){
+  root.querySelectorAll("[data-bflex]").forEach(b=>b.onclick=()=>{const E=rsEck(PL_BALI); E.flex=b.dataset.bflex==="1"; rsEckSave(PL_BALI,E); render(b.id);});
+  const dep=document.getElementById("dep"); if(dep&&!gpOn()) dep.onchange=()=>{if(dep.value){S.dep=dep.value; render("dep");}};
+  root.querySelectorAll(".opt[data-k][data-v]").forEach(b=>b.onclick=()=>{S[b.dataset.k]=b.dataset.v; normalize(); render(b.id);});
+  const tl=document.getElementById("tLess"), tm=document.getElementById("tMore");
+  if(tl) tl.onclick=()=>{S.T--; normalize(); render(S.T<=3?"tMore":"tLess");}; if(tm) tm.onclick=()=>{S.T++; normalize(); render(document.getElementById("tMore").disabled?"tLess":"tMore");};
+  if(!gpOn()) root.querySelectorAll("[data-step='bgrp']").forEach(b=>b.onclick=()=>{const P=gpLoad(PL_BALI); P.group=Math.max(1,Math.min(20,P.group+ +b.dataset.d)); gpSave(PL_BALI); render(b.id);});
+  const ask=document.getElementById("rsAskDates"); if(ask) ask.onclick=()=>{const r=rsDatesPrompt(); if(r.err){toast(r.err); rsFocus(r.focus); return;} rsSend("Reisedaten: "+r.name,r.txt);};
+  const pd=document.getElementById("rsPasteDates"); if(pd) pd.onclick=()=>rsPasteTry("dates");
+  const py=document.getElementById("rsPendYes"); if(py) py.onclick=rsApplyDates;
+  const pn=document.getElementById("rsPendNo"); if(pn) pn.onclick=()=>{RS_PEND=null; render("rsAskDates"); toast("Vorschlag verworfen.");};}
+function rsEckField(el){const id=rsTid(), E=rsEck(id), f=el.dataset.eck; E[f]=f==="wFrom"||f==="wTo"?rsIso(el.value):el.value; rsEckSave(id,E);
+  if(f==="wFrom"||f==="wTo"){const err=rsWinErr(E), p=document.getElementById("rs-werr"), to=document.getElementById("rs-wto"); if(p){p.hidden=!err; p.querySelector("span").textContent=err;} if(to){if(err) to.setAttribute("aria-invalid","true"); else to.removeAttribute("aria-invalid");}}}
+
+/* ---------- Einblick ---------- */
+const RS_IGUIDE={
+  geografie:"Lage, Größe, Landschaft und Klimazonen, Hauptstadt, Zeitverschiebung zu Österreich im Sommer und im Winter, Steckdosen und Spannung.",
+  sprache:"Amtssprache und was im Alltag gesprochen wird, wie weit man mit Englisch kommt, und 8 bis 10 nützliche Sätze mit deutscher Bedeutung und einfacher Aussprachehilfe.",
+  waehrung:"Währung, aktueller Kurs zum Euro mit Faustregel zum Umrechnen, Bargeld oder Karte, Geldautomaten, Trinkgeld und grobes Preisniveau (Essen, Taxi, Eintritt).",
+  wetter:"Klima und Wetter im Reisezeitraum: Temperaturen der Luft und, falls am Meer, des Wassers, Regen, Sonne, Wind, Unterschiede zwischen den Regionen, und was man einpacken sollte.",
+  einreise:"Einreise für österreichische Staatsbürger: Reisepass oder Ausweis, Visum, Gebühren, Online-Formulare, Zoll. Nur offizielle Stellen nennen.",
+  kultur:"Religion und Alltag, Umgangsformen, Kleidung (auch in religiösen Stätten), Gesten, die man vermeiden sollte, und Feste im Reisezeitraum.",
+  hinweise:"Sicherheit, Gesundheit und Impfungen, Leitungswasser, Verkehr, typische Betrugsmaschen, Notrufnummer und was man unbedingt vermeiden sollte."};
+function rsWhenTxt(){const N=tTotal(), d1=tDate(1); if(d1&&N){const dN=tDate(N); return ` von ${fmtD(d1)}${d1.getFullYear()} bis ${fmtD(dN)}${dN.getFullYear()}`;}
+  const E=rsEck(); if(E.wFrom||E.wTo) return `, ${N?N+" Tage ":""}irgendwann ${E.wFrom?"ab "+rsLongD(E.wFrom):""}${E.wFrom&&E.wTo?" und ":""}${E.wTo?"bis "+rsLongD(E.wTo):""}`;
+  return N?`, ${N} Tage, Datum noch offen`:"";}
+function rsInfoPrompt(sec){const id=rsTid(), name=RS_INFO.find(x=>x[0]===sec)[1], where=rsWhere(id);
+  return `Ich plane eine Reise nach ${where}${rsWhenTxt()}. Bitte schreib mir für meine Reise-App Kū den Abschnitt „${name}“.
+
+Inhalt: ${RS_IGUIDE[sec]}
+
+Regeln:
+- Einfaches Deutsch, kurze Sätze, sprich mich mit du an.
+- Möglichst aktueller Stand. Wenn du etwas nicht sicher weißt oder es sich oft ändert, sag das und nenn die offizielle Stelle zum Nachprüfen.
+- Höchstens etwa 200 Wörter.
+- Format für "text": Absätze durch eine Leerzeile, **fett** für Wichtiges, Listen mit "- " am Zeilenanfang. Keine Überschriften, keine Links, kein HTML.
+- "stand": Monat deines Wissensstands als "JJJJ-MM".
+
+Antworte nur mit genau EINEM JSON-Codeblock:
+
+\`\`\`json
+${JSON.stringify({kuTrip:id,abschnitt:sec,stand:"JJJJ-MM",text:""})}
+\`\`\``;}
+function rsInfoHTML(){const id=rsTid(), I=SHARED?{}:rsInfo(id), sec=RS_INFOTAB, name=RS_INFO.find(x=>x[0]===sec)[1], bali=!gpOn(), where=rsWhere(id);
+  let s=`<div class="sec"><h2 id="rs-info-h">Einblick</h2></div><p class="lede">${where?`Was du über ${kEsc(where)} wissen solltest.`:"Was du über dein Reiseland wissen solltest."} Jeden Abschnitt bringst du mit einer KI auf den aktuellen Stand.</p>`;
+  s+=`<div class="tabs" role="tablist" aria-label="Einblick">`+RS_INFO.map(([k,n])=>`<button type="button" class="tab" role="tab" id="rsi-${k}" data-rsi="${k}" aria-selected="${k===sec}" aria-controls="rs-ip" tabindex="${k===sec?0:-1}">${n}</button>`).join("")+`</div>`;
+  s+=`<div class="tabpanel rs-ip" id="rs-ip" role="tabpanel" aria-labelledby="rsi-${sec}">`;
+  const own=I[sec]&&I[sec].text?I[sec]:null, seed=bali?rsIntroSeed():null, txt=own?own.text:(seed?seed.text[sec]||"":"");
+  if(txt){s+=rsMd(txt); if(seed&&seed.extra[sec]) s+=seed.extra[sec].join(""); s+=`<p class="rs-stand">Stand ${rsStand(own?own.stand:"2026-11")}${own?"":", mitgeliefert"}</p>`;}
+  else {if(seed&&seed.extra[sec]) s+=seed.extra[sec].join("");
+    s+=`<div class="rs-empty"><p class="note">Zu ${name} steht hier noch nichts.</p><p class="hint">${SHARED?"Im geteilten Plan ist der Einblick nicht dabei.":where?`Frag eine KI nach dem aktuellen Stand für ${kEsc(where)}. Die Antwort teilst du mit Kū oder fügst sie hier ein, dann steht sie genau hier.`:"Leg zuerst in den Eckdaten das Land fest. Dann fragst du eine KI und Kū trägt die Antwort hier ein."}</p>${!SHARED&&!where?`<div class="k-acts"><button type="button" class="k-btn2" data-gpt="eck">Land festlegen</button></div>`:""}</div>`;}
+  if(!SHARED) s+=`<div class="k-acts rs-iacts"><button type="button" class="k-btn2" id="rsAskInfo">Aktualisierung anfragen</button><button type="button" class="textbtn" id="rsPasteInfo">Antwort einfügen</button></div><p class="k-muted pl-hint">Schickt den Abschnitt „${name}“ an eine KI. Ihre Antwort ersetzt den Text hier.</p>${RS_PASTE==="info"?rsPasteBox():""}`;
+  return s+`</div>`;}
+function rsWireInfo(root){const tabs=[...root.querySelectorAll("[data-rsi]")];
+  tabs.forEach((b,i)=>{b.onclick=()=>{RS_INFOTAB=b.dataset.rsi; RS_PASTE=null; render("rsi-"+RS_INFOTAB);};
+    b.onkeydown=e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault(); tabs[(i+(e.key==="ArrowRight"?1:-1)+tabs.length)%tabs.length].click();}};});
+  const sel=root.querySelector(".rs-ip"); if(sel) rsWireCalc(sel);
+  const a=document.getElementById("rsAskInfo"); if(a) a.onclick=()=>{if(!rsWhere()){toast("Leg zuerst in den Eckdaten das Land fest."); return;} rsSend("Einblick: "+RS_INFO.find(x=>x[0]===RS_INFOTAB)[1],rsInfoPrompt(RS_INFOTAB));};
+  const p=document.getElementById("rsPasteInfo"); if(p) p.onclick=()=>rsPasteTry("info");}
+
+/* ---------- Essen ---------- */
+function rsBaliCtx(day){const t=buildTimeline()[day-1]; if(!t) return null;
+  if(t.bi!==undefined){const b=S.days[t.bi].b; return {reg:b,name:REG[b].name};}
+  if(day===1||day===TOTAL) return null; return {city:"Singapur",name:"Singapur"};}
+function rsMealCtx(day){if(!gpOn()) return rsBaliCtx(day); if(!gpReady()) return null; const N=gpLen(gpTrip()); if(day<1||day>N) return null; const st=gpDayInfo(day-1).st; return st?{st,name:st.ort}:null;}
+function rsMealOpts(day){const c=rsMealCtx(day); if(!c) return [];
+  let L; if(!gpOn()){const low=gpLow;
+    L=PL.items.filter(p=>p.trip===PL_BALI&&p.type==="restaurant"&&(c.city?[p.stadt,p.region,p.land].some(x=>low(x)==="singapur")
+      :((p.breg&&(p.breg==="*"||p.breg.includes(c.reg)))||low(p.stadt)===low(REG[c.reg].name)||(!p.stadt&&low(p.region)===low(PL_AREA[c.reg])))));}
+  else L=gpPlaces().filter(p=>p.type==="restaurant"&&gpMatch(p,c.st));
+  return L.slice().sort((a,b)=>a.name.localeCompare(b.name,"de"));}
+let RS_MB=null;
+function rsMealsBali(){if(!RS_MB){try{RS_MB=JSON.parse(localStorage.getItem("ku-meals-bali-2027")||"{}")||{};}catch(e){RS_MB={};}} return RS_MB;}
+function rsMealGet(day,m){let v; if(!gpOn()) v=(rsMealsBali()[day]||{})[m]; else v=(gpPlan().days[day-1]||{})[m]; return v||(m==="fr"?"I":"O");}
+function rsMealSet(day,m,v){if(SHARED) return;
+  if(!gpOn()){const o=rsMealsBali(); (o[day]=o[day]||{})[m]=v; try{localStorage.setItem("ku-meals-bali-2027",JSON.stringify(o));}catch(e){} return;}
+  const P=gpPlan(), d=P.days[day-1]||(P.days[day-1]={am:"R",pm:"R"}); d[m]=v; gpSave(CUR);}
+function rsMealVal(day,m){const v=rsMealGet(day,m); if(v==="I"||v==="O") return v; return rsMealOpts(day).some(p=>p.id===v)?v:"O";}
+function rsMealPlace(v){return v&&v!=="I"&&v!=="O"?(SHARED?gpPlace(v):plById(v)):null;}
+function rsPlannedMeals(){const out=[], N=tTotal(); if(SHARED||(gpOn()&&!gpReady())) return out;
+  for(let day=1;day<=N;day++){if(!rsMealCtx(day)) continue; RS_MEALS.forEach(([m])=>{const p=rsMealPlace(rsMealVal(day,m)); if(p&&plCostE(p)>0) out.push({type:"meal",id:p.id,day,m});});}
+  return out;}
+function rsMealWhere(p){if(p.type!=="restaurant") return []; const out=[];
+  if(p.trip===PL_BALI){const o=rsMealsBali(); Object.keys(o).forEach(day=>RS_MEALS.forEach(([m,n])=>{if(o[day][m]!==p.id) return; const dt=dayDate(+day), t=buildTimeline()[+day-1]; out.push({i:t&&t.bi!==undefined?t.bi:-1,s:m,txt:`Tag ${day} · ${WD[dt.getDay()]} ${fmtD(dt)} · ${n}`});}));}
+  else if(p.trip){const t=TRIPS.find(x=>x.id===p.trip); if(!t) return out; const P=gpLoad(t.id), N=gpLen(t);
+    for(let i=0;i<Math.min(N,P.days.length);i++) RS_MEALS.forEach(([m,n])=>{if(P.days[i][m]!==p.id) return; let lbl=`Tag ${i+1}`; if(gpDated(t)){const d=gpD(t.from); d.setDate(d.getDate()+i); lbl+=` · ${WD[d.getDay()]} ${fmtD(d)}`;} out.push({i,s:m,txt:`${lbl} · ${n}`});});}
+  return out.sort((a,b)=>parseInt(a.txt.slice(4))-parseInt(b.txt.slice(4)));}
+// Restaurant aus einem Aktivitäts-Slot wandert zum Essen (frühere Pläne hatten Restaurants als Ausflug)
+function rsMigrateBali(d,i){["am","pm"].forEach(s=>{const A=ACT[d[s]], p=A&&A.pl?plById(A.pl):null; if(!p||p.type!=="restaurant") return;
+  const day=bDay(i), m=s==="am"?"mi":"ab", o=rsMealsBali(); if(!(o[day]||{})[m]){(o[day]=o[day]||{})[m]=p.id; try{localStorage.setItem("ku-meals-bali-2027",JSON.stringify(o));}catch(e){}} d[s]="R";});}
+function rsMigrateGp(d){["am","pm"].forEach(s=>{const p=gpPlace(d[s]); if(!p||p.type!=="restaurant") return; const m=s==="am"?"mi":"ab"; if(!d[m]) d[m]=p.id; d[s]="R";});}
+function rsMealLi(day){if(!rsMealCtx(day)) return ""; const parts=[];
+  RS_MEALS.forEach(([m])=>{const v=rsMealVal(day,m), p=rsMealPlace(v); if(v==="I") parts.push(`${RS_MEALS_SHORT[m]} inkl.`); else if(p) parts.push(`${RS_MEALS_SHORT[m]}: <button type="button" class="actlink" data-rsplace="${kEsc(p.id)}">${kEsc(p.name)}</button>`);});
+  return parts.length?`<li class="rs-meal"><span>Essen</span><span>${parts.join(" · ")}</span></li>`:"";}
+
+/* ---------- Wochen: Tageskarten mit Zeilen ---------- */
+function rsLink(p,label){return p&&!SHARED?`<button type="button" class="actlink" data-rsplace="${kEsc(p.id)}">${kEsc(label||p.name)}</button>`:kEsc(label||(p?p.name:""));}
+function rsRow(r){const ed=r.opts&&!SHARED&&r.opts>1;
+  return `<div class="rs-row${r.lock?" rs-lock":""}"><div class="rs-rm"><span class="rs-rl">${r.label}</span><span class="rs-rv">${r.html}</span>${r.hint?`<span class="rs-rh">${r.hint}</span>`:""}</div>${ed?`<button type="button" class="pl-ed rs-ed" id="rsed-${r.day}-${r.k}" data-rsed="${r.day}|${r.k}" aria-haspopup="dialog" aria-label="${r.label} am ${kEsc(r.dl)} ändern" title="Ändern">${RS_PEN}</button>`:""}</div>`;}
+function rsMealRow(day,m,dl){const v=rsMealVal(day,m), p=rsMealPlace(v), n=rsMealOpts(day).length;
+  return rsRow({day,k:m,dl,label:RS_MEALN[m],html:v==="I"?RS_INKL:p?rsLink(p):RS_OPENT,hint:p&&plCostE(p)>0?kEsc(plCostTxt(p,tGroup())):"",opts:n+2});}
+function rsActHint(A){return [A.f?"ganzer Tag":"",A.dv?A.dv+(A.dv>1?" Tauchgänge":" Tauchgang"):"",A.score?`<span class="sc">${kEsc(A.score)}</span>`:""].filter(Boolean).join(" · ");}
+/* Bali */
+function rsBaliActOpts(i,slot){return Object.keys(ACT).filter(k=>allowed(k,i,slot)[0]).map(k=>{const A=ACT[k]; return {v:k,label:A.n,small:[A.f?"ganzer Tag":"",A.dv?A.dv+(A.dv>1?" Tauchgänge":" Tauchgang"):"",A.score||""].filter(Boolean).join(" · ")};});}
+function rsBaliBaseOpts(i){const d=S.days[i], prev=i===0?"D":S.days[i-1].b, out=[];
+  Object.keys(REG).forEach(k=>{if(i<S.T&&k!=="T"&&i<3) return; const cur=k===d.b;
+    out.push({v:k,label:REG[k].name,small:cur?"so geplant":k===prev?"bleiben":`ca. ${fmtH(drive(prev,k))} Fahrt`+(i<S.T&&k!=="T"?", Tulamben endet hier":"")});});
+  return out;}
+function rsBaliSlotRow(i,slot,day,dl){const d=S.days[i], inf=dayInfo(i), label=slot==="am"?"Vormittag":"Nachmittag", fullAm=slot==="pm"&&d.am&&ACT[d.am]&&ACT[d.am].f, open=fullAm?false:slot==="am"?inf.amOpen:inf.pmOpen;
+  if(!open){let txt="";
+    if(slot==="am"&&inf.moveLocksAm) txt=`Unterwegs nach ${REG[d.b].name}`;
+    else if(slot==="pm"&&d.am&&ACT[d.am]&&ACT[d.am].f) txt=`belegt durch ${ACT[d.am].n}`;
+    else if(inf.kind==="dep") txt=slot==="am"?"Früh zum Flughafen":"";
+    return txt?rsRow({label,html:kEsc(txt),lock:1}):"";}
+  const A=ACT[d[slot]], p=A&&A.pl?plById(A.pl):null, opts=rsBaliActOpts(i,slot);
+  return rsRow({day,k:slot,dl,label:(A&&A.f?"Ganzer Tag":label)+(inf.noDive?" · kein Tauchen, Flug naht":""),html:A?rsLink(p,A.n):"Frei",hint:A?rsActHint(A):"",opts:opts.length+(opts.some(o=>o.v===d[slot])?0:1)});}
+function rsBaliDay(t){const day=t.day, dt=dayDate(day), dl=rsDl(dt), {h,r,B}=nights(), rows=[]; let travel="", place="";
+  const ctx=rsBaliCtx(day), meal=m=>ctx?rsMealRow(day,m,dl):"";
+  if(t.bi===undefined){
+    place=day===1?"Abflug":day===TOTAL?"Ankunft daheim":"Singapur";
+    const night=t.title==="Singapur, abends Nachtflug";
+    rows.push(rsRow({label:"Übernachtung",html:day===1?"Im Flugzeug nach Singapur":day===TOTAL?"Daheim":night?"Im Flugzeug nach München":"Singapur",lock:1,hint:day>1&&day<TOTAL?"Den Stopp in Singapur änderst du in den Eckdaten.":""}));
+    rows.push(meal("fr")); t.slots.forEach(([a,b])=>rows.push(rsRow({label:a,html:kEsc(b),lock:1}))); rows.push(meal("mi"),meal("ab"));
+  } else {const i=t.bi, d=S.days[i], inf=dayInfo(i); place=inf.kind==="dep"?"Abreise":REG[d.b].name;
+    if(inf.kind==="arr") travel=h===0?"Abends Landung auf Bali, Fahrer bringt dich in ca. 3 h ins Resort":h===1?"Ganzer Tag in Singapur, abends Flug nach Bali":"Vormittags Flug nach Bali, nachmittags Ankommen im Resort";
+    else if(inf.kind==="dep") travel=S.sinR==="t"?"Frühmorgens zum Flughafen, ganzer Tag in Singapur, Nachtflug heim":`Fahrt zum Flughafen, ca. ${fmtH(drive(d.b,"D"))}, dann Flug`;
+    else if(inf.tr>0) travel=`Fahrt von ${REG[inf.prev]?REG[inf.prev].name:"Flughafen"} nach ${REG[d.b].name}, ca. ${fmtH(inf.tr)}`;
+    if(i<B){const o=rsBaliBaseOpts(i); rows.push(rsRow({day,k:"ub",dl,label:"Übernachtung",html:kEsc(REG[d.b].name),hint:o.length<2?(i<S.T?"Die ersten drei Nächte sind in Tulamben.":""):"",opts:o.length}));}
+    else rows.push(rsRow({label:"Übernachtung",html:r?"Singapur":"Im Flugzeug nach München",lock:1}));
+    rows.push(meal("fr"));
+    if(inf.kind==="arr") rows.push(rsRow({label:"Tag",html:"Anreise",lock:1})); else rows.push(rsBaliSlotRow(i,"am",day,dl));
+    rows.push(meal("mi"));
+    if(inf.kind==="dep") rows.push(rsRow({label:"Nachmittag",html:"Abreise",lock:1})); else if(inf.kind!=="arr") rows.push(rsBaliSlotRow(i,"pm",day,dl));
+    rows.push(meal("ab"));}
+  return `<article class="day rs-day" id="rsday-${day}" aria-labelledby="rsdh-${day}"><div class="day-h"><b id="rsdh-${day}">${dl}</b><span>Tag ${day} · ${kEsc(place)}</span></div>${travel?`<p class="rs-travel">${kEsc(travel)}</p>`:""}<div class="rs-rows">${rows.join("")}</div></article>`;}
+function rsBaliSetBase(i,k){const old=S.days[i].b; if(k===old) return;
+  if(i<S.T){const oT=S.T; S.T=i; for(let j=i;j<oT;j++) S.days[j].b=k;}
+  else {S.days[i].b=k; if(k==="T"&&i===S.T) S.T++;}
+  normalize();}
+/* Alle anderen Reisen */
+function rsGpStOpts(i){const P=gpPlan(), k=gpStOf(i); if(k<0) return []; const st=P.st[k], f=gpFirstDay(k)-1, last=f+st.nights-1, out=[{v:k,label:st.ort,small:"so geplant"}];
+  if(k>0){const n=i-f+1; out.unshift({v:k-1,label:P.st[k-1].ort,small:`${n===1?"eine Nacht":n+" Nächte"} länger`+(n>=st.nights?`, ${st.ort} fällt weg`:"")});}
+  if(k<P.st.length-1){const n=last-i+1; out.push({v:k+1,label:P.st[k+1].ort,small:`${n===1?"eine Nacht":n+" Nächte"} früher`+(n>=st.nights?`, ${st.ort} fällt weg`:"")});}
+  return out;}
+function rsGpSetSt(i,j){const P=gpPlan(), k=gpStOf(i); if(k<0||j===k||j<0||j>=P.st.length) return; const st=P.st[k], f=gpFirstDay(k)-1, last=f+st.nights-1;
+  const n=j<k?i-f+1:last-i+1; P.st[j].nights+=n; st.nights-=n; if(st.nights<=0) P.st.splice(k,1); gpSave(CUR); GP_DRAFT=null;}
+function rsGpActOpts(i,slot){const inf=gpDayInfo(i); return [{id:"R",name:"Frei",free:1},...gpOptions(inf.st)].filter(o=>gpAllowed(o.id,i,slot)[0]).map(o=>({v:o.id,label:o.name,small:o.free?"relaxen":[o.full?"ganzer Tag":"",o.dive?"Tauchgang":"",o.cR||""].filter(Boolean).join(" · ")}));}
+function rsGpSlotRow(i,slot,dl){const P=gpPlan(), d=P.days[i]||{}, inf=gpDayInfo(i), label=slot==="am"?"Vormittag":"Nachmittag", pa=gpPlace(d.am), fullAm=slot==="pm"&&inf.amOpen&&pa&&pa.full, open=fullAm?false:slot==="am"?inf.amOpen:inf.pmOpen;
+  if(!open){let txt="";
+    if(slot==="am"&&inf.kind==="move") txt=`Unterwegs nach ${inf.st.ort}`; else if(slot==="am"&&inf.kind==="dep") txt="Abfahrt vor 12 Uhr";
+    else if(fullAm) txt=`belegt durch ${pa.name}`; else if(slot==="pm"&&inf.late) txt="Ankunft erst am Abend"; else if(slot==="pm"&&inf.kind==="dep") txt="Heimreise";
+    return txt?rsRow({label,html:kEsc(txt),lock:1}):"";}
+  const p=gpPlace(d[slot]), opts=rsGpActOpts(i,slot), hasOpts=gpOptions(inf.st).length;
+  return rsRow({day:i+1,k:slot,dl,label:(p&&p.full?"Ganzer Tag":label)+(inf.noDive&&gpOptions(inf.st).some(x=>x.dive)?" · kein Tauchen, Heimflug naht":""),html:p?rsLink(p):"Frei",
+    hint:p?[p.full?"ganzer Tag":"",p.dive?"Tauchgang":"",p.cR?`<span class="sc">${kEsc(p.cR)}</span>`:""].filter(Boolean).join(" · "):(!hasOpts&&!SHARED?`Noch kein Ausflug in ${kEsc(inf.st.ort)}.`:""),opts:opts.length+(opts.some(o=>o.v===(d[slot]||"R"))?0:1)});}
+function rsGpDay(i){const day=i+1, inf=gpDayInfo(i), P=gpPlan(), dl=gpDayLbl(day), dt=gpDate(day), rows=[]; let travel="";
+  if(inf.kind==="move") travel=gpTravelTxt(inf.st,i?inf.prev:null)+(inf.st.note?". "+inf.st.note:"");
+  else if(inf.kind==="dep") travel=gpBackTxt(P.back,inf.st);
+  if(inf.kind!=="dep"){const o=rsGpStOpts(i); rows.push(rsRow({day,k:"ub",dl,label:"Übernachtung",html:kEsc(inf.st.ort),hint:o.length<2&&!SHARED?"Weitere Etappen legst du in den Eckdaten an.":"",opts:o.length}));}
+  else rows.push(rsRow({label:"Übernachtung",html:"Heimreise",lock:1}));
+  rows.push(rsMealRow(day,"fr",dl),rsGpSlotRow(i,"am",dl),rsMealRow(day,"mi",dl),rsGpSlotRow(i,"pm",dl),rsMealRow(day,"ab",dl));
+  return `<article class="day rs-day" id="rsday-${day}" aria-labelledby="rsdh-${day}"><div class="day-h"><b id="rsdh-${day}">${kEsc(dl)}</b><span>${dt?"Tag "+day+" · ":""}${inf.kind==="dep"?"Abreise":kEsc(inf.st.ort)}</span></div>${travel?`<p class="rs-travel">${kEsc(travel)}</p>`:""}<div class="rs-rows">${rows.join("")}</div></article>`;}
+function rsWeekHTML(w){const N=tTotal(), a=(w-1)*7+1, b=Math.min(N,w*7), ro=!!SHARED;
+  const range=tDate(a)?`${tDayLbl(a)} – ${tDayLbl(b)}`:`Tag ${a} bis ${b}`;
+  let h=`<div class="sec"><h2>Woche ${w}</h2><span class="rs-range">${kEsc(range)}</span></div>`;
+  if(!gpOn()){const TL=buildTimeline(); let dv=0; for(let d=a;d<=b;d++){const t=TL[d-1]; if(t&&t.bi!==undefined) dv+=[S.days[t.bi].am,S.days[t.bi].pm].reduce((s,x)=>s+(ACT[x]?.dv||0),0);}
+    h+=`<p class="lede">${dv?`${dv} ${dv===1?"Tauchgang":"Tauchgänge"} in dieser Woche. `:""}Ganztägiges belegt den Nachmittag, Fahrten ab zwei Stunden den Vormittag. Am letzten Tag vor dem Flug wird nicht getaucht. Antippen des Stifts zeigt, was an dem Tag möglich ist.</p>`;
+    for(let d=a;d<=b;d++) h+=rsBaliDay(TL[d-1]);
+    return h;}
+  const P=gpPlan();
+  h+=`<p class="lede">${ro?"":"Ganztägiges belegt den Nachmittag, Fahrten ab zwei Stunden den Vormittag."}${P.dive&&!ro?" Am Tag vor dem Heimflug wird nicht getaucht.":""}${ro?"":" Antippen des Stifts zeigt, was an dem Tag möglich ist."}</p>`;
+  for(let d=a;d<=b;d++){const i=d-1, k=gpStOf(i);
+    if(d<N&&(i===gpFirstDay(k)-1||d===a)){const s=P.st[k], n=gpOptions(s).length;
+      h+=`<div class="gp-sthead"><span><b>${kEsc(s.ort)}</b> · ${s.nights} ${s.nights===1?"Nacht":"Nächte"}${!ro?` · ${n} ${n===1?"Ausflug":"Ausflüge"}`:""}</span>${ro?"":`<button type="button" class="textbtn k-sm" id="gpnew-${k}-${w}" data-gnew="${k}">Ausflug in ${kEsc(s.ort)} anlegen</button>`}</div>`;}
+    h+=rsGpDay(i);}
+  return h;}
+
+/* ---------- Auswahl-Blatt ---------- */
+function rsOpts(day,kind){const gen=gpOn(), dl=tDayLbl(day), mc=RS_MEALN[kind];
+  if(mc){const c=rsMealCtx(day); if(!c) return null; const L=rsMealOpts(day);
+    return {title:mc,sub:`${dl} · ${c.name}`,cur:rsMealVal(day,kind),list:[{v:"I",label:RS_INKL},...L.map(p=>({v:p.id,label:p.name,small:plCostE(p)>0?plCostTxt(p,tGroup()):(p.cR?"Claude "+p.cR:"")})),{v:"O",label:RS_OPENT}],
+      hint:L.length?`Restaurants aus deinen Ausflügen in ${kEsc(c.name)}.`:`In ${kEsc(c.name)} ist noch kein Restaurant eingetragen.`,
+      add:{label:`Restaurant in ${c.name} anlegen`,pre:gen?{trip:CUR,stadt:c.st.ort,region:c.st.region,land:c.st.land,type:"restaurant"}:c.city?{trip:PL_BALI,stadt:"Singapur",land:"Singapur",type:"restaurant"}:{trip:PL_BALI,stadt:REG[c.reg].name,region:PL_AREA[c.reg],land:"Indonesien",type:"restaurant"}}};}
+  if(!gen){const t=buildTimeline()[day-1]; if(!t||t.bi===undefined) return null; const i=t.bi, d=S.days[i];
+    if(kind==="ub") return {title:"Übernachtung",sub:`${dl} · Nacht ${i+1} auf Bali`,cur:d.b,list:rsBaliBaseOpts(i),hint:i<S.T?"Mindestens drei Nächte in Tulamben. Wählst du hier einen anderen Ort, endet Tulamben ab dieser Nacht.":"Gilt für diese Nacht. Fahrten über zwei Stunden belegen den Vormittag."};
+    return {title:kind==="am"?"Vormittag":"Nachmittag",sub:`${dl} · ${REG[d.b].name}`,cur:d[kind],list:rsBaliActOpts(i,kind),hint:"Nur was an diesem Tag geht: Ort, Tageszeit, ganztägig, kein Tauchen vor dem Flug."};}
+  const i=day-1, inf=gpDayInfo(i), d=gpPlan().days[i]||{};
+  if(kind==="ub") return {title:"Übernachtung",sub:`${dl} · ${inf.st.ort}`,cur:String(inf.k),list:rsGpStOpts(i).map(o=>({...o,v:String(o.v)})),hint:"Die Reise bleibt gleich lang. Die Nächte wandern zwischen den Nachbar-Etappen."};
+  return {title:kind==="am"?"Vormittag":"Nachmittag",sub:`${dl} · ${inf.st.ort}`,cur:d[kind]||"R",list:rsGpActOpts(i,kind),hint:"Nur was an diesem Tag geht: Ort, Tageszeit, ganztägig.",
+    add:{label:`Ausflug in ${inf.st.ort} anlegen`,pre:{trip:CUR,stadt:inf.st.ort,region:inf.st.region,land:inf.st.land,type:"ausflug"}}};}
+function rsApply(day,kind,v){
+  if(RS_MEALN[kind]){rsMealSet(day,kind,v); return;}
+  if(!gpOn()){const t=buildTimeline()[day-1]; if(!t||t.bi===undefined) return; const i=t.bi;
+    if(kind==="ub"){rsBaliSetBase(i,v); return;}
+    S.days[i][kind]=v; if(kind==="am"&&ACT[v]&&ACT[v].f) S.days[i].pm=""; validate(); return;}
+  const i=day-1; if(kind==="ub"){rsGpSetSt(i,+v); return;}
+  const P=gpPlan(), d=P.days[i]||(P.days[i]={am:"R",pm:"R"}); d[kind]=v; const p=gpPlace(v);
+  if(kind==="am"&&p&&p.full) d.pm=""; else if(kind==="am"&&!d.pm) d.pm="R"; gpSave(CUR);}
+function rsOpen(btn){const [ds,kind]=btn.dataset.rsed.split("|"), day=+ds, o=rsOpts(day,kind); if(!o) return; RS_SH={day,kind,ret:btn.id};
+  const body=document.getElementById("rsSheetBody");
+  body.innerHTML=`<h2 id="rsSheetT">${o.title}</h2><p class="act-meta">${kEsc(o.sub)}</p><div class="rs-opts" role="group" aria-labelledby="rsSheetT">`+o.list.map(x=>`<button type="button" class="opt rs-opt" data-rsv="${kEsc(String(x.v))}" aria-pressed="${String(x.v)===String(o.cur)}">${kEsc(x.label)}${x.small?`<small>${kEsc(x.small)}</small>`:""}</button>`).join("")+`</div>`
+    +(o.hint?`<p class="hint">${o.hint}</p>`:"")+(o.add?`<div class="k-acts"><button type="button" class="textbtn" id="rsSheetAdd">${kEsc(o.add.label)}</button></div>`:"");
+  const sh=document.getElementById("rsSheet"); sh.hidden=false; sh.querySelector(".panel").scrollTop=0;
+  (body.querySelector('[aria-pressed="true"]')||body.querySelector("[data-rsv]")||document.getElementById("rsSheetX")).focus();
+  body.querySelectorAll("[data-rsv]").forEach(b=>b.onclick=()=>{const s=RS_SH; rsApply(s.day,s.kind,b.dataset.rsv); rsClose(true); render(s.ret); toast(`${o.title}: ${b.firstChild.textContent}`);});
+  const ad=document.getElementById("rsSheetAdd"); if(ad) ad.onclick=()=>{const ret=document.getElementById(RS_SH.ret); rsClose(true); plOpen(null,ret,o.add.pre);};}
+function rsClose(silent){const sh=document.getElementById("rsSheet"); if(sh.hidden) return; sh.hidden=true; const r=RS_SH; RS_SH=null; if(!silent&&r){const b=document.getElementById(r.ret); if(b) b.focus();}}
+document.getElementById("rsSheetX").onclick=()=>rsClose();
+document.getElementById("rsSheet").addEventListener("click",e=>{if(e.target.id==="rsSheet") rsClose();});
+document.addEventListener("keydown",e=>{const sh=document.getElementById("rsSheet"); if(sh.hidden) return;
+  if(e.key==="Escape"){e.preventDefault(); rsClose(); return;}
+  if(e.key==="Tab"){const fs=[...sh.querySelectorAll("button")].filter(x=>!x.disabled); const i=fs.indexOf(document.activeElement);
+    if(e.shiftKey&&i<=0){e.preventDefault(); fs[fs.length-1].focus();} else if(!e.shiftKey&&i===fs.length-1){e.preventDefault(); fs[0].focus();}}});
+
+/* ---------- Meine Reise: Reiter und Inhalt ---------- */
+function renderPlan(){const gen=gpOn(), root=document.getElementById("rs-plan");
+  if(gen){const t=gpTrip(), ready=gpReady(), N=gpLen(t);
+    document.getElementById("t-plan").textContent=t?t.name:"Reise"; document.getElementById("coord1").textContent=gpRangeTxt(t);
+    document.getElementById("sub1").textContent=ready?gpStatus():"Noch nicht eingerichtet"; document.getElementById("course1").innerHTML=ready?courseSVG(N,gpToday()):"";}
+  else {document.getElementById("t-plan").textContent="Bali 2027"; document.getElementById("coord1").textContent=coordOf(curRegionCode());
+    document.getElementById("sub1").textContent=statusLine(); document.getElementById("course1").innerHTML=courseSVG();}
+  GP_TAB=rsTabNorm(GP_TAB); const W=rsWeekCount();
+  const tabs=[["eck",SHARED?"Überblick":"Eckdaten"],["info","Einblick"],...(W?Array.from({length:W},(x,k)=>["w"+(k+1),"Woche "+(k+1)]):[["w1","Woche 1"]])];
+  let h=`<div class="seg-tabs rs-tabs" role="tablist" aria-label="Meine Reise">`+tabs.map(([k,n])=>`<button role="tab" type="button" id="gpt-${k}" data-gpt="${k}" aria-selected="${GP_TAB===k}" aria-controls="rs-panel" tabindex="${GP_TAB===k?0:-1}">${n}</button>`).join("")+`</div><div id="rs-panel" role="tabpanel" aria-labelledby="gpt-${GP_TAB}">`;
+  if(GP_TAB==="eck") h+=gen?(SHARED?gpRahmenRO():gpRahmenHTML()):rsBaliEckHTML();
+  else if(GP_TAB==="info") h+=rsInfoHTML();
+  else h+=W?rsWeekHTML(+GP_TAB.slice(1)):gpEmptyHTML("plan");
+  root.innerHTML=h+`</div>`; rsWire(root);
+  const sel=root.querySelector('.rs-tabs [aria-selected="true"]'); if(sel&&sel.scrollIntoView){const bar=sel.parentElement; const x=sel.offsetLeft-bar.offsetLeft-24; if(x>bar.scrollLeft+bar.clientWidth-sel.offsetWidth-24||x<bar.scrollLeft) bar.scrollLeft=Math.max(0,x);}}
+function rsWire(root){const tabs=[...root.querySelectorAll(".rs-tabs [data-gpt]")];
+  root.querySelectorAll("[data-gpt]").forEach(b=>b.onclick=()=>{GP_TAB=b.dataset.gpt; RS_PASTE=null; render("gpt-"+GP_TAB);});
+  tabs.forEach((b,i)=>b.onkeydown=e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault(); tabs[(i+(e.key==="ArrowRight"?1:-1)+tabs.length)%tabs.length].click();}});
+  root.querySelectorAll("[data-rsed]").forEach(b=>b.onclick=()=>rsOpen(b));
+  root.querySelectorAll("[data-gnew]").forEach(b=>b.onclick=()=>{const s=gpPlan().st[+b.dataset.gnew]; plOpen(null,b,{trip:CUR,stadt:s.ort,region:s.region,land:s.land,type:"ausflug"});});
+  gpWireEmpty(root);
+  const pg=document.getElementById("rsPasteGo"); if(pg) pg.onclick=()=>{const ta=document.getElementById("rsPasteTa"); if(!ta.value.trim()){toast("Füg zuerst die Antwort der KI ein."); ta.focus(); return;} rsFromAnswer(ta.value);};
+  const px=document.getElementById("rsPasteX"); if(px) px.onclick=()=>{const k=RS_PASTE; RS_PASTE=null; render(k==="info"?"rsPasteInfo":"rsPasteDates");};
+  if(GP_TAB==="eck"){rsWireEck(root); if(gpOn()&&!SHARED) gpWireEck(root);}
+  if(GP_TAB==="info") rsWireInfo(root);}
+const RS_ROOT=document.getElementById("rs-plan");
+RS_ROOT.addEventListener("click",e=>{const b=e.target.closest("[data-rsplace]"); if(b&&RS_ROOT.contains(b)) plView(b.dataset.rsplace);});
+RS_ROOT.addEventListener("input",e=>{const el=e.target; if(el.dataset&&el.dataset.eck){rsEckField(el); return;} if(gpOn()&&!SHARED&&GP_TAB==="eck"&&GP_DRAFT&&el.matches("input[data-s],input[data-b],input[data-d]")){gpReadField(el); gpRefreshInfo();}});
+RS_ROOT.addEventListener("change",e=>{const el=e.target; if(el.dataset&&el.dataset.eck){rsEckField(el); return;} if(gpOn()&&!SHARED&&GP_TAB==="eck"&&GP_DRAFT&&el.matches("[data-s],[data-b],[data-d]")){gpReadField(el); gpRefreshInfo();}});
+
+/* ---------- Plan: Reise wählen, Route ---------- */
+function rsRenderTripSel(){const box=document.getElementById("rs-tripsel"); if(!box) return; const list=allTrips(), cur=SHARED?"shared":CUR;
+  box.innerHTML=`<div class="box rs-tsel"><label class="k-f" for="rsTripSel"><span>Reise</span><select class="k-sel" id="rsTripSel">${SHARED?`<option value="shared" selected>${kEsc(SHARED.trip.name)} (geteilt)</option>`:""}${list.map(t=>`<option value="${kEsc(t.id)}"${t.id===cur?" selected":""}>${kEsc(t.name)}</option>`).join("")}</select></label></div>`;
+  document.getElementById("rsTripSel").onchange=e=>{const v=e.target.value; if(v==="shared") return; gpSwitch(v,{view:"v-legs"}); rsFocus("rsTripSel");};}
+function rsBaliLedger(){const cur=dayIndexToday(), st=stations(); let prev=null;
+  let rows=`<thead><tr><th>Ab</th><th>Code</th><th>Ort</th><th style="text-align:right">Nächte</th></tr></thead><tbody>`;
+  st.forEach((s,k)=>{const dt=dayDate(s.day), done=s.day+s.n<=cur;
+    const how=s.code==="SIN"?(k===0?"Flug ab München":"Flug ab Bali"):!prev||prev.code==="SIN"?"Fahrer vom Flughafen, ca. 3 h":`Auto, ca. ${fmtH(drive(prev.reg,s.reg))}`;
+    rows+=`<tr class="${done?"done":""}"><td>${WD[dt.getDay()]} ${fmtD(dt)}</td><td class="code">${s.code}</td><td>${s.name}<small class="gp-sub">${how}</small></td><td style="text-align:right">${s.n}</td></tr>`; prev=s;});
+  const arr=dayDate(TOTAL); return rows+`<tr><td>${WD[arr.getDay()]} ${fmtD(arr)}</td><td class="code">MUC</td><td>München<small class="gp-sub">Nachtflug</small></td><td style="text-align:right">–</td></tr></tbody>`;}
+document.getElementById("passes").addEventListener("click",e=>{const b=e.target.closest("[data-rsplace]"); if(b){e.stopPropagation(); plView(b.dataset.rsplace);}},true);
+
+/* ---------- Smileys statt Kompass-Sternen ---------- */
+const RS_FACE_L=["sehr schlecht","schlecht","okay","gut","großartig"];
+const RS_EYES=`<circle class="rs-eye" cx="9" cy="10" r=".95"/><circle class="rs-eye" cx="15" cy="10" r=".95"/>`;
+const RS_FACE_P=[
+  `<path d="M7.6 7.9l2.2.9M16.4 7.9l-2.2.9"/>${RS_EYES}<path d="M8 17.2c1.4-2.6 6.6-2.6 8 0"/>`,
+  `${RS_EYES}<path d="M8.6 16.4c1.7-1.4 5.1-1.4 6.8 0"/>`,
+  `${RS_EYES}<path d="M8.8 15.4h6.4"/>`,
+  `${RS_EYES}<path d="M8.4 14.2c1.8 2 5.4 2 7.2 0"/>`,
+  `<path d="M7.7 10.4c.6-1.2 2-1.2 2.6 0M13.7 10.4c.6-1.2 2-1.2 2.6 0"/><path d="M7.6 13.4h8.8c-.5 4-8.3 4-8.8 0z"/>`];
+function rsFace(n){return `<svg class="rs-fi" viewBox="0 0 24 24" aria-hidden="true"><circle class="rs-fc" cx="12" cy="12" r="9.4"/><g class="rs-ff">${RS_FACE_P[n-1]}</g></svg>`;}
+function rsFaces(val,attrs,label,idp){return `<div class="rs-faces" role="group" aria-label="${kEsc(label)}">`+[1,2,3,4,5].map(n=>`<button type="button" class="rs-face" id="${idp}-${n}" ${attrs(n)} aria-label="${RS_FACE_L[n-1]}" aria-pressed="${val===n}" title="${RS_FACE_L[n-1]}">${rsFace(n)}</button>`).join("")+`<span class="rs-fl lg-rv" aria-hidden="true">${val?RS_FACE_L[val-1]:"noch offen"}</span></div>`;}
+function rsFaceRo(val){if(!val) return ""; return `<span class="rs-ro" role="img" aria-label="Bewertung: ${RS_FACE_L[val-1]}">${rsFace(val)}<span aria-hidden="true">${RS_FACE_L[val-1]}</span></span>`;}
+function rsMealTxt(day){if(!rsMealCtx(day)) return ""; return RS_MEALS.map(([m])=>{const v=rsMealVal(day,m), p=rsMealPlace(v); return v==="I"?`${RS_MEALS_SHORT[m]} inklusive`:p?`${RS_MEALS_SHORT[m]} ${p.name}`:"";}).filter(Boolean).join(", ");}
 
 gpGrabShare(); readHash(); normalize(); applyTheme(); gpInit(); render(); show("v-plan"); gpLoadShare();
 window.addEventListener("hashchange",()=>{if(gpGrabShare()){gpLoadShare(); return;} readHash(); normalize(); render();});
 </script>
 <script>
+/* ===== Sicherung: alle Daten in eine Datei, auf ein anderes Gerät zurückspielen ===== */
+const BK_DBS={"ku-log-files":{store:"img"},"ku-files":{store:"files",keyPath:"id"},"ku-places-files":{store:"img"}};
+const bkLsKey=k=>k.startsWith("ku-")||k==="bali-prices";
+function bkB64(blob){return new Promise((ok,no)=>{const r=new FileReader(); r.onload=()=>ok(String(r.result).split(",")[1]||""); r.onerror=()=>no(r.error); r.readAsDataURL(blob);});}
+function bkBlob(b64,type){const bin=atob(b64), a=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) a[i]=bin.charCodeAt(i); return new Blob([a],{type:type||""});}
+async function bkPack(v){if(v instanceof Blob) return {__blob:v.type||"",d:await bkB64(v)};
+  if(Array.isArray(v)) return Promise.all(v.map(bkPack));
+  if(v&&typeof v==="object"){const o={}; for(const k of Object.keys(v)) o[k]=await bkPack(v[k]); return o;} return v;}
+function bkUnpack(v){if(Array.isArray(v)) return v.map(bkUnpack);
+  if(v&&typeof v==="object"){if(typeof v.__blob==="string"&&typeof v.d==="string") return bkBlob(v.d,v.__blob); const o={}; for(const k of Object.keys(v)) o[k]=bkUnpack(v[k]); return o;} return v;}
+function bkOpen(name){const c=BK_DBS[name]; return new Promise((ok,no)=>{const r=indexedDB.open(name,1);
+  r.onupgradeneeded=()=>{const db=r.result; if(!db.objectStoreNames.contains(c.store)) db.createObjectStore(c.store,c.keyPath?{keyPath:c.keyPath}:undefined);};
+  r.onsuccess=()=>ok(r.result); r.onerror=()=>no(r.error);});}
+async function bkReadDb(name){const c=BK_DBS[name], db=await bkOpen(name);
+  return new Promise((ok,no)=>{const out=[], tx=db.transaction(c.store,"readonly"), cur=tx.objectStore(c.store).openCursor();
+    cur.onsuccess=()=>{const x=cur.result; if(x){out.push({k:x.key,v:x.value}); x.continue();}}; tx.oncomplete=()=>{db.close(); ok(out);}; tx.onerror=()=>no(tx.error);});}
+async function bkWriteDb(name,rows){const c=BK_DBS[name], db=await bkOpen(name);
+  return new Promise((ok,no)=>{const tx=db.transaction(c.store,"readwrite"), st=tx.objectStore(c.store); st.clear();
+    rows.forEach(r=>{const v=bkUnpack(r.v); c.keyPath?st.put(v):st.put(v,r.k);}); tx.oncomplete=()=>{db.close(); ok();}; tx.onerror=()=>no(tx.error);});}
+async function bkCreate(){toast("Sicherung wird erstellt …");
+  try{const ls={}; for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i); if(bkLsKey(k)) ls[k]=localStorage.getItem(k);}
+    const idb={}; let n=0; for(const name of Object.keys(BK_DBS)){const rows=await bkReadDb(name); n+=rows.length; idb[name]=await Promise.all(rows.map(async r=>({k:r.k,v:await bkPack(r.v)})));}
+    const d=new Date(), stamp=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+    const name=`EWA-Travel-Sicherung-${stamp}.json`, json=JSON.stringify({app:"ewa-travel",v:1,erstellt:d.toISOString(),reisen:allTrips().map(t=>t.name),ls,idb});
+    const mb=(json.length/1048576).toFixed(1).replace(".",",");
+    const C=window.Capacitor, FS=C&&C.Plugins&&C.Plugins.Filesystem, SH=C&&C.Plugins&&C.Plugins.Share;
+    if(FS&&SH){const w=await FS.writeFile({path:name,data:json,directory:"CACHE",encoding:"utf8"});
+      await SH.share({title:name,files:[w.uri],dialogTitle:"Sicherung speichern"}).catch(e=>{if(!/cancel/i.test(String(e&&e.message||e))) throw e;});
+      toast(`Sicherung erstellt (${mb} MB). Speicher sie z. B. in Google Drive.`); return;}
+    const file=new File([json],name,{type:"application/json"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name}); toast(`Sicherung erstellt (${mb} MB).`); return;}catch(e){if(e&&e.name==="AbortError") return;}}
+    const a=document.createElement("a"); a.href=URL.createObjectURL(file); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    toast(`Sicherung gespeichert: ${name} (${mb} MB).`);}
+  catch(e){toast("Die Sicherung hat nicht geklappt: "+(e&&e.message||e)+". Versuch es noch einmal.");}}
+let BK_PENDING=null;
+async function bkPick(file){if(!file) return; let d;
+  try{d=JSON.parse(await file.text());}catch(e){toast("Diese Datei ist keine EWA-Travel-Sicherung."); return;}
+  if(!d||d.app!=="ewa-travel"||!d.ls){toast("Diese Datei ist keine EWA-Travel-Sicherung."); return;}
+  BK_PENDING=d; const when=d.erstellt?new Date(d.erstellt).toLocaleString("de-AT",{dateStyle:"medium",timeStyle:"short"}):"unbekannt";
+  const box=document.getElementById("bkConfirm");
+  box.innerHTML=`<p>Sicherung vom ${plE(when)}${d.reisen&&d.reisen.length?` mit ${d.reisen.length} ${d.reisen.length===1?"Reise":"Reisen"} (${d.reisen.map(x=>plE(x)).join(", ")})`:""}.</p><p><b>Alle Daten auf diesem Gerät werden dadurch ersetzt.</b> Erstell vorher eine Sicherung, wenn du sie behalten willst.</p><div class="bk-acts"><button type="button" class="btn" id="bkGo">Sicherung einspielen</button><button type="button" class="textbtn" id="bkNo">Abbrechen</button></div>`;
+  box.hidden=false; document.getElementById("bkGo").onclick=bkRestore; document.getElementById("bkNo").onclick=()=>{BK_PENDING=null; box.hidden=true;}; document.getElementById("bkGo").focus();}
+async function bkRestore(){const d=BK_PENDING; if(!d) return; toast("Sicherung wird eingespielt …");
+  try{for(const name of Object.keys(BK_DBS)) await bkWriteDb(name,(d.idb&&d.idb[name])||[]);
+    const old=[]; for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i); if(bkLsKey(k)) old.push(k);} old.forEach(k=>localStorage.removeItem(k));
+    Object.entries(d.ls).forEach(([k,v])=>{if(bkLsKey(k)) localStorage.setItem(k,v);});
+    try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}
+    toast("Sicherung eingespielt."); setTimeout(()=>location.reload(),700);}
+  catch(e){toast("Das Einspielen hat nicht geklappt: "+(e&&e.message||e)+". Deine bisherigen Daten sind eventuell nur teilweise ersetzt, spiel die Sicherung noch einmal ein.");}}
+document.getElementById("bkMake").onclick=bkCreate;
+document.getElementById("bkLoad").onclick=()=>document.getElementById("bkFile").click();
+document.getElementById("bkFile").onchange=e=>{bkPick(e.target.files[0]); e.target.value="";};
+</script>
+<script>
 (function(){const C=window.Capacitor; if(!C||!C.Plugins||!C.Plugins.App) return;
   C.Plugins.App.addListener("backButton",()=>{const as=document.getElementById("actSheet"); if(as&&!as.hidden){closeAct(); return;}
     const sh=document.getElementById("sheet"); if(sh&&!sh.hidden){closeSheet(); return;}
-    const ov=document.querySelector("[data-lg-overlay]:not([hidden])"); if(ov){document.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape"})); return;}
+    const ov=document.querySelector("[data-lg-overlay]:not([hidden]), .sheet:not([hidden])"); if(ov){const x=ov.querySelector("button.x"); if(x){x.click(); return;} document.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape"})); return;}
     if(VIEW!=="v-plan"){show("v-plan"); return;} C.Plugins.App.exitApp();});})();
 </script>
 </body>
