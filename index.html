@@ -63,7 +63,7 @@ a{color:var(--accent-text);text-decoration:underline;text-decoration-color:var(-
 .field input{min-height:44px;padding:8px 10px;border:1px solid var(--hair);border-radius:2px;background:var(--paper)}
 .opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .opt{min-height:44px;padding:6px 12px;border:1px solid var(--hair);border-radius:2px;background:transparent;cursor:pointer;font-size:.9rem;line-height:1.2;text-align:left}
-.opt small{display:block;font-size:.72rem;color:var(--muted)}
+.opt small{display:block;font-size:.75rem;color:var(--muted)}
 .opt[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .opt[aria-pressed="true"] small{color:var(--accent-ink);opacity:.85}
 .opt:disabled{opacity:.35;cursor:not-allowed}
@@ -83,7 +83,7 @@ a{color:var(--accent-text);text-decoration:underline;text-decoration-color:var(-
 .wp:last-child::before{display:none}
 .wp .pin{width:22px;height:22px;color:var(--sepia);margin-top:2px}
 .wp-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.wp .when{font-size:.72rem;color:var(--muted);letter-spacing:.06em}
+.wp .when{font-size:.75rem;color:var(--muted);letter-spacing:.06em}
 .wp .what{font-weight:400}
 .wp .info{font-size:.85rem;color:var(--muted);margin-top:2px}
 .wp .info .sc{color:var(--sepia)}
@@ -92,7 +92,7 @@ a{color:var(--accent-text);text-decoration:underline;text-decoration-color:var(-
 
 /* Etappen-Übersicht */
 .ledger{width:100%;border-collapse:collapse;font-size:.88rem}
-.ledger th{font-weight:400;font-size:.68rem;color:var(--muted);letter-spacing:.1em;text-align:left;padding:0 6px 6px;border-bottom:1px solid var(--hair)}
+.ledger th{font-weight:400;font-size:.75rem;color:var(--muted);letter-spacing:.1em;text-align:left;padding:0 6px 6px;border-bottom:1px solid var(--hair)}
 .ledger td{padding:7px 6px;border-bottom:1px dotted var(--hair);font-variant-numeric:tabular-nums}
 .ledger td.code{letter-spacing:.1em}
 .ledger tr.done td{color:var(--muted)}
@@ -104,7 +104,7 @@ a{color:var(--accent-text);text-decoration:underline;text-decoration-color:var(-
 .map text.dim{fill:var(--muted);font-size:12px}
 .map .pt{fill:var(--accent)}
 .map .ghost{fill:none;stroke:var(--muted)}
-.map .num{fill:#fff;font-size:11px;text-anchor:middle}
+.map .num{fill:#fff;font-size:12px;text-anchor:middle}
 
 /* Bordkarte */
 .leg{position:relative;margin:0 22px 16px;display:grid;grid-template-columns:1fr 78px}
@@ -112,15 +112,15 @@ a{color:var(--accent-text);text-decoration:underline;text-decoration-color:var(-
 .leg .s{background:var(--surface);border:1px solid var(--hair);border-left:1.5px dashed var(--hair);border-radius:0 3px 3px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative}
 .leg .s::before,.leg .s::after{content:"";position:absolute;left:-8px;width:14px;height:14px;border-radius:50%;background:var(--paper);border:1px solid var(--hair)}
 .leg .s::before{top:-8px;clip-path:inset(50% 0 0 0)}.leg .s::after{bottom:-8px;clip-path:inset(0 0 50% 0)}
-.leg .s .k{font-size:.62rem;letter-spacing:.12em;color:var(--muted)}
+.leg .s .k{font-size:.75rem;letter-spacing:.12em;color:var(--muted)}
 .leg .s b{font-family:var(--hand);font-weight:400;font-size:2.1rem;line-height:1.1}
-.leg .s small{font-size:.72rem;color:var(--muted)}
-.leg .lab{font-size:.72rem;color:var(--muted);display:flex;justify-content:space-between;gap:8px;letter-spacing:.04em}
+.leg .s small{font-size:.75rem;color:var(--muted)}
+.leg .lab{font-size:.75rem;color:var(--muted);display:flex;justify-content:space-between;gap:8px;letter-spacing:.04em}
 .codes{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;margin:8px 0}
 .codes.one{grid-template-columns:auto}
 .codes .c{font-weight:300;font-size:1.8rem;letter-spacing:.08em;line-height:1}
-.codes .c small{display:block;font-size:.68rem;color:var(--muted);letter-spacing:0;line-height:1.3}
-.codes .brg{display:flex;flex-direction:column;align-items:center;font-size:.68rem;color:var(--sepia);white-space:nowrap}
+.codes .c small{display:block;font-size:.75rem;color:var(--muted);letter-spacing:0;line-height:1.3}
+.codes .brg{display:flex;flex-direction:column;align-items:center;font-size:.75rem;color:var(--sepia);white-space:nowrap}
 .codes .brg svg{width:100%;height:14px;color:var(--sepia)}
 .leg ul{list-style:none;margin:0;padding:6px 0 0;font-size:.9rem;border-top:1px dotted var(--hair)}
 .leg li{display:flex;gap:10px;padding:2px 0}
@@ -137,7 +137,7 @@ a{color:var(--accent-text);text-decoration:underline;text-decoration-color:var(-
 .leg.past .s{transform:translate(6px,4px) rotate(5deg)}
 .stamp{position:absolute;left:44%;top:50%;transform:translate(-50%,-50%) rotate(-12deg);border:1.5px solid var(--sepia);color:var(--sepia);border-radius:50%;width:90px;height:90px;display:grid;place-items:center;text-align:center;pointer-events:none}
 .stamp::before{content:"";position:absolute;inset:4px;border:1px dashed var(--sepia);border-radius:50%}
-.stamp span{font-size:.56rem;letter-spacing:.14em;line-height:1.3}
+.stamp span{font-size:.75rem;letter-spacing:.14em;line-height:1.3}
 .stamp b{display:block;font-family:var(--hand);font-weight:400;font-size:1.5rem;letter-spacing:0;line-height:1.1}
 
 /* Logbuch */
@@ -215,7 +215,7 @@ textarea{width:100%;min-height:110px;border:1px solid var(--hair);border-radius:
 /* Kosten */
 .costs{width:100%;border-collapse:collapse;font-size:.9rem}
 .costs th,.costs td{padding:8px 4px;border-bottom:1px dotted var(--hair);text-align:left;vertical-align:middle}
-.costs thead th{font-weight:400;font-size:.68rem;color:var(--muted);letter-spacing:.1em;border-bottom:1px solid var(--hair)}
+.costs thead th{font-weight:400;font-size:.75rem;color:var(--muted);letter-spacing:.1em;border-bottom:1px solid var(--hair)}
 .costs td small{display:block;color:var(--muted);font-size:.75rem}
 .costs .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .costs input{width:4.8em;min-height:40px;padding:4px 6px;border:1px solid var(--hair);border-radius:2px;background:var(--paper);text-align:right}
@@ -422,7 +422,7 @@ textarea{width:100%;min-height:110px;border:1px solid var(--hair);border-radius:
 .pl-fmt{margin:10px 0 0;border-top:1px dotted var(--hair);padding-top:6px}
 .pl-fmt summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--accent-text);text-decoration:underline;text-decoration-color:var(--accent-line);text-underline-offset:4px}
 .pl-fmt pre{margin:6px 0;padding:8px 10px;background:var(--paper);border:1px solid var(--hair);border-radius:2px;font-size:.75rem;line-height:1.45;overflow-x:auto;max-width:100%;white-space:pre}
-.pl-fmt code{font-size:.85em}
+.pl-fmt code{font-size:.8125rem}
 .pl-err{flex:1 1 100%;margin:-6px 0 12px}
 .k-line .pl-err{margin:0}
 .pl-form{padding-bottom:8px}
@@ -484,7 +484,7 @@ textarea{width:100%;min-height:110px;border:1px solid var(--hair);border-radius:
 .gp-st .k-wide{margin-bottom:6px}
 .gp-sthead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 12px;margin:20px 22px 8px;border-bottom:1px solid var(--hair);font-size:.85rem;color:var(--muted)}
 .gp-sthead b{font-family:var(--hand);font-weight:400;font-size:1.5rem;color:var(--ink)}
-.gp-sub{display:block;font-size:.72rem;color:var(--muted)}
+.gp-sub{display:block;font-size:.75rem;color:var(--muted)}
 .gp-errs{border-left:3px solid var(--warn)}
 .gp-errs .note{margin:0}
 .gp-errs ul{margin:4px 0 0;padding-left:18px;font-size:.9rem}
@@ -510,7 +510,7 @@ textarea{width:100%;min-height:110px;border:1px solid var(--hair);border-radius:
 .rs-row{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:10px;align-items:center;min-height:56px;padding:7px 0;border-top:1px dotted var(--hair)}
 .rs-rows .rs-row:first-child{border-top:none}
 .rs-rm{min-width:0;display:flex;flex-direction:column;gap:1px}
-.rs-rl{font-size:.72rem;color:var(--muted);letter-spacing:.05em}
+.rs-rl{font-size:.75rem;color:var(--muted);letter-spacing:.05em}
 .rs-rv{font-weight:400;overflow-wrap:anywhere;line-height:1.35}
 .rs-rv .actlink{font-weight:400}
 .rs-lock .rs-rv{font-weight:300;color:var(--muted)}
@@ -540,7 +540,7 @@ textarea{width:100%;min-height:110px;border:1px solid var(--hair);border-radius:
 .rs-mon{margin-bottom:12px}
 .rs-mh{font-family:var(--hand);font-size:1.5rem;line-height:1.2;margin:2px 6px 4px}
 .rs-wd,.rs-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
-.rs-wd span{font-size:.7rem;color:var(--muted);text-align:center;letter-spacing:.04em;padding-bottom:2px}
+.rs-wd span{font-size:.75rem;color:var(--muted);text-align:center;letter-spacing:.04em;padding-bottom:2px}
 .rs-cd{position:relative;min-height:46px;min-width:0;border:1px solid var(--hair);border-radius:2px;background:var(--surface);cursor:pointer;font-variant-numeric:tabular-nums;padding:0;display:grid;place-items:center;font-size:.95rem}
 .rs-cd.rs-has::after,.rs-dot{content:"";position:absolute;bottom:5px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--sepia)}
 .rs-cd.rs-tod{border-color:var(--accent-line);box-shadow:inset 0 0 0 1px var(--accent-line)}
@@ -568,7 +568,7 @@ textarea{width:100%;min-height:110px;border:1px solid var(--hair);border-radius:
 /* Untere Leiste */
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--surface);border-top:1px solid var(--hair)}
 .nav .in{max-width:480px;margin:0 auto;display:grid;grid-template-columns:52px repeat(3,1fr);padding:6px 10px calc(10px + env(safe-area-inset-bottom))}
-.nav button{border:none;background:none;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.72rem;color:var(--muted);cursor:pointer}
+.nav button{border:none;background:none;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.75rem;color:var(--muted);cursor:pointer}
 .nav svg{width:21px;height:21px}
 .nav button[aria-current="page"]{color:var(--accent-text)}
 .nav button[aria-current="page"]::after{content:"";width:16px;height:2px;background:var(--accent-line);margin-top:2px}
@@ -582,6 +582,7 @@ textarea{width:100%;min-height:110px;border:1px solid var(--hair);border-radius:
 .actlink { min-height: 44px; }
 .seg-tabs button { min-width: 44px; }
 @media (min-width: 900px) { .app, .nav .in { max-width: 760px; } }
+#plLeave{margin:0 0 18px;padding-bottom:14px;border-bottom:1px solid var(--hair)}
 /* Startbildschirm */
 .st-screen{position:fixed;inset:0;z-index:60;background:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;overflow:auto;display:flex;align-items:center}
 .st-screen[hidden]{display:none}
@@ -1577,8 +1578,18 @@ function navShow(v){VIEW=v; document.querySelectorAll(".view").forEach(s=>s.hidd
   if(hl==="v-menu") menuBtn.setAttribute("aria-current","page"); else menuBtn.removeAttribute("aria-current");
   document.getElementById("pgBack").hidden=!NAV.length;}
 function navH1(){const h=document.querySelector(".view:not([hidden]) h1"); if(h){h.tabIndex=-1; h.focus({preventScroll:true});}}
+// Ungespeicherte Änderungen im Wegpunkt-Formular: vor dem Verlassen fragen
+let PL_DIRTY=false;
+function navGuard(cont){if(VIEW!=="v-plform"||!PL_DIRTY) return false;
+  const body=document.getElementById("plBody"); let box=document.getElementById("plLeave");
+  if(!box){box=document.createElement("div"); box.id="plLeave"; body.prepend(box);}
+  box.innerHTML=`<div class="k-confirm" role="alert"><p id="plLq" tabindex="-1"><b>Änderungen verwerfen?</b> Du hast hier etwas geändert und noch nicht gespeichert.</p><div class="k-acts"><button type="button" class="k-btn2" id="plLy">Verwerfen</button><button type="button" class="textbtn" id="plLn">Weiter bearbeiten</button></div></div>`;
+  window.scrollTo({top:0}); const q=document.getElementById("plLq"); q.focus({preventScroll:true});
+  document.getElementById("plLy").onclick=()=>{PL_DIRTY=false; box.remove(); cont();};
+  document.getElementById("plLn").onclick=()=>{box.remove(); const f=document.getElementById("plf-name"); if(f) f.focus();};
+  return true;}
 // Hauptseite zeigen, Verlauf leeren
-function show(v){navDrop(VIEW); NAV.forEach(e=>{if(e.v!==v) navDrop(e.v);}); NAV=[]; navShow(v); window.scrollTo({top:0});}
+function show(v){if(navGuard(()=>show(v))) return; navDrop(VIEW); NAV.forEach(e=>{if(e.v!==v) navDrop(e.v);}); NAV=[]; navShow(v); window.scrollTo({top:0});}
 // Unterseite öffnen; fill füllt sie, ret bekommt beim Zurück wieder den Fokus
 function go(v,ret,fill){const same=VIEW===v;
   if(!same){const i=NAV.findIndex(e=>e.v===v); if(i>=0&&PAGE_DROP[v]){NAV.splice(i).forEach(e=>navDrop(e.v));}
@@ -1586,7 +1597,7 @@ function go(v,ret,fill){const same=VIEW===v;
     NAV.push({v:VIEW,y:window.scrollY,ret:r&&r!==document.body?{el:r,id:r.id||""}:null,re:PAGE_RE[VIEW]});}
   if(fill) fill();
   navShow(v); window.scrollTo({top:0}); navH1();}
-function back(){if(!NAV.length) return false; navDrop(VIEW);
+function back(){if(!NAV.length) return false; if(navGuard(()=>back())) return true; navDrop(VIEW);
   while(NAV.length){const e=NAV.pop(); if(e.re&&e.re()===false){navDrop(e.v); continue;}
     navShow(e.v); window.scrollTo({top:e.y});
     const r=e.ret, el=r&&(r.el&&r.el.isConnected&&r.el.offsetParent!==null?r.el:r.id?document.getElementById(r.id):null);
@@ -2013,7 +2024,7 @@ function plFill(p,pre){PL_EDIT=p?p.id:"new"; PL_DEL=false;
 // Formular verlassen: Zurück zur Seite davor. plDrop räumt auf, sobald die Seite aus dem Verlauf fällt.
 function plClose(){if(VIEW==="v-plform") back();}
 function plDrop(){if(PL_PH&&PL_PH.url){try{URL.revokeObjectURL(PL_PH.url);}catch(e){}} PL_EDIT=null; PL_PH=null; PL_DEL=false; document.getElementById("plBody").innerHTML="";}
-function plWireForm(){const f=document.getElementById("plForm");
+function plWireForm(){const f=document.getElementById("plForm"); PL_DIRTY=false; f.addEventListener("input",()=>{PL_DIRTY=true;}); f.addEventListener("change",()=>{PL_DIRTY=true;});
   const ans=document.getElementById("plAns"); if(ans) ans.onclick=async()=>{let txt=""; try{txt=await navigator.clipboard.readText();}catch(e){}
     if(!/"name"\s*:/.test(txt||"")){toast("In der Zwischenablage ist keine Antwort mit JSON-Block. Kopier die ganze Antwort der KI."); return;}
     plFromShare(txt,"");};
@@ -2050,10 +2061,11 @@ function plAskDel(){const p=plById(PL_EDIT); if(!p) return; const box=document.g
     <div class="k-acts"><button type="button" class="k-btn2" id="plDy">„${plE(p.name.length>28?p.name.slice(0,26)+"…":p.name)}“ löschen</button><button type="button" class="textbtn" id="plDn">Behalten</button></div></div>`;
   plFocus("plDq");
   document.getElementById("plDn").onclick=()=>{box.innerHTML=""; plFocus("plDel");};
-  document.getElementById("plDy").onclick=()=>{const name=p.name; plDelImg(p.photo); PL.items=PL.items.filter(x=>x.id!==p.id); plCommit(); plClose(); toast(`„${name}“ gelöscht.`);};}
-async function plSaveForm(){const f=document.getElementById("plForm"); let first=null;
+  document.getElementById("plDy").onclick=()=>{const name=p.name; plDelImg(p.photo); PL.items=PL.items.filter(x=>x.id!==p.id); plCommit(); PL_DIRTY=false; plClose(); toast(`„${name}“ gelöscht.`);};}
+async function plSaveForm(){const f=document.getElementById("plForm"); let first=null; const wasDirty=PL_DIRTY;
   f.querySelectorAll("input[data-v]").forEach(inp=>{if(inp.offsetParent===null){plErr(inp.dataset.k,""); return;} const m=plCheck(inp); plErr(inp.dataset.k,m); if(m&&!first) first=inp;});
   if(first){first.focus(); toast("Bitte prüf die markierten Felder."); return;}
+  PL_DIRTY=false;
   const d=plRead(), isNew=PL_EDIT==="new";
   if(PL_PH.blob){const nid="f"+Date.now().toString(36)+Math.random().toString(36).slice(2,6), ok=await plPut(nid,PL_PH.blob); if(d.photo) plDelImg(d.photo); d.photo=nid; if(!ok) toast("Das Foto bleibt nur, bis die Seite geschlossen wird.");}
   else if(PL_PH.remove&&d.photo){plDelImg(d.photo); d.photo="";}
