@@ -387,6 +387,15 @@ textarea{width:100%;min-height:110px;border:1px solid var(--hair);border-radius:
 .pl-cw{position:relative}
 .pl-cw .pl-card{padding-right:52px}
 .pl-ed{position:absolute;top:6px;right:0;z-index:1;width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--hair);border-radius:50%;background:var(--paper);color:var(--accent-line);cursor:pointer}
+.pl-cw{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:8px;border-bottom:1px dotted var(--hair)}
+.pl-cw:last-child{border-bottom:none}
+.pl-cw .pl-card{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:center;padding:8px 0;border:none;min-height:72px}
+.pl-cw .pl-th{width:56px;height:56px;display:block;background:var(--hair);overflow:hidden}
+.pl-cw .pl-th img{width:100%;height:100%;object-fit:cover;display:block}
+.pl-cw .pl-nm{text-decoration:none;color:var(--ink);font-weight:400;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3}
+.pl-cw .pl-meta{display:flex;gap:10px;align-items:baseline;margin-top:3px;color:var(--muted);font-size:.8125rem}
+.pl-sc{color:var(--ink);font-variant-numeric:tabular-nums}
+.pl-cw .pl-ed{position:static;width:44px;height:44px}
 .pl-ed:hover{border-color:var(--accent)}
 .pl-ed:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .pl-card{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;width:100%;min-height:56px;padding:12px 0;border:none;border-bottom:1px dotted var(--hair);background:none;text-align:left;cursor:pointer;align-items:start}
@@ -1747,14 +1756,15 @@ function plFixFilters(){
   return {lands,regs,st};}
 function plSel(k,label,all,opts){return `<label class="k-f" for="plF-${k}"><span>${label}</span><select class="k-sel" id="plF-${k}" data-pf="${k}"><option value="">${all}</option>`+opts.map(o=>`<option value="${plE(o)}"${PL_F[k]===o?" selected":""}>${plE(o)}</option>`).join("")+`</select></label>`;}
 function plRates(p,me,cls){return `<span class="pl-rt${cls}"><span class="pl-pair"><span class="pl-rl">${me}</span>${p.myR?lgRo(p.myR):`<span class="pl-none">noch offen</span>`}</span><span class="pl-pair"><span class="pl-rl">Claude</span>${p.cR?`<span class="pl-cr">${plE(p.cR)}</span>`:`<span class="pl-none">–</span>`}</span></span>`;}
-function plCard(p){const where=plWhere(p), trip=plTripName(p.trip);
-  return `<div class="pl-cw"><button type="button" class="pl-ed" data-pled="${p.id}" aria-label="${plE(p.name)} bearbeiten" title="Bearbeiten"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button><button type="button" class="pl-card${p.photo?" pl-hasimg":""}" id="plc-${p.id}" data-pl="${p.id}" aria-label="${plE(p.name)} ansehen">
-    ${p.photo?`<span class="pl-th"><img data-plimg="${p.photo}" alt=""></span>`:""}
+function plScore(p){const v=[]; if(p.myR) v.push(+p.myR*2);
+  const m=String(p.cR||"").replace(",",".").match(/(\d+(?:\.\d+)?)\s*(?:\/\s*(\d+))?/); if(m){const n=+m[1], of=+(m[2]||10); if(of>0&&n<=of) v.push(n/of*10);}
+  if(!v.length) return ""; const s=Math.round(v.reduce((a,b)=>a+b,0)/v.length*2)/2; return `${String(s).replace(".",",")}/10`;}
+function plCard(p){const sc=plScore(p);
+  return `<div class="pl-cw"><button type="button" class="pl-card" id="plc-${p.id}" data-pl="${p.id}" aria-label="${plE(p.name)} ansehen">
+    <span class="pl-th">${p.photo?`<img data-plimg="${p.photo}" alt="">`:""}</span>
     <span class="pl-main"><span class="pl-nm">${plE(p.name)}</span>
-      <span class="pl-meta">${PL_TYPEN[p.type]}${plOrt(p)?" · "+plE(plOrt(p)):""}</span>
-      ${plRates(p,"Ich","")}
-      <span class="pl-tags"><span class="pl-chip${trip?"":" pl-idea"}">${trip?plE(trip):"Idee"}</span>${where.length?`<span class="pl-when">Im Plan: ${plE(where.map(w=>w.txt.split(" · ").filter((x,j)=>j!==1).join(" ")).join(", "))}</span>`:""}</span>
-    </span></button></div>`;}
+      <span class="pl-meta">${PL_TYPEN[p.type]}${sc?`<span class="pl-sc" title="Bewertung, deine und Claudes zusammen">${sc}</span>`:""}</span></span>
+  </button><button type="button" class="pl-ed" data-pled="${p.id}" aria-label="${plE(p.name)} bearbeiten" title="Bearbeiten"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg></button></div>`;}
 function renderPlaces(){
   const root=document.getElementById("pl-root"); if(!root) return;
   const ta=document.getElementById("plImpTa"); if(ta) PL_IMPTXT=ta.value;
