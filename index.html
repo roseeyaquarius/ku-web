@@ -571,6 +571,17 @@ textarea{width:100%;min-height:110px;border:1px solid var(--hair);border-radius:
 .actlink { min-height: 44px; }
 .seg-tabs button { min-width: 44px; }
 @media (min-width: 900px) { .app, .nav .in { max-width: 760px; } }
+/* Startbildschirm */
+.st-screen{position:fixed;inset:0;z-index:60;background:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;overflow:auto;display:flex;align-items:center}
+.st-screen[hidden]{display:none}
+.st-rose{position:absolute;width:520px;height:520px;right:-170px;top:-150px;color:var(--sepia);opacity:.22;transform:rotate(18deg);pointer-events:none}
+.st-in{position:relative;width:100%;max-width:520px;margin:0 auto;padding:48px 28px}
+.st-brand{margin:0 0 6px;color:var(--muted);font-size:.875rem;letter-spacing:.02em}
+.st-in h1{font-family:"La Belle Aurore",cursive;font-weight:400;font-size:2.6rem;line-height:1.15;margin:0 0 18px;color:var(--ink)}
+.st-next{margin:0 0 28px;font-size:1rem;line-height:1.5;color:var(--ink)}
+.st-next small{display:block;color:var(--muted);font-size:.875rem}
+.st-acts{display:flex;flex-wrap:wrap;gap:18px;align-items:center}
+.st-hint{margin:18px 0 0;color:var(--muted);font-size:.8125rem}
 /* Sicherung */
 .bk-confirm{margin:10px 0 16px;padding:14px 16px;border:1px solid var(--accent-line);background:var(--surface);font-size:.9rem;line-height:1.5}
 .bk-confirm p{margin:0 0 8px}
@@ -578,6 +589,20 @@ textarea{width:100%;min-height:110px;border:1px solid var(--hair);border-radius:
 </style>
 </head>
 <body>
+<div class="st-screen" id="startScreen" role="dialog" aria-modal="true" aria-labelledby="stTitle" hidden>
+  <svg class="rose st-rose" id="roseStart" viewBox="0 0 200 200" aria-hidden="true"></svg>
+  <div class="st-in">
+    <p class="st-brand">EWA Travel</p>
+    <h1 id="stTitle">Nächste Reise planen</h1>
+    <p class="st-next" id="stNext"></p>
+    <div class="st-acts">
+      <button type="button" class="btn" id="stGo">Direkt starten</button>
+      <button type="button" class="textbtn" id="stLoad">Sicherung laden</button>
+    </div>
+    <p class="st-hint" id="stBk"></p>
+    <div class="bk-confirm" id="stConfirm" role="alert" hidden></div>
+  </div>
+</div>
 <div class="app" role="main">
   <div class="appbar"><span>Explore another world</span></div>
   <div class="gp-banner" id="gp-banner" hidden></div>
@@ -2995,18 +3020,18 @@ async function bkCreate(){toast("Sicherung wird erstellt …");
     const C=window.Capacitor, FS=C&&C.Plugins&&C.Plugins.Filesystem, SH=C&&C.Plugins&&C.Plugins.Share;
     if(FS&&SH){const w=await FS.writeFile({path:name,data:json,directory:"CACHE",encoding:"utf8"});
       await SH.share({title:name,files:[w.uri],dialogTitle:"Sicherung speichern"}).catch(e=>{if(!/cancel/i.test(String(e&&e.message||e))) throw e;});
-      toast(`Sicherung erstellt (${mb} MB). Speicher sie z. B. in Google Drive.`); return;}
+      bkMark(); toast(`Sicherung erstellt (${mb} MB). Speicher sie z. B. in Google Drive.`); return;}
     const file=new File([json],name,{type:"application/json"});
     if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name}); toast(`Sicherung erstellt (${mb} MB).`); return;}catch(e){if(e&&e.name==="AbortError") return;}}
     const a=document.createElement("a"); a.href=URL.createObjectURL(file); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000);
-    toast(`Sicherung gespeichert: ${name} (${mb} MB).`);}
+    bkMark(); toast(`Sicherung gespeichert: ${name} (${mb} MB).`);}
   catch(e){toast("Die Sicherung hat nicht geklappt: "+(e&&e.message||e)+". Versuch es noch einmal.");}}
 let BK_PENDING=null;
-async function bkPick(file){if(!file) return; let d;
+async function bkPick(file,boxId){if(!file) return; let d;
   try{d=JSON.parse(await file.text());}catch(e){toast("Diese Datei ist keine EWA-Travel-Sicherung."); return;}
   if(!d||d.app!=="ewa-travel"||!d.ls){toast("Diese Datei ist keine EWA-Travel-Sicherung."); return;}
   BK_PENDING=d; const when=d.erstellt?new Date(d.erstellt).toLocaleString("de-AT",{dateStyle:"medium",timeStyle:"short"}):"unbekannt";
-  const box=document.getElementById("bkConfirm");
+  const box=document.getElementById(boxId||"bkConfirm");
   box.innerHTML=`<p>Sicherung vom ${plE(when)}${d.reisen&&d.reisen.length?` mit ${d.reisen.length} ${d.reisen.length===1?"Reise":"Reisen"} (${d.reisen.map(x=>plE(x)).join(", ")})`:""}.</p><p><b>Alle Daten auf diesem Gerät werden dadurch ersetzt.</b> Erstell vorher eine Sicherung, wenn du sie behalten willst.</p><div class="bk-acts"><button type="button" class="btn" id="bkGo">Sicherung einspielen</button><button type="button" class="textbtn" id="bkNo">Abbrechen</button></div>`;
   box.hidden=false; document.getElementById("bkGo").onclick=bkRestore; document.getElementById("bkNo").onclick=()=>{BK_PENDING=null; box.hidden=true;}; document.getElementById("bkGo").focus();}
 async function bkRestore(){const d=BK_PENDING; if(!d) return; toast("Sicherung wird eingespielt …");
@@ -3014,15 +3039,36 @@ async function bkRestore(){const d=BK_PENDING; if(!d) return; toast("Sicherung w
     const old=[]; for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i); if(bkLsKey(k)) old.push(k);} old.forEach(k=>localStorage.removeItem(k));
     Object.entries(d.ls).forEach(([k,v])=>{if(bkLsKey(k)) localStorage.setItem(k,v);});
     try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}
-    toast("Sicherung eingespielt."); setTimeout(()=>location.reload(),700);}
+    try{sessionStorage.setItem("ku-skip-start","1");}catch(e){} toast("Sicherung eingespielt. Dein Stand ist jetzt aktuell."); setTimeout(()=>location.reload(),700);}
   catch(e){toast("Das Einspielen hat nicht geklappt: "+(e&&e.message||e)+". Deine bisherigen Daten sind eventuell nur teilweise ersetzt, spiel die Sicherung noch einmal ein.");}}
 document.getElementById("bkMake").onclick=bkCreate;
 document.getElementById("bkLoad").onclick=()=>document.getElementById("bkFile").click();
-document.getElementById("bkFile").onchange=e=>{bkPick(e.target.files[0]); e.target.value="";};
+document.getElementById("bkFile").onchange=e=>{bkPick(e.target.files[0],BK_TARGET); BK_TARGET="bkConfirm"; e.target.value="";};
+let BK_TARGET="bkConfirm";
+function bkMark(){try{localStorage.setItem("ku-last-backup",new Date().toISOString());}catch(e){}}
+/* ---- Startbildschirm: bei jedem Start, außer nach dem Einspielen und bei geteilten Links ---- */
+(function stInit(){const sc=document.getElementById("startScreen"); let skip=false;
+  try{skip=sessionStorage.getItem("ku-skip-start")==="1"; sessionStorage.removeItem("ku-skip-start");}catch(e){}
+  if(skip||(location.hash||"").startsWith("#t=")) return;
+  document.getElementById("roseStart").innerHTML=rose();
+  const today=new Date(); today.setHours(0,0,0,0);
+  const up=allTrips().filter(x=>x.from&&new Date(x.to||x.from)>=today).sort((a,b)=>a.from.localeCompare(b.from));
+  const nx=document.getElementById("stNext");
+  if(up.length){const x=up[0], d=Math.round((new Date(x.from+"T12:00:00")-today)/864e5);
+    nx.innerHTML=`<b>${plE(x.name)}</b><small>${plE(tripWhen(x))} · ${d>1?`in ${d} Tagen`:d===1?"morgen":d===0?"heute":"läuft gerade"}</small>`;}
+  else nx.textContent="Noch keine Reise geplant. Leg im Menü eine neue Reise an.";
+  let last=""; try{last=localStorage.getItem("ku-last-backup")||"";}catch(e){}
+  document.getElementById("stBk").textContent=last?`Letzte Sicherung von diesem Gerät: ${new Date(last).toLocaleDateString("de-AT",{dateStyle:"medium"})}`:"Von diesem Gerät gibt es noch keine Sicherung.";
+  sc.hidden=false; document.body.style.overflow="hidden";
+  const close=()=>{sc.hidden=true; document.body.style.overflow="";};
+  window.stClose=close;
+  document.getElementById("stGo").onclick=close;
+  document.getElementById("stLoad").onclick=()=>{BK_TARGET="stConfirm"; document.getElementById("bkFile").click();};
+  setTimeout(()=>document.getElementById("stGo").focus(),50);})();
 </script>
 <script>
 (function(){const C=window.Capacitor; if(!C||!C.Plugins||!C.Plugins.App) return;
-  C.Plugins.App.addListener("backButton",()=>{const as=document.getElementById("actSheet"); if(as&&!as.hidden){closeAct(); return;}
+  C.Plugins.App.addListener("backButton",()=>{const st=document.getElementById("startScreen"); if(st&&!st.hidden){C.Plugins.App.exitApp(); return;}const as=document.getElementById("actSheet"); if(as&&!as.hidden){closeAct(); return;}
     const sh=document.getElementById("sheet"); if(sh&&!sh.hidden){closeSheet(); return;}
     const ov=document.querySelector("[data-lg-overlay]:not([hidden]), .sheet:not([hidden])"); if(ov){const x=ov.querySelector("button.x"); if(x){x.click(); return;} document.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape"})); return;}
     if(VIEW!=="v-plan"){show("v-plan"); return;} C.Plugins.App.exitApp();});})();
