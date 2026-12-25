@@ -585,6 +585,7 @@ textarea{width:100%;min-height:110px;border:1px solid var(--hair);border-radius:
 /* Sicherung */
 .bk-confirm{margin:10px 0 16px;padding:14px 16px;border:1px solid var(--accent-line);background:var(--surface);font-size:.9rem;line-height:1.5}
 .bk-confirm p{margin:0 0 8px}
+.bk-col{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-top:10px}
 .bk-acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:10px}
 </style>
 </head>
@@ -775,6 +776,7 @@ textarea{width:100%;min-height:110px;border:1px solid var(--hair);border-radius:
       <li><button type="button" data-go="v-places">Wegpunkte verwalten</button></li>
       <li><button type="button" id="bkMake">Sicherung erstellen</button></li>
       <li><button type="button" id="bkLoad">Sicherung einspielen</button></li>
+      <li><button type="button" id="bkClose">App schließen</button></li>
     </ul>
     <input type="file" id="bkFile" accept="application/json,.json" hidden>
     <div class="bk-confirm" id="bkConfirm" role="alert" hidden></div>
@@ -3011,21 +3013,24 @@ async function bkReadDb(name){const c=BK_DBS[name], db=await bkOpen(name);
 async function bkWriteDb(name,rows){const c=BK_DBS[name], db=await bkOpen(name);
   return new Promise((ok,no)=>{const tx=db.transaction(c.store,"readwrite"), st=tx.objectStore(c.store); st.clear();
     rows.forEach(r=>{const v=bkUnpack(r.v); c.keyPath?st.put(v):st.put(v,r.k);}); tx.oncomplete=()=>{db.close(); ok();}; tx.onerror=()=>no(tx.error);});}
-async function bkCreate(){toast("Sicherung wird erstellt …");
+async function bkCreate(opt){opt=opt||{}; toast("Sicherung wird erstellt …");
   try{const ls={}; for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i); if(bkLsKey(k)) ls[k]=localStorage.getItem(k);}
     const idb={}; let n=0; for(const name of Object.keys(BK_DBS)){const rows=await bkReadDb(name); n+=rows.length; idb[name]=await Promise.all(rows.map(async r=>({k:r.k,v:await bkPack(r.v)})));}
     const d=new Date(), stamp=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
     const name=`EWA-Travel-Sicherung-${stamp}.json`, json=JSON.stringify({app:"ewa-travel",v:1,erstellt:d.toISOString(),reisen:allTrips().map(t=>t.name),ls,idb});
     const mb=(json.length/1048576).toFixed(1).replace(".",",");
     const C=window.Capacitor, FS=C&&C.Plugins&&C.Plugins.Filesystem, SH=C&&C.Plugins&&C.Plugins.Share;
+    if(FS&&opt.replace){try{await FS.writeFile({path:"EWA Travel/EWA-Travel-Sicherung.json",data:json,directory:"DOCUMENTS",encoding:"utf8",recursive:true});
+        bkMark(); toast(`Sicherung ersetzt (${mb} MB): Dokumente › EWA Travel.`); return true;}
+      catch(e){toast("Ersetzen ging nicht, ich öffne stattdessen Teilen.");}}
     if(FS&&SH){const w=await FS.writeFile({path:name,data:json,directory:"CACHE",encoding:"utf8"});
       await SH.share({title:name,files:[w.uri],dialogTitle:"Sicherung speichern"}).catch(e=>{if(!/cancel/i.test(String(e&&e.message||e))) throw e;});
-      bkMark(); toast(`Sicherung erstellt (${mb} MB). Speicher sie z. B. in Google Drive.`); return;}
+      bkMark(); toast(`Sicherung erstellt (${mb} MB). Speicher sie z. B. in Google Drive.`); return true;}
     const file=new File([json],name,{type:"application/json"});
-    if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name}); toast(`Sicherung erstellt (${mb} MB).`); return;}catch(e){if(e&&e.name==="AbortError") return;}}
+    if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name}); bkMark(); toast(`Sicherung erstellt (${mb} MB).`); return true;}catch(e){if(e&&e.name==="AbortError") return false;}}
     const a=document.createElement("a"); a.href=URL.createObjectURL(file); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000);
-    bkMark(); toast(`Sicherung gespeichert: ${name} (${mb} MB).`);}
-  catch(e){toast("Die Sicherung hat nicht geklappt: "+(e&&e.message||e)+". Versuch es noch einmal.");}}
+    bkMark(); toast(`Sicherung gespeichert: ${name} (${mb} MB).`); return true;}
+  catch(e){toast("Die Sicherung hat nicht geklappt: "+(e&&e.message||e)+". Versuch es noch einmal."); return false;}}
 let BK_PENDING=null;
 async function bkPick(file,boxId){if(!file) return; let d;
   try{d=JSON.parse(await file.text());}catch(e){toast("Diese Datei ist keine EWA-Travel-Sicherung."); return;}
@@ -3041,7 +3046,24 @@ async function bkRestore(){const d=BK_PENDING; if(!d) return; toast("Sicherung w
     try{history.replaceState(null,"",location.pathname+location.search);}catch(e){}
     try{sessionStorage.setItem("ku-skip-start","1");}catch(e){} toast("Sicherung eingespielt. Dein Stand ist jetzt aktuell."); setTimeout(()=>location.reload(),700);}
   catch(e){toast("Das Einspielen hat nicht geklappt: "+(e&&e.message||e)+". Deine bisherigen Daten sind eventuell nur teilweise ersetzt, spiel die Sicherung noch einmal ein.");}}
-document.getElementById("bkMake").onclick=bkCreate;
+document.getElementById("bkMake").onclick=()=>bkCreate();
+/* ---- App schließen: vorher sichern, Sicherung ersetzen oder ohne Sicherung ---- */
+function bkQuit(){const C=window.Capacitor, A=C&&C.Plugins&&C.Plugins.App;
+  if(A&&A.exitApp){A.exitApp(); return;}
+  try{window.close();}catch(e){} toast("Fertig. Du kannst das Fenster jetzt schließen.");}
+document.getElementById("bkClose").onclick=()=>{const box=document.getElementById("bkConfirm"); BK_PENDING=null;
+  box.innerHTML=`<p><b>App schließen</b></p><p>Willst du vorher deinen Stand sichern?</p>
+    <div class="bk-col"><button type="button" class="btn" id="bqNew">Neue Sicherung erstellen</button>
+    <button type="button" class="opt" id="bqRep">Letzte Sicherung ersetzen</button>
+    <button type="button" class="textbtn" id="bqNo">Ohne Sicherung schließen</button>
+    <button type="button" class="textbtn" id="bqCancel">Abbrechen</button></div>
+    <p class="hint">Neue Sicherung: Du legst die Datei selbst ab, z. B. in Google Drive. Ersetzen: Die App überschreibt ihre Sicherung unter Dokumente › EWA Travel auf diesem Handy.</p>`;
+  box.hidden=false;
+  document.getElementById("bqNew").onclick=async()=>{if(await bkCreate()) bkQuit();};
+  document.getElementById("bqRep").onclick=async()=>{if(await bkCreate({replace:true})) bkQuit();};
+  document.getElementById("bqNo").onclick=bkQuit;
+  document.getElementById("bqCancel").onclick=()=>{box.hidden=true;};
+  document.getElementById("bqNew").focus();};
 document.getElementById("bkLoad").onclick=()=>document.getElementById("bkFile").click();
 document.getElementById("bkFile").onchange=e=>{bkPick(e.target.files[0],BK_TARGET); BK_TARGET="bkConfirm"; e.target.value="";};
 let BK_TARGET="bkConfirm";
