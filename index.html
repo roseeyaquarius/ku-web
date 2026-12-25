@@ -445,6 +445,36 @@ textarea{width:100%;min-height:110px;border:1px solid var(--hair);border-radius:
 .pl-actimg-w{margin:2px 0 10px;border:1px solid var(--hair);border-radius:2px;overflow:hidden;background:var(--sea)}
 .pl-actimg-w.pl-miss{display:none}
 .pl-actimg{display:block;width:100%;max-height:220px;object-fit:cover}
+/* Mehrere Fotos je Wegpunkt */
+.pl-phs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 6px;padding:0;list-style:none}
+.pl-ph{display:flex;flex-direction:column;min-width:0}
+.pl-ph-w{position:relative;aspect-ratio:1/1;border:1px solid var(--hair);border-radius:2px;background:var(--sea);overflow:hidden}
+.pl-ph-w img{display:block;width:100%;height:100%;object-fit:cover}
+.pl-ph-w.pl-miss img{visibility:hidden}
+.pl-ph-x{position:absolute;top:0;right:0;width:44px;height:44px;padding:0;border:none;border-left:1px solid var(--hair);border-bottom:1px solid var(--hair);border-radius:0 0 0 2px;background:var(--surface);color:var(--ink);font-size:1.35rem;line-height:1;cursor:pointer}
+.pl-ph-x:hover{color:var(--accent-text)}
+.pl-ph .textbtn{font-size:.8rem;padding:6px 0;text-align:left;line-height:1.25}
+.pl-ph-cv{font-size:.8rem;color:var(--muted);min-height:44px;display:flex;align-items:center;letter-spacing:.04em}
+button.pl-cover{display:block;width:100%;padding:0;cursor:zoom-in;color:inherit}
+.pl-strip{display:flex;gap:8px;overflow-x:auto;margin:-2px 0 12px;padding:0 0 4px;list-style:none;scrollbar-width:thin}
+.pl-strip li{flex:0 0 auto}
+.pl-sb{display:block;width:84px;height:84px;padding:0;border:1px solid var(--hair);border-radius:2px;background:var(--sea);overflow:hidden;cursor:zoom-in}
+.pl-sb img{display:block;width:100%;height:100%;object-fit:cover}
+.pl-sb.pl-miss img{visibility:hidden}
+/* KI direkt fragen */
+.ai-set{margin:6px 0 18px}
+.ai-keyrow{display:flex;gap:8px;align-items:center}
+.ai-keyrow input{flex:1 1 auto;min-width:0;min-height:44px;padding:8px 10px;border:1px solid var(--hair);border-radius:2px;background:var(--paper);font:inherit;color:inherit}
+.ai-keyrow input[aria-invalid="true"]{border-color:var(--warn)}
+.ai-keyrow .textbtn{flex:0 0 auto;min-width:72px}
+.ai-set .k-err{margin:6px 0 4px}
+.ai-set .ai-model{margin:14px 0 0}
+.ai-stat{margin:8px 0 12px;padding:8px 12px;border-left:2px solid var(--accent-line);background:var(--surface);font-size:.9rem}
+.ai-stat p{margin:4px 0}
+.ai-stat .k-acts{margin-top:0}
+.ai-err{display:flex;gap:6px}
+.ai-err .k-ico{color:var(--warn)}
+.k-btn2:disabled,.textbtn:disabled{opacity:.6;cursor:progress}
 .pl-rt-big{display:flex;font-size:.88rem;margin:0 0 8px}
 .pl-dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0 0 8px;font-size:.9rem}
 .pl-dl dt{color:var(--muted);font-size:.8rem;padding-top:2px}
@@ -782,6 +812,8 @@ textarea{width:100%;min-height:110px;border:1px solid var(--hair);border-radius:
     </ul>
     <input type="file" id="bkFile" accept="application/json,.json" hidden>
     <div class="bk-confirm" id="bkConfirm" role="alert" hidden></div>
+    <span class="lbl">KI-Verbindung</span>
+    <div class="ai-set" id="aiSet"></div>
     <span class="lbl">Darstellung</span>
     <div class="opts" role="group" aria-label="Darstellung" id="themeOpts">
       <button class="opt" type="button" data-t="auto">Wie Gerät</button><button class="opt" type="button" data-t="light">Hell</button><button class="opt" type="button" data-t="dark">Dunkel</button>
@@ -1685,6 +1717,10 @@ const plDive=p=>!!p&&p.type==="tauchplatz"; // Tauchgang folgt aus der Art
 const PL_TYPEN=Object.fromEntries(PL_TYPES);
 const PL_BALI="bali-2027";
 const PL_AREA={T:"Ostbali",S:"Ostbali",M:"Nordbali",P:"Nordbali",U:"Zentralbali",L:"Südbali"};
+// Gebiete innerhalb der Region Bali: früher als Region gespeichert, jetzt Region "Bali" + Gebiet
+const PL_BALIAREA={nordbali:"Nordbali","südbali":"Südbali",suedbali:"Südbali",ostbali:"Ostbali",westbali:"Westbali",zentralbali:"Zentralbali"};
+function plAreaFix(o){const r=String(o.region||"").trim().toLowerCase(), l=String(o.land||"").trim().toLowerCase();
+  if(PL_BALIAREA[r]&&(!l||/^indonesi/.test(l))){if(!o.area) o.area=PL_BALIAREA[r]; o.region="Bali";} return o;}
 const PL_BASE=JSON.parse(JSON.stringify(ACT));
 // Freie Zeichen für eigene Wegpunkte: [A-Za-z1-9] ohne die mitgelieferten Aktivitäten ("0" steht im Plan-Link für „leer“)
 const PL_FREE=[..."ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz123456789"].filter(c=>!PL_BASE[c]);
@@ -1714,18 +1750,19 @@ try{const p=JSON.parse(localStorage.getItem("ku-places")||"null"); if(p&&Array.i
 PL.items.forEach(p=>{if(p.seed&&PL_BASE[p.seed]&&PL_BASE[p.seed].dv&&p.type==="ausflug") p.type="tauchplatz";});
 function plSave(){try{localStorage.setItem("ku-places",JSON.stringify(PL)); PL_LS=true;}catch(e){PL_LS=false;}}
 function plClean(o){o=o||{}; const c=o.cost||{};
-  return {id:o.id||plUid(),seed:o.seed||"",act:o.act||"",name:String(o.name||""),type:PL_TYPEN[o.type]&&!(o.dive&&o.type==="ausflug")?o.type:o.dive?"tauchplatz":"ausflug",
-    land:o.land||"",region:o.region||"",stadt:o.stadt||"",addr:o.addr||"",maps:o.maps||"",web:o.web||"",insta:o.insta||"",
+  let phs=(Array.isArray(o.photos)?o.photos:[]).map(String).filter(Boolean); if(!phs.length&&o.photo) phs=[String(o.photo)]; phs=[...new Set(phs)].slice(0,12);
+  return plAreaFix({id:o.id||plUid(),seed:o.seed||"",act:o.act||"",name:String(o.name||""),type:PL_TYPEN[o.type]&&!(o.dive&&o.type==="ausflug")?o.type:o.dive?"tauchplatz":"ausflug",
+    land:o.land||"",region:o.region||"",area:String(o.area||"").trim(),stadt:o.stadt||"",addr:o.addr||"",maps:o.maps||"",web:o.web||"",insta:o.insta||"",
     myR:+o.myR||0,cR:o.cR||"",cFb:o.cFb||"",myFb:o.myFb||"",photo:o.photo||"",
     cost:{a:c.a===undefined||c.a===null?"":c.a,c:K_CUR.includes(c.c)?c.c:"EUR",per:c.per==="pauschal"?"pauschal":"person"},
     note:o.note||"",trip:o.trip||"",breg:o.breg||"",full:!!o.full,hours:String(o.hours||""),
     depthFrom:plN(o.depthFrom,200),depthTo:plN(o.depthTo,200),cert:PL_CERTL[o.cert]?o.cert:"",hike:plHikeClean(o.hike),
-    aiAt:/^\d{4}-\d\d-\d\d/.test(o.aiAt||"")?String(o.aiAt).slice(0,10):"",aiSrc:(Array.isArray(o.aiSrc)?o.aiSrc:[]).map(String).filter(u=>u&&plUrlOK(u)).slice(0,5),created:o.created||Date.now()};}
+    aiAt:/^\d{4}-\d\d-\d\d/.test(o.aiAt||"")?String(o.aiAt).slice(0,10):"",aiSrc:(Array.isArray(o.aiSrc)?o.aiSrc:[]).map(String).filter(u=>u&&plUrlOK(u)).slice(0,5),created:o.created||Date.now(),photos:phs,photo:phs[0]||""});}
 
 /* ---- Vorbelegung aus den mitgelieferten Aktivitäten (einmal je Aktivität) ---- */
 function plSeed(){let n=0;
   Object.keys(PL_BASE).forEach(k=>{if(k==="R"||PL.seeded.includes(k)) return; const A=PL_BASE[k], rk=A.r==="*"?"":A.r[0];
-    PL.items.push(plClean({seed:k,act:k,name:A.n,type:k==="Z"?"sonstiges":A.dv?"tauchplatz":"ausflug",land:"Indonesien",region:rk?PL_AREA[rk]:"Bali",stadt:rk?REG[rk].name:"",
+    PL.items.push(plClean({seed:k,act:k,name:A.n,type:k==="Z"?"sonstiges":A.dv?"tauchplatz":"ausflug",land:"Indonesien",region:"Bali",area:rk?PL_AREA[rk]:"",stadt:rk?REG[rk].name:"",
       cR:A.score||"",cFb:A.t||"",cost:{a:A.fee||"",c:"EUR",per:"person"},trip:PL_BALI,breg:A.r,full:!!A.f}));
     PL.seeded.push(k); n++;});
   if(n) plSave();}
@@ -1773,7 +1810,7 @@ async function plPut(id,blob){PL_MEM[id]=blob; try{await PLDB.put(id,blob); retu
 async function plUrl(id){if(PL_URL[id]) return PL_URL[id]; let b=PL_MEM[id]; if(!b){try{b=await PLDB.get(id);}catch(e){b=null;}} if(!b) return null; PL_MEM[id]=b; try{PL_URL[id]=URL.createObjectURL(b);}catch(e){return null;} return PL_URL[id];}
 async function plDelImg(id){if(!id) return; delete PL_MEM[id]; if(PL_URL[id]){try{URL.revokeObjectURL(PL_URL[id]);}catch(e){} delete PL_URL[id];} try{await PLDB.del(id);}catch(e){}}
 function plFillImgs(root){(root||document).querySelectorAll("img[data-plimg]").forEach(async im=>{const u=await plUrl(im.dataset.plimg);
-  if(u) im.src=u; else {const w=im.closest(".pl-th,.pl-actimg-w,.pl-prev"); if(w) w.classList.add("pl-miss");}});}
+  if(u) im.src=u; else {const w=im.closest(".pl-th,.pl-actimg-w,.pl-prev,.pl-ph-w,.pl-sb"); if(w) w.classList.add("pl-miss");}});}
 
 /* ---- Links ---- */
 function plNormUrl(v,kind){v=String(v||"").trim(); if(!v) return "";
@@ -1787,19 +1824,19 @@ function plNormRating(v){v=String(v||"").trim(); if(!v) return [""]; const m=v.r
   if(!m) return [null]; const n=parseFloat(m[1].replace(",",".")); if(!(n>=1&&n<=10)) return [null]; return [String(n).replace(".",",")+"/10"];}
 
 /* ---- Liste ---- */
-let PL_F={land:"",region:"",stadt:"",type:"",trip:""}, PL_IMP=false, PL_IMPTXT="", PL_IMPERR="";
+let PL_F={land:"",region:"",area:"",stadt:"",type:"",trip:""}, PL_IMP=false, PL_IMPTXT="", PL_IMPERR="";
 const plTripName=id=>{const t=allTrips().find(x=>x.id===id); return t?t.name:"";};
-function plOrt(p){if(p.breg==="*"&&!p.stadt&&!p.region) return (p.land?p.land+", ":"")+"überall auf Bali"; return [p.stadt,p.region,p.land].filter(Boolean).join(" · ");}
+function plOrt(p){if(p.breg==="*"&&!p.stadt&&!p.region) return (p.land?p.land+", ":"")+"überall auf Bali"; return [p.stadt,p.area,p.region,p.land].filter(Boolean).join(" · ");}
 const plUniq=a=>[...new Set(a.filter(Boolean))].sort((x,y)=>x.localeCompare(y,"de"));
-function plFiltered(skip){return PL.items.filter(p=>(skip==="land"||!PL_F.land||p.land===PL_F.land)&&(skip==="region"||skip==="land"||!PL_F.region||p.region===PL_F.region)
-  &&(skip==="stadt"||skip==="region"||skip==="land"||!PL_F.stadt||p.stadt===PL_F.stadt)&&(!PL_F.type||p.type===PL_F.type)
+const PL_LV=["land","region","area","stadt"];   // Ort von grob nach fein: Land › Region › Gebiet › Stadt
+function plFiltered(skip){const si=PL_LV.indexOf(skip); return PL.items.filter(p=>PL_LV.every((k,i)=>(si>=0&&i>=si)||!PL_F[k]||p[k]===PL_F[k])&&(!PL_F.type||p.type===PL_F.type)
   &&(!PL_F.trip||(PL_F.trip==="idee"?!plTripName(p.trip):p.trip===PL_F.trip)));}
 function plFixFilters(){
-  const lands=plUniq(PL.items.map(p=>p.land)); if(PL_F.land&&!lands.includes(PL_F.land)) PL_F.land="";
-  const regs=plUniq(PL.items.filter(p=>!PL_F.land||p.land===PL_F.land).map(p=>p.region)); if(PL_F.region&&!regs.includes(PL_F.region)) PL_F.region="";
-  const st=plUniq(PL.items.filter(p=>(!PL_F.land||p.land===PL_F.land)&&(!PL_F.region||p.region===PL_F.region)).map(p=>p.stadt)); if(PL_F.stadt&&!st.includes(PL_F.stadt)) PL_F.stadt="";
+  let pool=PL.items; const o={};
+  PL_LV.forEach(k=>{const v=plUniq(pool.map(p=>p[k])); if(PL_F[k]&&!v.includes(PL_F[k])) PL_F[k]=""; o[k]=v; if(PL_F[k]) pool=pool.filter(p=>p[k]===PL_F[k]);});
+  const lands=o.land, regs=o.region, areas=o.area, st=o.stadt;
   if(PL_F.trip&&PL_F.trip!=="idee"&&!plTripName(PL_F.trip)) PL_F.trip="";
-  return {lands,regs,st};}
+  return {lands,regs,areas,st};}
 function plSel(k,label,all,opts){return `<label class="k-f" for="plF-${k}"><span>${label}</span><select class="k-sel" id="plF-${k}" data-pf="${k}"><option value="">${all}</option>`+opts.map(o=>`<option value="${plE(o)}"${PL_F[k]===o?" selected":""}>${plE(o)}</option>`).join("")+`</select></label>`;}
 function plRates(p,me,cls){return `<span class="pl-rt${cls}"><span class="pl-pair"><span class="pl-rl">${me}</span>${p.myR?lgRo(p.myR):`<span class="pl-none">noch offen</span>`}</span><span class="pl-pair"><span class="pl-rl">Claude</span>${p.cR?`<span class="pl-cr">${plE(p.cR)}</span>`:`<span class="pl-none">–</span>`}</span></span>`;}
 function plScore(p){const v=[]; if(p.myR) v.push(+p.myR*2);
@@ -1814,7 +1851,7 @@ function plCard(p){const sc=plScore(p);
 function renderPlaces(){
   const root=document.getElementById("pl-root"); if(!root) return;
   const ta=document.getElementById("plImpTa"); if(ta) PL_IMPTXT=ta.value;
-  const {lands,regs,st}=plFixFilters(), list=plFiltered(), trips=allTrips(), anyF=Object.values(PL_F).some(Boolean);
+  const {lands,regs,areas,st}=plFixFilters(), list=plFiltered(), trips=allTrips(), anyF=Object.values(PL_F).some(Boolean);
   const nPlan=PL.items.filter(p=>p.act&&!p.seed).length;
   document.getElementById("pl-sub").textContent=`${PL.items.length} ${PL.items.length===1?"Ziel":"Ziele"} · ${PL.items.filter(p=>!plTripName(p.trip)).length} Ideen`;
   let h=`<p class="lede" style="margin-top:12px">Ausflüge, Highlights, Strände, Restaurants, Cafés, Bars und alles andere für deine Reisen. Was zu einer Reise gehört und deren Stadt oder Region trägt, kannst du dort unter Meine Reise einplanen. Bei Bali braucht es dafür eine Planer-Region.</p>`;
@@ -1825,21 +1862,21 @@ function renderPlaces(){
     <details class="pl-fmt"><summary>So sieht das Format aus</summary>
       <p class="k-muted">Eine Liste von Wegpunkten. Pflicht ist nur <code>name</code>. Gleicher Name und gleiche Stadt aktualisiert einen bestehenden Eintrag, deine Bewertung, dein Feedback, Foto und Notiz bleiben.</p>
       <pre>${plE(PL_FMT)}</pre>
-      <p class="k-muted"><code>typ</code>: ${PL_TYPES.map(x=>x[1]).join(", ")}. <code>reise</code>: Name oder Kennung einer Reise, leer heißt Idee. <code>planerRegion</code>: ${Object.keys(REG).map(k=>k+" "+REG[k].name).join(", ")}, * überall. <code>waehrung</code>: EUR, IDR, SGD. <code>pro</code>: person oder pauschal. Tauchspot zusätzlich <code>tiefeVon</code>, <code>tiefeBis</code> (m), <code>brevet</code> (OWD, AOWD, Deep, Tec, Cave). Wanderung zusätzlich <code>hoehenmeter</code>, <code>laengeKm</code>, <code>gehzeit</code>, <code>huette</code> mit <code>name</code>, <code>hunde</code>, <code>uebernachtung</code>, <code>preis</code>, <code>waehrung</code>, <code>halbpension</code>. Nach einer Recherche: <code>quellen</code> als Liste von Links.</p>
+      <p class="k-muted"><code>typ</code>: ${PL_TYPES.map(x=>x[1]).join(", ")}. <code>region</code>: größere Region (z. B. Bali), <code>gebiet</code>: Teil davon (z. B. Nordbali), optional. <code>reise</code>: Name oder Kennung einer Reise, leer heißt Idee. <code>planerRegion</code>: ${Object.keys(REG).map(k=>k+" "+REG[k].name).join(", ")}, * überall. <code>waehrung</code>: EUR, IDR, SGD. <code>pro</code>: person oder pauschal. Tauchspot zusätzlich <code>tiefeVon</code>, <code>tiefeBis</code> (m), <code>brevet</code> (OWD, AOWD, Deep, Tec, Cave). Wanderung zusätzlich <code>hoehenmeter</code>, <code>laengeKm</code>, <code>gehzeit</code>, <code>huette</code> mit <code>name</code>, <code>hunde</code>, <code>uebernachtung</code>, <code>preis</code>, <code>waehrung</code>, <code>halbpension</code>. Nach einer Recherche: <code>quellen</code> als Liste von Links.</p>
       <button type="button" class="textbtn" id="plFmtCopy">Format für Claude kopieren</button>
     </details>
     <div class="row-actions"><button type="button" class="btn" id="plImpGo">Einfügen</button></div></div>`;
   if(PL.items.length){
-    h+=`<div class="box pl-filter" role="search" aria-label="Wegpunkte filtern"><div class="pl-fgrid">${plSel("land","Land","Alle",lands)}${plSel("region","Region","Alle",regs)}${plSel("stadt","Stadt","Alle",st)}<label class="k-f" for="plF-type"><span>Art</span><select class="k-sel" id="plF-type" data-pf="type"><option value="">Alle</option>`+PL_TYPES.map(([k,n])=>`<option value="${k}"${PL_F.type===k?" selected":""}>${n}</option>`).join("")+`</select></label></div></div>`;
+    h+=`<div class="box pl-filter" role="search" aria-label="Wegpunkte filtern"><div class="pl-fgrid">${plSel("land","Land","Alle",lands)}${plSel("region","Region","Alle",regs)}${areas.length||PL_F.area?plSel("area","Gebiet","Alle",areas):""}${plSel("stadt","Stadt","Alle",st)}<label class="k-f" for="plF-type"><span>Art</span><select class="k-sel" id="plF-type" data-pf="type"><option value="">Alle</option>`+PL_TYPES.map(([k,n])=>`<option value="${k}"${PL_F.type===k?" selected":""}>${n}</option>`).join("")+`</select></label></div></div>`;
     h+=`<div class="tabs pl-trips" role="tablist" aria-label="Reise">`+[["","Alle"],...trips.map(t=>[t.id,t.name]),["idee","Ideen"]].map(([k,n])=>`<button type="button" class="tab" role="tab" id="plR-${k||"all"}" data-pr="${k}" aria-selected="${PL_F.trip===k}" aria-controls="plList">${plE(n)}</button>`).join("")+`</div>`;
     h+=`<div class="pl-count"><p class="k-muted" id="plCount" aria-live="polite">${list.length} von ${PL.items.length} ${PL.items.length===1?"Ziel":"Zielen"}${nPlan?` · ${nPlan} eigene im Planer`:""}</p>${anyF?`<button type="button" class="textbtn k-sm" id="plReset">Filter zurücksetzen</button>`:""}</div>`;
   }
   h+=`<div id="plList" role="tabpanel">`;
   if(!PL.items.length) h+=`<div class="box"><p class="note" style="margin:0 0 8px">Noch keine Wegpunkte.</p><p class="k-muted">Leg das erste an oder füge Vorschläge von Claude ein.</p><div class="k-acts"><button type="button" class="k-btn2" id="plNew2">Wegpunkt anlegen</button></div></div>`;
   else if(!list.length) h+=`<div class="box"><p class="note" style="margin:0 0 8px">Kein Wegpunkt passt zu diesen Filtern.</p><p class="k-muted">Setz die Filter zurück oder leg hier ein neues Ziel an, die Filter werden dabei vorausgefüllt.</p><div class="k-acts"><button type="button" class="k-btn2" id="plReset2">Filter zurücksetzen</button><button type="button" class="textbtn" id="plNew3">Wegpunkt anlegen</button></div></div>`;
-  else {const sorted=list.slice().sort((a,b)=>(a.land||"~").localeCompare(b.land||"~","de")||(a.region||"~").localeCompare(b.region||"~","de")||(a.stadt||"~").localeCompare(b.stadt||"~","de")||a.name.localeCompare(b.name,"de"));
-    const groups=[]; sorted.forEach(p=>{const k=[p.land,p.region,p.stadt].join("|"); let g=groups[groups.length-1]; if(!g||g.k!==k){g={k,p,items:[]}; groups.push(g);} g.items.push(p);});
-    h+=groups.map(g=>{const p=g.p, head=p.stadt||p.region||p.land||"Ohne Ort", sub=[p.stadt?p.region:"",p.stadt||p.region?p.land:""].filter(Boolean).join(" · ");
+  else {const sorted=list.slice().sort((a,b)=>(a.land||"~").localeCompare(b.land||"~","de")||(a.region||"~").localeCompare(b.region||"~","de")||(a.area||"~").localeCompare(b.area||"~","de")||(a.stadt||"~").localeCompare(b.stadt||"~","de")||a.name.localeCompare(b.name,"de"));
+    const groups=[]; sorted.forEach(p=>{const k=[p.land,p.region,p.area,p.stadt].join("|"); let g=groups[groups.length-1]; if(!g||g.k!==k){g={k,p,items:[]}; groups.push(g);} g.items.push(p);});
+    h+=groups.map(g=>{const p=g.p, lv=[p.stadt,p.area,p.region,p.land].filter(Boolean), head=lv[0]||"Ohne Ort", sub=lv.slice(1,3).join(" · ");
       return `<section class="box pl-grp" aria-label="${plE(head)}"><div class="pl-gh"><span>${plE(head)}${sub?` <small>${plE(sub)}</small>`:""}</span><span>${g.items.length}</span></div>${g.items.map(plCard).join("")}</section>`;}).join("");}
   h+=`</div>`;
   if(!PL_LS) h=`<p class="lede">Dieser Browser speichert gerade nichts. Änderungen gehen beim Schließen verloren.</p>`+h;
@@ -1850,12 +1887,12 @@ function plWireList(root){
   ["plNew","plNew2","plNew3"].forEach(id=>{const b=document.getElementById(id); if(b) b.onclick=()=>plOpen(null,b);});
   root.querySelectorAll("[data-pl]").forEach(b=>b.onclick=()=>plView(b.dataset.pl));
   root.querySelectorAll("[data-pled]").forEach(b=>b.onclick=()=>plOpen(b.dataset.pled,b));
-  root.querySelectorAll("select[data-pf]").forEach(s=>s.onchange=()=>{const k=s.dataset.pf; PL_F[k]=s.value; if(k==="land"){PL_F.region=""; PL_F.stadt="";} if(k==="region") PL_F.stadt=""; renderPlaces(); plFocus("plF-"+k);});
+  root.querySelectorAll("select[data-pf]").forEach(s=>s.onchange=()=>{const k=s.dataset.pf; PL_F[k]=s.value; {const i=PL_LV.indexOf(k); if(i>=0) PL_LV.slice(i+1).forEach(x=>PL_F[x]="");} renderPlaces(); plFocus("plF-"+k);});
   const tabs=[...root.querySelectorAll("[data-pr]")];
   tabs.forEach((b,i)=>{b.tabIndex=b.getAttribute("aria-selected")==="true"?0:-1; b.onclick=()=>{PL_F.trip=b.dataset.pr; renderPlaces(); plFocus(b.id);};
     b.onkeydown=e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault(); const n=tabs[(i+(e.key==="ArrowRight"?1:-1)+tabs.length)%tabs.length]; n.click();}};});
   if(tabs.length&&!tabs.some(b=>b.tabIndex===0)) tabs[0].tabIndex=0;
-  ["plReset","plReset2"].forEach(id=>{const b=document.getElementById(id); if(b) b.onclick=()=>{PL_F={land:"",region:"",stadt:"",type:"",trip:""}; renderPlaces(); plFocus("plF-land");};});
+  ["plReset","plReset2"].forEach(id=>{const b=document.getElementById(id); if(b) b.onclick=()=>{PL_F={land:"",region:"",area:"",stadt:"",type:"",trip:""}; renderPlaces(); plFocus("plF-land");};});
   const it=document.getElementById("plImpTog"); if(it) it.onclick=()=>{PL_IMP=!PL_IMP; PL_IMPERR=""; renderPlaces(); plFocus(PL_IMP?"plImpTa":"plImpTog");};
   const ix=document.getElementById("plImpX"); if(ix) ix.onclick=()=>{PL_IMP=false; PL_IMPERR=""; renderPlaces(); plFocus("plImpTog");};
   const ig=document.getElementById("plImpGo"); if(ig) ig.onclick=plImport;
@@ -1869,7 +1906,8 @@ const PL_FMT=`[
     "name": "Warung Biah Biah",
     "typ": "Restaurant",
     "land": "Indonesien",
-    "region": "Zentralbali",
+    "region": "Bali",
+    "gebiet": "Zentralbali",
     "stadt": "Ubud",
     "adresse": "Jl. Gootama No. 13, Ubud",
     "oeffnungszeiten": "täglich 10–22 Uhr",
@@ -1907,22 +1945,22 @@ function plImport(){
     const hu=x.huette&&typeof x.huette==="object"?x.huette:null, yes=v=>v===true||/^(ja|yes|true|1)$/i.test(String(v||"").trim()), no=v=>v===false||/^(nein|no|false|0)$/i.test(String(v||"").trim());
     const hike=plHikeClean({up:x.hoehenmeter,km:x.laengeKm,time:x.gehzeit,hut:hu?{has:true,name:hu.name,dogs:yes(hu.hunde)?"ja":no(hu.hunde)?"nein":"",sleep:yes(hu.uebernachtung)||kNum(hu.preis)>0,price:{a:hu.preis,c:String(hu.waehrung||"EUR").toUpperCase(),hp:yes(hu.halbpension)}}:{}});
     const src=(Array.isArray(x.quellen)?x.quellen:[]).map(u=>plNormUrl(u,"web")).filter(u=>u&&plUrlOK(u)).slice(0,5);
-    const f={name,type,land:String(x.land||"").trim(),region:String(x.region||"").trim(),stadt:String(x.stadt||x.ort||"").trim(),addr:String(x.adresse||"").trim(),
+    const f={name,type,land:String(x.land||"").trim(),region:String(x.region||"").trim(),area:String(x.gebiet||x.area||"").trim(),stadt:String(x.stadt||x.ort||"").trim(),addr:String(x.adresse||"").trim(),
       maps:plNormUrl(x.maps,"maps"),web:plNormUrl(x.web||x.webseite,"web"),insta:plNormUrl(x.insta||x.instagram,"insta"),cR,cFb:String(x.feedback||"").trim(),
       cost:{a:isNaN(amt)?"":amt,c:K_CUR.includes(cur)?cur:"EUR",per:low(k.pro)==="pauschal"?"pauschal":"person"},trip,breg,full:!!x.ganzerTag,
       hours:String(x.oeffnungszeiten||"").trim(),depthFrom:plN(x.tiefeVon,200),depthTo:plN(x.tiefeBis,200),cert:plCertKey(x.brevet),hike,
       aiAt:src.length||Array.isArray(x.quellen)?new Date().toISOString().slice(0,10):"",aiSrc:src};
-    ["maps","web","insta"].forEach(l=>{if(!plUrlOK(f[l])) f[l]="";});
+    ["maps","web","insta"].forEach(l=>{if(!plUrlOK(f[l])) f[l]="";}); plAreaFix(f);
     const ex=(x.kuId&&PL.items.find(p=>p.id===String(x.kuId)))||PL.items.find(p=>low(p.name)===low(name)&&(low(p.stadt)===low(f.stadt)||!f.stadt||!p.stadt));
     const byId=!!(x.kuId&&ex&&ex.id===String(x.kuId)), yes2=v=>v===true||/^(ja|true|yes)$/i.test(String(v||""));
     if(ex&&byId&&yes2(x.nameKorrigiert)&&name) ex.name=name;
     if(ex&&byId&&yes2(x.typKorrigiert)&&typ) ex.type=f.type;
-    if(ex&&byId&&low(x.modus)==="aktualisieren"){["land","region","stadt","addr","maps","web","insta","hours"].forEach(l=>{if(f[l]) ex[l]=f[l];});
+    if(ex&&byId&&low(x.modus)==="aktualisieren"){["land","region","area","stadt","addr","maps","web","insta","hours"].forEach(l=>{if(f[l]) ex[l]=f[l];});
       if(f.cR) ex.cR=f.cR; if(f.cFb) ex.cFb=f.cFb; if(f.cost.a!=="") ex.cost=f.cost;
       ["depthFrom","depthTo","cert"].forEach(l=>{if(f[l]!=="") ex[l]=f[l];});
       const eh=ex.hike=plHikeClean(ex.hike), fh=f.hike; ["up","km","time"].forEach(l=>{if(fh[l]!=="") eh[l]=fh[l];}); if(fh.hut.has) eh.hut=fh.hut;
       ex.aiAt=new Date().toISOString().slice(0,10); if(f.aiSrc.length) ex.aiSrc=f.aiSrc; upd++; return;}
-    if(ex){["land","region","stadt","addr","maps","web","insta"].forEach(l=>{if(f[l]&&!ex[l]) ex[l]=f[l];});
+    if(ex){["land","region","area","stadt","addr","maps","web","insta"].forEach(l=>{if(f[l]&&!ex[l]) ex[l]=f[l];}); if(f.area&&ex.region!==f.region&&f.region&&ex.area===f.area) ex.region=f.region;
       if(f.cR) ex.cR=f.cR; if(f.cFb) ex.cFb=f.cFb; if(f.cost.a!==""&&ex.cost.a==="") ex.cost=f.cost; if(f.trip&&!ex.trip) ex.trip=f.trip; if(f.breg&&!ex.breg) ex.breg=f.breg; if(typ&&f.type!=="ausflug"&&ex.type==="ausflug") ex.type=f.type;
       ["hours","depthFrom","depthTo","cert"].forEach(l=>{if(f[l]!==""&&ex[l]==="") ex[l]=f[l];});
       const eh=ex.hike=plHikeClean(ex.hike), fh=f.hike; ["up","km","time"].forEach(l=>{if(fh[l]!==""&&eh[l]==="") eh[l]=fh[l];});
@@ -1931,7 +1969,7 @@ function plImport(){
     else {PL.items.push(plClean(f)); neu++;}});
   if(!neu&&!upd) return fail(skip?"Kein Eintrag hatte einen Namen. Jeder Vorschlag braucht mindestens \"name\".":"Die Liste ist leer.");
   PL_IMP=false; PL_IMPTXT=""; PL_IMPERR=""; plCommit();
-  toast(`${neu} ${neu===1?"Vorschlag":"Vorschläge"} eingefügt`+(upd?`, ${upd} aktualisiert`:"")+(skip?`, ${skip} ohne Namen ausgelassen`:"")+".");
+  toast([neu?`${neu} ${neu===1?"Vorschlag":"Vorschläge"} eingefügt`:"",upd?`${upd} ${upd===1?"Wegpunkt":"Wegpunkte"} aktualisiert`:"",skip?`${skip} ohne Namen ausgelassen`:""].filter(Boolean).join(", ")+".");
   plFocus("plImpTog");
 }
 
@@ -1944,18 +1982,18 @@ function plBregOpts(v){const o=[["","Nicht im Planer"],...Object.keys(REG).map(k
   if(v&&!o.some(x=>x[0]===v)&&plRegOK(v)) o.push([v,[...v].map(c=>REG[c].name).join(" oder ")]);
   return o.map(([k,n])=>`<option value="${k}"${k===v?" selected":""}>${plE(n)}</option>`).join("");}
 function plDatalists(){const mk=(id,k)=>`<datalist id="${id}">`+plUniq(PL.items.map(p=>p[k])).map(v=>`<option value="${plE(v)}">`).join("")+`</datalist>`;
-  return mk("plDl-land","land")+mk("plDl-region","region")+mk("plDl-stadt","stadt");}
+  return mk("plDl-land","land")+mk("plDl-region","region")+mk("plDl-area","area")+mk("plDl-stadt","stadt");}
 function plFormHTML(p,isNew){const trips=allTrips(), where=isNew?[]:plWhere(p);
   let h=`<h1 id="plT">${isNew?"Wegpunkt anlegen":"Wegpunkt bearbeiten"}</h1><form class="pl-form" id="plForm" novalidate>`;
   h+=plIn("name","Name",p.name,{attrs:'data-v="req" required'});
   h+=`<label class="k-f k-wide" for="plf-type"><span>Art</span><select class="k-sel" id="plf-type" data-k="type">`+PL_TYPES.map(([k,n])=>`<option value="${k}"${p.type===k?" selected":""}>${n}</option>`).join("")+`</select></label>`+plTypeFields(p);
-  h+=`<h3 class="pl-sh">Ort</h3><div class="k-line">${plIn("land","Land",p.land,{cls:"k-grow",attrs:'list="plDl-land"'})}${plIn("region","Region",p.region,{cls:"k-grow",attrs:'list="plDl-region"'})}</div>`;
-  h+=`<div class="k-line">${plIn("stadt","Stadt",p.stadt,{cls:"k-grow",attrs:'list="plDl-stadt"'})}</div>${plIn("addr","Adresse",p.addr)}${plIn("hours","Öffnungszeiten",p.hours,{attrs:'placeholder="z. B. täglich 8–17 Uhr"'})}`+plDatalists();
+  h+=`<h3 class="pl-sh">Ort</h3><div class="k-line">${plIn("land","Land",p.land,{cls:"k-grow",attrs:'list="plDl-land"'})}${plIn("region","Region",p.region,{cls:"k-grow",attrs:'list="plDl-region" placeholder="z. B. Bali"'})}</div>`;
+  h+=`<div class="k-line">${plIn("area","Gebiet (optional)",p.area,{cls:"k-grow",attrs:'list="plDl-area" placeholder="z. B. Nordbali"'})}${plIn("stadt","Stadt",p.stadt,{cls:"k-grow",attrs:'list="plDl-stadt"'})}</div>${plIn("addr","Adresse",p.addr)}${plIn("hours","Öffnungszeiten",p.hours,{attrs:'placeholder="z. B. täglich 8–17 Uhr"'})}`+plDatalists();
   h+=`<h3 class="pl-sh">Links</h3>${plIn("maps","Google-Maps-Link",p.maps,{attrs:'data-v="url" inputmode="url" placeholder="https://maps.app.goo.gl/…"'})}${plIn("web","Webseite",p.web,{attrs:'data-v="url" inputmode="url" placeholder="https://…"'})}${plIn("insta","Instagram",p.insta,{attrs:'data-v="insta" inputmode="url" placeholder="@name oder Link"'})}`;
   h+=`<h3 class="pl-sh">Bewertung</h3><div class="k-fs"><span class="lbl" id="plf-myRl">Meine Bewertung</span>${plStars(p.myR)}</div>${plTa("myFb","Mein Feedback",p.myFb)}`;
   h+=plIn("cR","Claudes Bewertung",p.cR,{attrs:'data-v="rating" placeholder="z. B. 9/10"'})+plTa("cFb","Claudes Feedback",p.cFb);
-  h+=`<div class="k-acts"><button type="button" class="k-btn2" id="plAsk">KI um Rat fragen</button><button type="button" class="k-btn2" id="plRes">Details mit KI ergänzen</button>${PL_EDIT!=="new"?`<button type="button" class="k-btn2" id="plUpd">Mit KI aktualisieren</button>`:""}<button type="button" class="textbtn" id="plAns">Antwort einfügen</button></div><p class="k-muted pl-hint">„Um Rat fragen“ holt Bewertung und Beschreibung. „Details ergänzen“ lässt die KI fehlende Angaben im Web suchen, mit Quellen. Die Antwort teilst du danach mit der App oder kopierst sie und tippst auf „Antwort einfügen“. Deine eigenen Angaben bleiben.</p>`;
-  h+=`<h3 class="pl-sh">Foto</h3><div id="plPhoto"></div>`;
+  h+=`<div class="k-acts"><button type="button" class="k-btn2" id="plAsk">KI um Rat fragen</button><button type="button" class="k-btn2" id="plRes">Details mit KI ergänzen</button>${PL_EDIT!=="new"?`<button type="button" class="k-btn2" id="plUpd">Mit KI aktualisieren</button>`:""}<button type="button" class="textbtn" id="plAns">Antwort einfügen</button></div><p class="k-muted pl-hint">„Um Rat fragen“ holt Bewertung und Beschreibung. „Details ergänzen“ lässt die KI fehlende Angaben im Web suchen, mit Quellen. ${aiKey()?"Die App fragt die KI direkt und speichert den Wegpunkt vorher. Lange drücken schickt die Anfrage stattdessen an deine KI-App.":"Die Antwort teilst du danach mit der App oder kopierst sie und tippst auf „Antwort einfügen“."} Deine eigenen Angaben bleiben.</p>`;
+  h+=`<h3 class="pl-sh">Fotos</h3><div id="plPhoto"></div>`;
   h+=`<h3 class="pl-sh">Kosten</h3><div class="k-line">${plIn("ca","Betrag",p.cost.a===""?"":String(p.cost.a).replace(".",","),{cls:"k-grow",attrs:'data-v="num" inputmode="decimal"'})}<label class="k-f"><span>Währung</span>${kCurSel("plf-cc",p.cost.c,"Währung").replace("<select ",'<select data-k="cc" ')}</label><output class="k-eq" id="plEq"></output></div>`;
   h+=`<div class="opts pl-per" role="group" aria-label="Kosten gelten">`+[["person","pro Person"],["pauschal","pauschal"]].map(([k,n])=>`<button type="button" class="opt" data-per="${k}" aria-pressed="${p.cost.per===k}">${n}</button>`).join("")+`</div>`;
   h+=`<h3 class="pl-sh">Notiz</h3>${plTa("note","Notiz von mir",p.note)}`;
@@ -1985,16 +2023,30 @@ function plWhereHTML(p,where){if(!p.id||!plById(p.id)) return `<p class="k-muted
   if(plPlannable(p)&&p.act) return `<p class="k-muted">Noch nicht eingeplant. Wähl ihn im Planer bei einem Tag in ${plE(p.breg==="*"?"einer beliebigen Region":[...p.breg].map(c=>REG[c].name).join(" oder "))}.</p><button type="button" class="textbtn" id="plGoPlan" data-i="-1">Zum Planer</button>`;
   if(plPlannable(p)&&!p.act) return `<p class="k-muted">Im Planer ist kein Platz mehr frei (höchstens ${PL_FREE.length} eigene Wegpunkte). Nimm einen anderen aus der Bali-Reise, dann rückt dieser nach.</p>`;
   return "";}
-function plPhotoHTML(){const ph=PL_PH, has=ph.blob||(!ph.remove&&ph.id);
-  let h=has?`<div class="pl-prev">${ph.url?`<img src="${ph.url}" alt="Vorschau des Fotos">`:`<img data-plimg="${ph.id}" alt="Foto">`}</div>`:`<p class="k-muted">Noch kein Foto.</p>`;
-  h+=`<div class="k-acts"><label class="lg-add" for="plf-photo"><input type="file" accept="image/*" id="plf-photo">${has?"Foto ersetzen":"Foto wählen"}</label>${has?`<button type="button" class="textbtn" id="plPhRm">Foto entfernen</button>`:""}</div>`;
+// PL_PH.items: [{id} gespeichert | {blob,url} neu], das erste ist das Titelbild. Entfernen wirkt erst beim Speichern.
+const PL_PHMAX=12;
+function plPhotoHTML(){const L=PL_PH.items, n=L.length;
+  let h=n?`<ul class="pl-phs" aria-label="Fotos, das erste ist das Titelbild">`+L.map((x,i)=>`<li class="pl-ph"><div class="pl-ph-w">${x.url?`<img src="${x.url}" alt="Foto ${i+1}">`:`<img data-plimg="${plE(x.id)}" alt="Foto ${i+1}">`}<button type="button" class="pl-ph-x" data-phx="${i}" aria-label="Foto ${i+1} entfernen" title="Entfernen">×</button></div>${i===0?`<span class="pl-ph-cv">Titelbild</span>`:`<button type="button" class="textbtn" data-phcv="${i}" aria-label="Foto ${i+1} als Titelbild">Als Titelbild</button>`}</li>`).join("")+`</ul>`:`<p class="k-muted">Noch keine Fotos.</p>`;
+  h+=`<div class="k-acts">${n<PL_PHMAX?`<label class="lg-add" for="plf-photo"><input type="file" accept="image/*" id="plf-photo" multiple>Fotos hinzufügen</label>`:""}<span class="k-muted" aria-live="polite">${n} von ${PL_PHMAX}</span></div>`;
   return h;}
-function plRenderPhoto(){const box=document.getElementById("plPhoto"); if(!box) return; box.innerHTML=plPhotoHTML(); plFillImgs(box);
-  const inp=document.getElementById("plf-photo"); inp.onchange=async()=>{const f=inp.files&&inp.files[0]; inp.value=""; if(!f) return;
-    if(f.type&&!/^image\//.test(f.type)){toast("Nur Bilder gehen hier."); return;}
-    try{const b=await lgShrink(f); if(PL_PH.url) URL.revokeObjectURL(PL_PH.url); PL_PH.blob=b; PL_PH.url=URL.createObjectURL(b); PL_PH.remove=false; plRenderPhoto(); plFocus("plf-photo");}
-    catch(e){toast("Das Bild ließ sich nicht lesen. Probier ein anderes.");}};
-  const rm=document.getElementById("plPhRm"); if(rm) rm.onclick=()=>{if(PL_PH.url) URL.revokeObjectURL(PL_PH.url); PL_PH.blob=null; PL_PH.url=""; PL_PH.remove=true; plRenderPhoto(); plFocus("plf-photo");};}
+function plRenderPhoto(focus){const box=document.getElementById("plPhoto"); if(!box) return; box.innerHTML=plPhotoHTML(); plFillImgs(box);
+  const inp=document.getElementById("plf-photo"); if(inp) inp.onchange=async()=>{const fs=[...(inp.files||[])]; inp.value=""; if(fs.length) await plAddPhotos(fs);};
+  box.querySelectorAll("[data-phx]").forEach(b=>b.onclick=()=>{const i=+b.dataset.phx, x=PL_PH.items.splice(i,1)[0];
+    if(x){if(x.blob&&x.url){try{URL.revokeObjectURL(x.url);}catch(e){}} if(x.id) PL_PH.removed.push(x.id);} PL_DIRTY=true;
+    plRenderPhoto(PL_PH.items.length?`[data-phx="${Math.min(i,PL_PH.items.length-1)}"]`:"#plf-photo"); toast("Foto entfernt. Speichern nicht vergessen.");});
+  box.querySelectorAll("[data-phcv]").forEach(b=>b.onclick=()=>{const i=+b.dataset.phcv, x=PL_PH.items.splice(i,1)[0]; PL_PH.items.unshift(x); PL_DIRTY=true;
+    plRenderPhoto('[data-phx="0"]'); toast("Titelbild gewählt.");});
+  if(focus){const el=box.querySelector(focus)||box.querySelector("#plf-photo,[data-phx]"); if(el) el.focus({preventScroll:true});}}
+async function plAddPhotos(fs){const room=PL_PHMAX-PL_PH.items.length, over=Math.max(0,fs.length-room); let add=0, bad=0;
+  for(const f of fs.slice(0,Math.max(0,room))){if(f.type&&!/^image\//.test(f.type)){bad++; continue;}
+    try{const b=await lgShrink(f); if(!PL_PH) return; PL_PH.items.push({id:"",blob:b,url:URL.createObjectURL(b)}); add++;}catch(e){bad++;}}
+  if(!PL_PH) return; if(add) PL_DIRTY=true; plRenderPhoto("#plf-photo");
+  toast(over?`Höchstens ${PL_PHMAX} Fotos. ${over===1?"Ein Foto wurde":over+" Fotos wurden"} nicht übernommen.`:bad?(add?`${add} hinzugefügt, ${bad} ließ sich nicht lesen.`:"Das Bild ließ sich nicht lesen. Probier ein anderes."):add===1?"Foto hinzugefügt.":`${add} Fotos hinzugefügt.`);}
+// Neue Fotos in IndexedDB ablegen, entfernte löschen, Reihenfolge in d.photos übernehmen
+async function plSavePhotos(d){let lost=false; const ids=[];
+  for(const x of PL_PH.items){if(x.blob){const nid="f"+Date.now().toString(36)+Math.random().toString(36).slice(2,6); if(!await plPut(nid,x.blob)) lost=true; x.id=nid; x.blob=null; if(x.url) PL_URL[nid]=x.url;} if(x.id) ids.push(x.id);}
+  PL_PH.removed.forEach(id=>{if(!ids.includes(id)) plDelImg(id);}); PL_PH.removed=[];
+  d.photos=ids; d.photo=ids[0]||""; if(lost) toast("Die Fotos bleiben nur, bis die Seite geschlossen wird.");}
 function plErr(k,msg){const inp=document.getElementById("plf-"+k); if(!inp) return; const old=document.getElementById("plerr-"+k); if(old) old.remove();
   if(!msg){inp.removeAttribute("aria-invalid"); inp.removeAttribute("aria-describedby"); return;}
   inp.setAttribute("aria-invalid","true"); inp.setAttribute("aria-describedby","plerr-"+k);
@@ -2014,24 +2066,24 @@ function plRead(){const f=document.getElementById("plForm"), v=k=>{const el=f.qu
   const base=PL_EDIT==="new"?plClean({}):JSON.parse(JSON.stringify(plById(PL_EDIT)||plClean({})));
   const pr=f.querySelector("[data-star][aria-pressed=true]"), per=f.querySelector("[data-per][aria-pressed=true]"), full=f.querySelector("[data-full][aria-pressed=true]");
   const ca=kNum(v("ca"));
-  Object.assign(base,{name:v("name"),type:PL_TYPEN[v("type")]?v("type"):"ausflug",land:v("land"),region:v("region"),stadt:v("stadt"),addr:v("addr"),maps:v("maps"),web:v("web"),insta:v("insta"),
+  Object.assign(base,{name:v("name"),type:PL_TYPEN[v("type")]?v("type"):"ausflug",land:v("land"),region:v("region"),area:v("area"),stadt:v("stadt"),addr:v("addr"),maps:v("maps"),web:v("web"),insta:v("insta"),
     myR:pr?+pr.dataset.star:0,myFb:v("myFb"),cR:v("cR"),cFb:v("cFb"),note:v("note"),trip:v("trip"),breg:v("trip")===PL_BALI?v("breg"):base.breg,full:full?full.dataset.full==="1":false,
     cost:{a:isNaN(ca)?"":ca,c:v("cc")||"EUR",per:per?per.dataset.per:"person"},hours:v("hours"),
     depthFrom:plN(v("dFrom"),200),depthTo:plN(v("dTo"),200),cert:PL_CERTL[v("cert")]?v("cert"):"",
     hike:plHikeClean({up:v("hUp"),km:v("hKm"),time:v("hTime"),hut:{has:!!f.querySelector('[data-hut="1"][aria-pressed=true]'),name:v("hutName"),dogs:v("hutDogs"),sleep:!!f.querySelector('[data-sleep="1"][aria-pressed=true]'),
       price:{a:v("hutA"),c:v("hutC"),hp:!!(document.getElementById("plf-hutHp")||{}).checked}}})});
-  return base;}
+  return plAreaFix(base);}
 function plOpen(id,ret,pre){const p=id?plById(id):null; if(id&&!p) return;
   go("v-plform",ret,()=>plFill(p,pre));}
 function plFill(p,pre){PL_EDIT=p?p.id:"new"; PL_DEL=false;
-  let d=p?JSON.parse(JSON.stringify(p)):plClean({land:PL_F.land,region:PL_F.region,stadt:PL_F.stadt,type:PL_F.type||"ausflug",trip:PL_F.trip&&PL_F.trip!=="idee"?PL_F.trip:"",...(pre||{})});
+  let d=p?JSON.parse(JSON.stringify(p)):plClean({land:PL_F.land,region:PL_F.region,area:PL_F.area,stadt:PL_F.stadt,type:PL_F.type||"ausflug",trip:PL_F.trip&&PL_F.trip!=="idee"?PL_F.trip:"",...(pre||{})});
   if(!p&&d.trip===PL_BALI){const k=Object.keys(REG).find(k=>REG[k].name===d.stadt); if(k) d.breg=k;}
-  PL_PH={id:p?p.photo:"",blob:null,url:"",remove:false};
+  PL_PH={items:(p?p.photos||[]:[]).map(id=>({id})),removed:[]};
   const body=document.getElementById("plBody"); body.innerHTML=plFormHTML(d,!p);
   plRenderPhoto(); plWireForm(); plEq();}
 // Formular verlassen: Zurück zur Seite davor. plDrop räumt auf, sobald die Seite aus dem Verlauf fällt.
 function plClose(){if(VIEW==="v-plform") back();}
-function plDrop(){if(PL_PH&&PL_PH.url){try{URL.revokeObjectURL(PL_PH.url);}catch(e){}} PL_EDIT=null; PL_PH=null; PL_DEL=false; document.getElementById("plBody").innerHTML="";}
+function plDrop(){if(PL_PH) PL_PH.items.forEach(x=>{if(x.blob&&x.url){try{URL.revokeObjectURL(x.url);}catch(e){}}}); PL_EDIT=null; PL_PH=null; PL_DEL=false; document.getElementById("plBody").innerHTML="";}
 function plPasteBox(){let box=document.getElementById("plPaste"); const at=document.getElementById("plAns"); if(!at) return;
   if(!box){box=document.createElement("div"); box.id="plPaste"; box.className="rs-paste"; at.closest(".k-acts").after(box);}
   box.innerHTML=`<label class="k-f k-wide" for="plPasteTa"><span>Antwort der KI</span><textarea id="plPasteTa" rows="5" spellcheck="false" placeholder="Lange auf das Feld drücken und Einfügen wählen"></textarea></label>
@@ -2048,7 +2100,8 @@ function plWireForm(){const f=document.getElementById("plForm"); PL_DIRTY=false;
   const ans=document.getElementById("plAns"); if(ans) ans.onclick=async()=>{const txt=await kuClip();
     if(/"name"\s*:/.test(txt||"")){PL_DIRTY=false; plFromShare(txt,""); return;}
     plPasteBox();};
-  const ask=document.getElementById("plAsk"); if(ask) ask.onclick=()=>{const base=PL_EDIT==="new"?{}:plById(PL_EDIT)||{}; let d; try{d=plRead();}catch(e){d=null;} plAsk(Object.assign({},base,d&&d.name!==undefined?d:{}));};
+  const ask=document.getElementById("plAsk"); aiWire(ask,async sh=>{if(sh){const base=PL_EDIT==="new"?{}:plById(PL_EDIT)||{}; let d; try{d=plRead();}catch(e){d=null;} plAsk(Object.assign({},base,d&&d.name!==undefined?d:{})); return;}
+    const p=await plFormPrep("ask"); if(p) plAsk(p,ask,false);});
   f.addEventListener("focusout",e=>{const t=e.target; if(t.matches&&t.matches("input[data-v]")) plErr(t.dataset.k,plCheck(t)); if(t.id==="plf-dFrom"){const d=document.getElementById("plf-dTo"); if(d&&d.value.trim()) plErr("dTo",plCheck(d));} if(t.id==="plf-stadt"||t.id==="plf-trip") plAutoReg();});
   f.addEventListener("input",e=>{const t=e.target; if(t.matches&&t.matches("input[data-v]")&&t.getAttribute("aria-invalid")) plErr(t.dataset.k,""); if(t.id==="plf-ca") plEq();});
   document.getElementById("plf-cc").onchange=plEq;
@@ -2057,8 +2110,10 @@ function plWireForm(){const f=document.getElementById("plForm"); PL_DIRTY=false;
   f.querySelectorAll("[data-hut]").forEach(b=>b.addEventListener("click",()=>{document.getElementById("plHutF").hidden=b.dataset.hut!=="1";}));
   f.querySelectorAll("[data-sleep]").forEach(b=>b.addEventListener("click",()=>{document.getElementById("plHutP").hidden=b.dataset.sleep!=="1";}));
   document.getElementById("plf-type").onchange=e=>{const ty=e.target.value; document.getElementById("plDiveF").hidden=ty!=="tauchplatz"; document.getElementById("plHikeF").hidden=ty!=="wanderung";};
-  const upb=document.getElementById("plUpd"); if(upb) upb.onclick=()=>{const base=plById(PL_EDIT)||{}; let d; try{d=plRead();}catch(e){d=null;} plResearch(Object.assign({},base,d&&d.name!==undefined?d:{}),true);};
-  const res=document.getElementById("plRes"); if(res) res.onclick=()=>{const base=PL_EDIT==="new"?{}:plById(PL_EDIT)||{}; let d; try{d=plRead();}catch(e){d=null;} plResearch(Object.assign({},base,d||{}));};
+  const upb=document.getElementById("plUpd"); aiWire(upb,async sh=>{if(sh){const base=plById(PL_EDIT)||{}; let d; try{d=plRead();}catch(e){d=null;} plResearch(Object.assign({},base,d&&d.name!==undefined?d:{}),true); return;}
+    const p=await plFormPrep("upd"); if(p) plResearch(p,true,upb,false);});
+  const res=document.getElementById("plRes"); aiWire(res,async sh=>{if(sh){const base=PL_EDIT==="new"?{}:plById(PL_EDIT)||{}; let d; try{d=plRead();}catch(e){d=null;} plResearch(Object.assign({},base,d||{})); return;}
+    const p=await plFormPrep("res"); if(p) plResearch(p,false,res,false);});
   f.querySelectorAll("[data-star]").forEach(b=>b.onclick=()=>{const n=+b.dataset.star, cur=+(f.querySelector("[data-star][aria-pressed=true]")||{dataset:{star:0}}).dataset.star, v=cur===n?0:n;
     f.querySelectorAll("[data-star]").forEach(x=>x.setAttribute("aria-pressed",+x.dataset.star===v));
     f.querySelector("#plStars .lg-rv").textContent=v?RS_FACE_L[v-1]:"noch offen";});
@@ -2078,23 +2133,33 @@ function plWhereUpd(){const box=document.getElementById("plWhere"); if(!box||PL_
 function plWireWhere(){const g=document.getElementById("plGoPlan"); if(g) g.onclick=()=>{if(g.dataset.gp){const tr=g.dataset.gp, i=+g.dataset.i; gpSwitch(tr,{tab:"tage",day:i}); return;}const i=+g.dataset.i; if(gpOn()){gpSwitch(PL_BALI,{tab:"tage",day:i>=0?bDay(i)-1:-1}); return;}
     const day=i>=0?bDay(i):0; GP_TAB=day?"w"+rsWeekOf(day):rsDefTab(); render(); show("v-plan"); const el=day&&document.getElementById("rsday-"+day); if(el){el.scrollIntoView({block:"start"}); window.scrollBy(0,-8); const h=document.getElementById("rsdh-"+day); if(h){h.tabIndex=-1; h.focus({preventScroll:true});}}};}
 function plAskDel(){const p=plById(PL_EDIT); if(!p) return; const box=document.getElementById("plDelBox"), w=plWhere(p);
-  box.innerHTML=`<div class="k-confirm" role="group" aria-labelledby="plDq"><p id="plDq" tabindex="-1">„${plE(p.name)}“ löschen?${p.photo?" Das Foto wird mitgelöscht.":""}${w.length?` Er steht ${w.length===1?"an einem Tag":"an "+w.length+" Tagen"} im Plan und wird dort durch freie Zeit ersetzt.`:""}${p.seed?" Die Aktivität bleibt im Planer, nur deine Angaben dazu gehen verloren.":""}</p>
+  box.innerHTML=`<div class="k-confirm" role="group" aria-labelledby="plDq"><p id="plDq" tabindex="-1">„${plE(p.name)}“ löschen?${p.photos.length>1?" Die Fotos werden mitgelöscht.":p.photos.length?" Das Foto wird mitgelöscht.":""}${w.length?` Er steht ${w.length===1?"an einem Tag":"an "+w.length+" Tagen"} im Plan und wird dort durch freie Zeit ersetzt.`:""}${p.seed?" Die Aktivität bleibt im Planer, nur deine Angaben dazu gehen verloren.":""}</p>
     <div class="k-acts"><button type="button" class="k-btn2" id="plDy">„${plE(p.name.length>28?p.name.slice(0,26)+"…":p.name)}“ löschen</button><button type="button" class="textbtn" id="plDn">Behalten</button></div></div>`;
   plFocus("plDq");
   document.getElementById("plDn").onclick=()=>{box.innerHTML=""; plFocus("plDel");};
-  document.getElementById("plDy").onclick=()=>{const name=p.name; plDelImg(p.photo); PL.items=PL.items.filter(x=>x.id!==p.id); plCommit(); PL_DIRTY=false; plClose(); toast(`„${name}“ gelöscht.`);};}
+  document.getElementById("plDy").onclick=()=>{const name=p.name; (p.photos||[]).forEach(id=>plDelImg(id)); PL.items=PL.items.filter(x=>x.id!==p.id); plCommit(); PL_DIRTY=false; plClose(); toast(`„${name}“ gelöscht.`);};}
 async function plSaveForm(){const f=document.getElementById("plForm"); let first=null; const wasDirty=PL_DIRTY;
   f.querySelectorAll("input[data-v]").forEach(inp=>{if(inp.offsetParent===null){plErr(inp.dataset.k,""); return;} const m=plCheck(inp); plErr(inp.dataset.k,m); if(m&&!first) first=inp;});
   if(first){first.focus(); toast("Bitte prüf die markierten Felder."); return;}
   PL_DIRTY=false;
   const d=plRead(), isNew=PL_EDIT==="new";
-  if(PL_PH.blob){const nid="f"+Date.now().toString(36)+Math.random().toString(36).slice(2,6), ok=await plPut(nid,PL_PH.blob); if(d.photo) plDelImg(d.photo); d.photo=nid; if(!ok) toast("Das Foto bleibt nur, bis die Seite geschlossen wird.");}
-  else if(PL_PH.remove&&d.photo){plDelImg(d.photo); d.photo="";}
+  await plSavePhotos(d);
   if(isNew) PL.items.push(d); else PL.items=PL.items.map(x=>x.id===d.id?d:x);
   plCommit(); plClose();
   const p=plById(d.id), plan=p&&p.act&&plPlannable(p)&&!p.seed;
   toast(isNew?(plan?`„${d.name}“ angelegt und im Planer verfügbar.`:`„${d.name}“ angelegt.`):"Gespeichert.");
   if(isNew){const c=document.getElementById("plc-"+d.id); if(c&&c.offsetParent!==null) c.focus();}}
+
+// Formular speichern ohne es zu schließen. noName: Name darf leer sein (Recherche nur mit Link), dann vorläufig „Ohne Namen“.
+async function plPersistForm(noName){const f=document.getElementById("plForm"); if(!f) return null; let first=null;
+  f.querySelectorAll("input[data-v]").forEach(inp=>{if(inp.offsetParent===null||(noName&&inp.dataset.v==="req")){plErr(inp.dataset.k,""); return;} const m=plCheck(inp); plErr(inp.dataset.k,m); if(m&&!first) first=inp;});
+  if(first){first.focus(); toast("Bitte prüf die markierten Felder."); return null;}
+  const d=plRead(), isNew=PL_EDIT==="new"; if(!d.name) d.name="Ohne Namen";
+  await plSavePhotos(d);
+  if(isNew) PL.items.push(d); else PL.items=PL.items.map(x=>x.id===d.id?d:x);
+  plCommit(); PL_EDIT=d.id; PL_DIRTY=false;
+  if(isNew){const t=document.getElementById("plT"), s=document.getElementById("plSave"); if(t) t.textContent="Wegpunkt bearbeiten"; if(s) s.textContent="Speichern";}
+  return plById(d.id);}
 
 /* ---- Details im Plan (openAct) ---- */
 function plActHTML(actId){return plPlaceHTML(plByAct(actId),false);}
@@ -2104,7 +2169,9 @@ function plCostTxt(p,group){if(!plCostE(p)) return ""; const g=Math.max(1,+group
   return g>1?`${kE(plCostE(p))} pauschal · ${kE(plCostE(p)/g)} mein Anteil`:`${kShow(+p.cost.a,p.cost.c)} pauschal`;}
 function plPlaceHTML(p,ro,group,fb){if(!p) return "";
   let h=`<div class="pl-act">`;
-  if(p.photo&&!ro) h+=`<div class="pl-actimg-w"><img class="pl-actimg" data-plimg="${p.photo}" alt="Foto: ${plE(p.name)}"></div>`;
+  const phs=ro?[]:(p.photos||[]).filter(Boolean), nph=phs.length;
+  if(nph){h+=`<button type="button" class="pl-actimg-w pl-cover" id="plBig-0" data-plbig="${plE(phs[0])}" data-plt="${plE(p.name)}${nph>1?` · Foto 1 von ${nph}`:""}" aria-label="Titelbild groß ansehen"><img class="pl-actimg" data-plimg="${plE(phs[0])}" alt="Foto: ${plE(p.name)}"></button>`;
+    if(nph>1) h+=`<ul class="pl-strip" aria-label="Weitere Fotos">`+phs.slice(1).map((id,i)=>`<li><button type="button" class="pl-sb" id="plBig-${i+1}" data-plbig="${plE(id)}" data-plt="${plE(p.name)} · Foto ${i+2} von ${nph}" aria-label="Foto ${i+2} von ${nph} groß ansehen"><img data-plimg="${plE(id)}" alt=""></button></li>`).join("")+`</ul>`;}
   h+=ro?(p.cR?`<p class="pl-rt pl-rt-big"><span class="pl-pair"><span class="pl-rl">Claude</span><span class="pl-cr">${plE(p.cR)}</span></span></p>`:""):`${plRates(p,"Meine Bewertung"," pl-rt-big")}`;
   const g=group||(p.trip?gpLoad(p.trip).group:1);
   const hk=p.hike||{}, hike=p.type==="wanderung"?[["Länge",hk.km!==""?plFmtN(hk.km)+" km":""],["Höhenmeter",hk.up!==""?plFmtN(hk.up)+" m bergauf":""],["Gehzeit",hk.time],["Hütte",plHutTxt(p)]]:[];
@@ -2121,9 +2188,14 @@ function plPlaceHTML(p,ro,group,fb){if(!p) return "";
   return h+`</div>`;}
 function plWireAct(){const b=document.getElementById("plActEdit"); if(!b) return; plFillImgs(document.getElementById("actBody"));
   b.onclick=()=>plOpen(b.dataset.plid,b);
-  const a=document.getElementById("plActAsk"); if(a) a.onclick=()=>plAsk(plById(a.dataset.plid));
-  const r=document.getElementById("plActRes"); if(r) r.onclick=()=>plResearch(plById(r.dataset.plid));
-  const u=document.getElementById("plActUpd"); if(u) u.onclick=()=>plResearch(plById(u.dataset.plid),true);}
+  document.querySelectorAll("#actBody [data-plbig]").forEach(x=>x.onclick=()=>plBig(x));
+  const a=document.getElementById("plActAsk"); aiWire(a,sh=>plAsk(plById(a.dataset.plid),a,sh));
+  const r=document.getElementById("plActRes"); aiWire(r,sh=>plResearch(plById(r.dataset.plid),false,r,sh));
+  const u=document.getElementById("plActUpd"); aiWire(u,sh=>plResearch(plById(u.dataset.plid),true,u,sh));}
+// Foto als ganze Seite (v-img), Zurück führt zur Übersicht
+async function plBig(btn){const u=await plUrl(btn.dataset.plbig); if(!u){toast("Dieses Foto ist auf dem Gerät nicht mehr da."); return;}
+  const t=btn.dataset.plt||"Foto", im=document.getElementById("lgLbImg");
+  go("v-img",btn,()=>{im.src=u; im.alt=t; document.getElementById("t-img").textContent=t;});}
 
 /* ---- Start: einmal vorbelegen, dann im Planer eintragen (vor readHash/normalize) ---- */
 plSeed(); plSync(); plSave();
@@ -2145,7 +2217,7 @@ function plShareParse(text,subject){text=String(text||""); subject=String(subjec
   let name=subject||rest[0]||"";
   if(pre.maps&&rest.length>1&&!pre.addr) pre.addr=rest.slice(1).join(", ");
   name=name.replace(/\s*[|·–-]\s*(Google Maps|Instagram)\s*$/i,"").trim();
-  if(name&&name.length<=80&&!pre.insta) pre.name=name; else if(name&&pre.insta) pre.note="Gesehen auf Instagram: "+name.slice(0,200);
+  if(name&&name.length<=80&&!pre.insta) pre.name=name;   // Instagram: Text ist meist Caption oder Kanalname, nicht übernehmen
   return {pre,urls};}
 function plMeta(html){const g=p=>{const m=html.match(new RegExp(`<meta[^>]+(?:property|name)=["']${p}["'][^>]*content=["']([^"']*)["']`,"i"))||html.match(new RegExp(`<meta[^>]+content=["']([^"']*)["'][^>]*(?:property|name)=["']${p}["']`,"i")); return m?plUnEnt(m[1]):"";};
   const t=html.match(/<title[^>]*>([^<]*)<\/title>/i);
@@ -2167,13 +2239,12 @@ async function plFromShare(text,subject){
   const html=await plHttp(src,false); if(!html||PL_EDIT!=="new"){toast("Link übernommen. Name und Ort bitte ergänzen."); return;}
   const m=plMeta(html), set=(k,v)=>{const el=document.getElementById("plf-"+k); if(el&&!el.value.trim()&&v){el.value=v; el.dispatchEvent(new Event("input",{bubbles:true}));}};
   let title=m.title;
-  if(pre.insta){const q=title.match(/^(.*?) (?:on|auf) Instagram/i); const cap=(m.desc.match(/[:：]\s*["“](.*)["”]\s*$/s)||[])[1]||"";
-    set("note",(`Gesehen auf Instagram${q?" bei "+q[1]:""}. `+(cap||m.desc)).slice(0,400)); title="";}
-  else set("note",m.desc.slice(0,400));
+  if(pre.insta) title="";   // Caption und Kanalname bleiben draußen, Notiz und Name leer
+  else if(m.desc&&m.desc.length<=160) set("note",m.desc);
   title=title.replace(/\s*[|·–-]\s*[^|·–-]{1,40}$/,"").trim();
   set("name",title.slice(0,80));
-  if(m.img&&!PL_PH.blob&&!PL_PH.id){const b=await plHttp(new URL(m.img,src).href,true);
-    if(b&&PL_EDIT==="new"){try{const s=await lgShrink(b); PL_PH.blob=s; PL_PH.url=URL.createObjectURL(s); PL_PH.remove=false; plRenderPhoto();}catch(e){}}}
+  if(m.img&&PL_PH&&!PL_PH.items.length){const b=await plHttp(new URL(m.img,src).href,true);
+    if(b&&PL_EDIT==="new"&&PL_PH){try{const s=await lgShrink(b); PL_PH.items.unshift({id:"",blob:s,url:URL.createObjectURL(s)}); plRenderPhoto();}catch(e){}}}
   toast("Wegpunkt aus dem geteilten Link angelegt. Bitte prüfen und speichern.");}
 (function plShareInit(){const C=window.Capacitor, S=C&&C.Plugins&&C.Plugins.KuShare; if(!S) return;
   const go=d=>{if(d&&(d.text||d.subject)) setTimeout(()=>plFromShare(d.text,d.subject),300);};
@@ -2181,7 +2252,7 @@ async function plFromShare(text,subject){
 
 /* ---- Wegpunkt an Claude schicken: Beratung und Beschreibung, Antwort per Teilen zurück ---- */
 // Wegpunkt im Import-Format (Feldnamen wie in PL_FMT), für beide KI-Anfragen
-function plJsonOf(p){const c=p.cost||{}, o={kuId:p.id||"",name:p.name||"",typ:PL_TYPEN[p.type]||"Ausflug",land:p.land||"",region:p.region||"",stadt:p.stadt||"",adresse:p.addr||"",
+function plJsonOf(p){const c=p.cost||{}, o={kuId:p.id||"",name:p.name||"",typ:PL_TYPEN[p.type]||"Ausflug",land:p.land||"",region:p.region||"",gebiet:p.area||"",stadt:p.stadt||"",adresse:p.addr||"",
     oeffnungszeiten:p.hours||"",maps:p.maps||"",web:p.web||"",insta:p.insta||"",kosten:c.a!==""&&c.a!==undefined?c.a:null,waehrung:c.c||"EUR",pro:c.per==="pauschal"?"pauschal":"person",ganzerTag:!!p.full};
   if(p.type==="tauchplatz") Object.assign(o,{tiefeVon:p.depthFrom===""||p.depthFrom==null?null:p.depthFrom,tiefeBis:p.depthTo===""||p.depthTo==null?null:p.depthTo,brevet:PL_CERTS[p.cert]||""});
   if(p.type==="wanderung"){const h=plHikeClean(p.hike), u=h.hut; Object.assign(o,{hoehenmeter:h.up===""?null:h.up,laengeKm:h.km===""?null:h.km,gehzeit:h.time,
@@ -2189,7 +2260,7 @@ function plJsonOf(p){const c=p.cost||{}, o={kuId:p.id||"",name:p.name||"",typ:PL
   return o;}
 // Welche Felder noch leer sind, mit JSON-Schlüssel
 function plEmpty(p){const c=p.cost||{}, out=[], e=(v,l,k)=>{if(v===""||v==null) out.push(`${l} ("${k}")`);};
-  e(p.land,"Land","land"); e(p.region,"Region","region"); e(p.stadt,"Stadt","stadt"); e(p.addr,"Adresse","adresse"); e(p.hours,"Öffnungszeiten","oeffnungszeiten");
+  e(p.land,"Land","land"); e(p.region,"Region","region"); e(p.area,"Gebiet innerhalb der Region, falls üblich","gebiet"); e(p.stadt,"Stadt","stadt"); e(p.addr,"Adresse","adresse"); e(p.hours,"Öffnungszeiten","oeffnungszeiten");
   e(p.web,"offizielle Webseite","web"); e(p.maps,"Google-Maps-Link","maps"); e(p.insta,"Instagram","insta"); e(c.a,"Kosten mit Währung","kosten");
   if(p.type==="tauchplatz"){e(p.depthFrom,"Tiefe von in m","tiefeVon"); e(p.depthTo,"Tiefe bis in m","tiefeBis"); e(p.cert,"Mindest-Brevet","brevet");}
   if(p.type==="wanderung"){const h=plHikeClean(p.hike); e(h.up,"Höhenmeter bergauf","hoehenmeter"); e(h.km,"Länge in km","laengeKm"); e(h.time,"Gehzeit","gehzeit");
@@ -2207,7 +2278,8 @@ ${upd?"Bitte bring ALLE Angaben auf den aktuellen Stand: Preise, Öffnungszeiten
 Regeln:
 - Such auf der offiziellen Webseite, in Google Maps, auf Instagram und in anderen seriösen Quellen.
 - Fülle nur aus, was du belegen kannst. Sonst lass das Feld leer. Nichts erfinden.
-${upd?"":"- Keine Bewertung und kein Feedback, nur Fakten.\n"}- Preise als Zahl, dazu "waehrung" (EUR, IDR oder SGD).
+${upd?"":"- Keine Bewertung und kein Feedback, nur Fakten.\n"}- Ort: "region" ist die größere Region (z. B. Bali), "gebiet" der Teil darin (z. B. Nordbali), "stadt" der Ort. Gibt es kein übliches Gebiet, lass "gebiet" leer.
+- Preise als Zahl, dazu "waehrung" (EUR, IDR oder SGD).
 - Name und Art: Stimmen sie nicht (z. B. steht der Name eines Instagram-Kanals oder einer Person statt des Orts, oder die Art passt nicht), schreib den richtigen Ortsnamen in "name" bzw. die richtige Art in "typ" und setz "nameKorrigiert" bzw. "typKorrigiert" auf true. Mögliche Arten: ${PL_TYPES.map(x=>x[1]).join(", ")}. Kannst du den Ort nicht sicher bestimmen, lass Name und Art unverändert.
 - Antworte mit genau EINEM JSON-Codeblock in diesem Format. "kuId" nie ändern. In "quellen" stehen die URLs, die du genutzt hast.
 
@@ -2218,10 +2290,12 @@ async function plShareTxt(title,txt,none){const S=window.Capacitor&&window.Capac
   if(S){try{await S.share({title,text:txt,dialogTitle:"An KI schicken"}); return;}catch(e){if(e&&/cancel/i.test(String(e.message||e))) return;}}
   if(navigator.share){try{await navigator.share({title,text:txt}); return;}catch(e){if(e&&e.name==="AbortError") return;}}
   copy(txt,"Anfrage kopiert. Füg sie bei deiner KI ein.");}
-async function plResearch(p,upd){if(!p||!(String(p.name||"").trim()||p.insta||p.web||p.maps)){toast("Gib dem Wegpunkt zuerst einen Namen oder Link."); plFocus("plf-name"); return;}
-  plShareTxt((upd?"Aktualisieren: ":"Details: ")+(p.name||"Wegpunkt"),plResText(p,upd));}
+async function plResearch(p,upd,btn,share){if(!p||!(String(p.name||"").trim()||p.insta||p.web||p.maps)){toast("Gib dem Wegpunkt zuerst einen Namen oder Link."); plFocus("plf-name"); return;}
+  const title=(upd?"Aktualisieren: ":"Details: ")+(p.name||"Wegpunkt"), txt=plResText(p,upd);
+  if(share||!btn||!aiKey()){plShareTxt(title,txt); return;}
+  aiRun(btn,{prompt:txt,apply:plAIApply(p),share:()=>plShareTxt(title,txt)});}
 function plAskText(p){const tr=p.trip?allTrips().find(t=>t.id===p.trip):null, c=p.cost||{};
-  const info=[["Name",p.name],["Art",PL_TYPEN[p.type]],["Land",p.land],["Region",p.region],["Stadt",p.stadt],["Adresse",p.addr],["Öffnungszeiten",p.hours],["Details",plExtra(p)],["Hütte",p.type==="wanderung"?plHutTxt(p):""],["Google Maps",p.maps],["Webseite",p.web],["Instagram",p.insta],
+  const info=[["Name",p.name],["Art",PL_TYPEN[p.type]],["Land",p.land],["Region",p.region],["Gebiet",p.area],["Stadt",p.stadt],["Adresse",p.addr],["Öffnungszeiten",p.hours],["Details",plExtra(p)],["Hütte",p.type==="wanderung"?plHutTxt(p):""],["Google Maps",p.maps],["Webseite",p.web],["Instagram",p.insta],
     ["Kosten",c.a!==""&&c.a!==undefined?`${c.a} ${c.c} ${c.per==="pauschal"?"pauschal":"pro Person"}`:""],["Meine Notiz",p.note],["Mein Feedback",p.myFb],["Reise",tr?tr.name:"noch keine, nur eine Idee"]]
     .filter(x=>x[1]).map(([k,v])=>`- ${k}: ${v}`).join("\n");
   const js=JSON.stringify([{...plJsonOf(p),bewertung:"",feedback:""}],null,1);
@@ -2237,14 +2311,114 @@ Bitte antworte in zwei Teilen:
 - "kuId" und "name" unverändert lassen.
 - "bewertung": deine Bewertung als "x/10".
 - "feedback": Beschreibung und Beratung in 2 bis 4 Sätzen.
-- Leere Felder ergänzen, wenn du es sicher weißt (Land, Region, Stadt, Adresse, Öffnungszeiten, offizielle Webseite, Instagram, Google-Maps-Link, Kosten als Zahl, Währung EUR/IDR/SGD, "pro" = "person" oder "pauschal", "ganzerTag"; Tauchplätze bekommen "typ": "Tauchspot" und, wenn bekannt, "tiefeVon", "tiefeBis" in Metern und "brevet"; Wanderungen "hoehenmeter", "laengeKm", "gehzeit" und "huette"). Sonst leer lassen, nichts erfinden.
+- Leere Felder ergänzen, wenn du es sicher weißt (Land, Region wie "Bali", Gebiet wie "Nordbali" falls üblich, Stadt, Adresse, Öffnungszeiten, offizielle Webseite, Instagram, Google-Maps-Link, Kosten als Zahl, Währung EUR/IDR/SGD, "pro" = "person" oder "pauschal", "ganzerTag"; Tauchplätze bekommen "typ": "Tauchspot" und, wenn bekannt, "tiefeVon", "tiefeBis" in Metern und "brevet"; Wanderungen "hoehenmeter", "laengeKm", "gehzeit" und "huette"). Sonst leer lassen, nichts erfinden.
 - Nur gültiges JSON, keine Kommentare, keine zusätzlichen Felder.
 
 \`\`\`json
 ${js}
 \`\`\``;}
-async function plAsk(p){if(!p||!String(p.name||"").trim()){toast("Gib dem Wegpunkt zuerst einen Namen."); plFocus("plf-name"); return;}
-  plShareTxt("Wegpunkt: "+p.name,plAskText(p));}
+async function plAsk(p,btn,share){if(!p||!String(p.name||"").trim()){toast("Gib dem Wegpunkt zuerst einen Namen."); plFocus("plf-name"); return;}
+  const title="Wegpunkt: "+p.name, txt=plAskText(p);
+  if(share||!btn||!aiKey()){plShareTxt(title,txt); return;}
+  aiRun(btn,{prompt:txt,apply:plAIApply(p),share:()=>plShareTxt(title,txt)});}
+// Formular vor der direkten Anfrage prüfen und speichern, damit die Antwort per kuId genau diesen Wegpunkt trifft
+async function plFormPrep(kind){if(AI_RUN){toast("Die KI arbeitet noch. Warte kurz oder brich ab."); return null;}
+  const v=k=>((document.getElementById("plf-"+k)||{}).value||"").trim(), nm=v("name");
+  if(kind==="ask"&&!nm){toast("Gib dem Wegpunkt zuerst einen Namen."); plFocus("plf-name"); return null;}
+  if(!nm&&!(v("insta")||v("web")||v("maps"))){toast("Gib dem Wegpunkt zuerst einen Namen oder Link."); plFocus("plf-name"); return null;}
+  const p=await plPersistForm(!nm); if(!p) return null;
+  return nm?p:{...p,name:""};}
+// Antwort der KI übernehmen wie eine geteilte Antwort (gleiche Regeln beim Zusammenführen)
+function plAIApply(p){return async text=>{
+  if(!/"name"\s*:/.test(text)) return AI_NOJSON;
+  if(VIEW==="v-plform"&&PL_DIRTY&&PL_EDIT===p.id&&!await plPersistForm(!((document.getElementById("plf-name")||{}).value||"").trim())) return "Bitte prüf die markierten Felder, dann frag noch einmal.";
+  PL_DIRTY=false; plFromShare(text,""); return "";};}
+
+/* ---- KI direkt fragen (eigener Anthropic-Schlüssel, nur auf diesem Gerät; nicht in Sicherungen, nicht in Links) ---- */
+const AI_LS_KEY="ewa-ai-key", AI_LS_MODEL="ewa-ai-model", AI_URL="https://api.anthropic.com/v1/messages";
+const AI_MODELS=[["claude-sonnet-5-5","Schnell und günstig (Sonnet)"],["claude-opus-5-5","Gründlicher (Opus)"]];
+const AI_NOJSON="Die KI hat keinen Datenblock geliefert. Versuch es noch einmal.";
+let AI_RUN=null, AI_SETERR="";
+function aiKey(){try{return localStorage.getItem(AI_LS_KEY)||"";}catch(e){return "";}}
+function aiModel(){let m=""; try{m=localStorage.getItem(AI_LS_MODEL)||"";}catch(e){} return AI_MODELS.some(x=>x[0]===m)?m:AI_MODELS[0][0];}
+async function aiPost(body,run){
+  const headers={"x-api-key":aiKey(),"anthropic-version":"2023-06-01","content-type":"application/json","anthropic-dangerous-direct-browser-access":"true"};
+  const C=window.Capacitor, H=C&&C.Plugins&&C.Plugins.CapacitorHttp, native=!!(C&&(typeof C.isNativePlatform==="function"?C.isNativePlatform():C.platform&&C.platform!=="web"));
+  let status=0, data=null;
+  if(H&&native){let r; try{r=await H.request({url:AI_URL,method:"POST",headers,data:body,responseType:"json",connectTimeout:15000,readTimeout:90000});}catch(e){throw {net:true};}
+    status=r.status; data=r.data; if(typeof data==="string"){try{data=JSON.parse(data);}catch(e){data=null;}}}
+  else {let r; try{r=await fetch(AI_URL,{method:"POST",headers,body:JSON.stringify(body),signal:run.ctl?run.ctl.signal:undefined});}catch(e){throw e&&e.name==="AbortError"?{abort:true}:{net:true};}
+    status=r.status; try{data=await r.json();}catch(e){data=null;}}
+  if(status>=400||!data) throw {status,msg:String(data&&data.error&&data.error.message||"")};
+  return data;}
+// Anfrage mit Websuche; pause_turn: Antwort anhängen und weiterlaufen lassen (höchstens 3-mal). Alle Textblöcke zusammen.
+async function aiAsk(prompt,run){
+  const body={model:aiModel(),max_tokens:2500,messages:[{role:"user",content:prompt}],tools:[{type:"web_search_20250305",name:"web_search",max_uses:5}]};
+  const work=(async()=>{const out=[]; let asst=[];
+    for(let i=0;i<=3;i++){const r=await aiPost(body,run); if(run.off) return "";
+      const c=Array.isArray(r.content)?r.content:[]; c.forEach(b=>{if(b&&b.type==="text"&&b.text) out.push(b.text);});
+      if(r.stop_reason==="pause_turn"&&i<3){asst=asst.concat(c); body.messages=[body.messages[0],{role:"assistant",content:asst}]; continue;}
+      break;}
+    return out.join("\n");})();
+  let to; const timer=new Promise((_,rej)=>{to=setTimeout(()=>{if(run.ctl) try{run.ctl.abort();}catch(e){} rej({timeout:true});},90000);});
+  try{return await Promise.race([work,timer]);} finally{clearTimeout(to);}}
+function aiErrMsg(e){e=e||{};
+  if(e.timeout) return "Die KI hat zu lange gebraucht. Versuch es noch einmal.";
+  if(e.net) return "Keine Verbindung. Prüf dein Internet.";
+  const s=e.status||0;
+  if(s===401) return "Der Schlüssel stimmt nicht. Prüf ihn im Menü unter KI-Verbindung.";
+  if(s===403) return "Der Schlüssel hat keinen Zugriff. Prüf ihn im Menü unter KI-Verbindung.";
+  if(s===429||s===529) return "Die KI ist gerade ausgelastet. Versuch es in einer Minute noch einmal.";
+  if(/credit|balance/i.test(e.msg||"")) return "Dein Guthaben bei Anthropic ist aufgebraucht. Lad es auf console.anthropic.com auf.";
+  if(s===400||s===404) return "Die KI hat die Anfrage abgelehnt. Wähl im Menü unter KI-Verbindung das andere Modell.";
+  if(s>=500) return "Bei der KI hakt es gerade. Versuch es in einer Minute noch einmal.";
+  return `Die KI hat nicht geantwortet${s?` (Fehler ${s})`:""}. Versuch es noch einmal.`;}
+// Knopf: Antippen fragt direkt (mit Schlüssel), lange drücken teilt wie bisher. run(share)
+function aiWire(btn,run){if(!btn) return; let t=null, lp=false;
+  btn.onclick=()=>{if(lp){lp=false; return;} run(!aiKey());};
+  btn.addEventListener("pointerdown",e=>{lp=false; clearTimeout(t); if(!aiKey()||e.button>0) return; t=setTimeout(()=>{lp=true; run(true);},650);});
+  ["pointerup","pointerleave","pointercancel"].forEach(ev=>btn.addEventListener(ev,()=>clearTimeout(t)));
+  btn.addEventListener("contextmenu",e=>{if(aiKey()) e.preventDefault();});}
+// o: {prompt, apply(text) → Fehlertext oder "", share()}
+async function aiRun(btn,o){if(AI_RUN){toast("Die KI arbeitet noch. Warte kurz oder brich ab."); return;}
+  const run=AI_RUN={ctl:typeof AbortController!=="undefined"?new AbortController():null,off:false};
+  const old=document.getElementById("aiStat"); if(old) old.remove();
+  const box=document.createElement("div"); box.id="aiStat"; box.className="ai-stat"; (btn.closest(".k-acts")||btn).after(box);
+  box.innerHTML=`<p role="status" aria-live="polite">KI recherchiert … (dauert meist 10 bis 40 Sekunden)</p><div class="k-acts"><button type="button" class="textbtn" id="aiStop">Abbrechen</button></div>`;
+  btn.disabled=true; btn.setAttribute("aria-busy","true");
+  const done=()=>{btn.disabled=false; btn.removeAttribute("aria-busy"); if(AI_RUN===run) AI_RUN=null;};
+  document.getElementById("aiStop").onclick=()=>{run.off=true; if(run.ctl) try{run.ctl.abort();}catch(e){} done(); box.remove(); toast("Anfrage abgebrochen."); if(btn.isConnected) btn.focus();};
+  let text="", err="";
+  try{text=await aiAsk(o.prompt,run);}catch(e){err=aiErrMsg(e);}
+  if(run.off) return; done();
+  if(!err){try{err=(await o.apply(text))||"";}catch(e){err=AI_NOJSON;} if(!err){box.remove(); return;}}
+  if(!box.isConnected){toast(err); return;}
+  box.innerHTML=`<p class="ai-err" role="alert">${K_WARN}<span>${plE(err)}</span></p><div class="k-acts"><button type="button" class="textbtn" id="aiAgain">Noch einmal fragen</button><button type="button" class="textbtn" id="aiShare">An KI-App schicken</button><button type="button" class="textbtn" id="aiX">Schließen</button></div>`;
+  document.getElementById("aiAgain").onclick=()=>{box.remove(); if(btn.isConnected) aiRun(btn,o); else toast("Öffne den Wegpunkt noch einmal und frag dort.");};
+  document.getElementById("aiShare").onclick=()=>{box.remove(); o.share();};
+  document.getElementById("aiX").onclick=()=>{box.remove(); if(btn.isConnected) btn.focus();};
+  const f=document.getElementById("aiAgain"); if(f&&box.offsetParent!==null) f.focus({preventScroll:false});}
+// Menü: KI-Verbindung
+function aiSetHTML(){const k=aiKey(), m=aiModel(), err=AI_SETERR;
+  return `<div class="k-f k-wide" style="margin-bottom:0"><label class="lbl" for="aiKeyIn">API-Schlüssel von Anthropic</label><div class="ai-keyrow"><input id="aiKeyIn" type="password" value="${plE(k)}" placeholder="sk-ant-…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="${err?"aiKeyErr ":""}aiKeyH"${err?' aria-invalid="true"':""}><button type="button" class="textbtn" id="aiKeyEye" aria-pressed="false" aria-controls="aiKeyIn">Zeigen</button></div></div>
+    ${err?`<p class="k-err" id="aiKeyErr">${K_WARN}${plE(err)}</p>`:""}
+    <div class="k-acts"><button type="button" class="btn" id="aiKeySave">Schlüssel speichern</button>${k?`<button type="button" class="textbtn" id="aiKeyDel">Schlüssel entfernen</button>`:""}</div>
+    <p class="hint">${k?"Gespeichert. Die KI-Knöpfe fragen jetzt direkt.":"Kein Schlüssel gespeichert. Die KI-Knöpfe schicken die Anfrage an deine KI-App."}</p>
+    <label class="k-f k-wide ai-model" for="aiModelSel"><span>Modell</span><select class="k-sel" id="aiModelSel">${AI_MODELS.map(([v,n])=>`<option value="${v}"${v===m?" selected":""}>${n}</option>`).join("")}</select></label>
+    <p class="hint" id="aiKeyH">Den Schlüssel bekommst du auf console.anthropic.com. Abgerechnet wird nach Verbrauch, nicht über dein Claude-Abo. Er bleibt nur auf diesem Gerät.</p>`;}
+function aiSetRender(focus){const box=document.getElementById("aiSet"); if(!box) return; box.innerHTML=aiSetHTML();
+  const inp=document.getElementById("aiKeyIn"), eye=document.getElementById("aiKeyEye");
+  eye.onclick=()=>{const show=inp.type==="password"; inp.type=show?"text":"password"; eye.textContent=show?"Verbergen":"Zeigen"; eye.setAttribute("aria-pressed",show);};
+  inp.oninput=()=>{if(AI_SETERR){AI_SETERR=""; inp.removeAttribute("aria-invalid"); const e=document.getElementById("aiKeyErr"); if(e) e.remove(); inp.setAttribute("aria-describedby","aiKeyH");}};
+  inp.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault(); document.getElementById("aiKeySave").click();}};
+  document.getElementById("aiKeySave").onclick=()=>{const v=inp.value.replace(/\s+/g,"");
+    if(!v){AI_SETERR="Füg zuerst deinen Schlüssel ein."; aiSetRender("aiKeyIn"); return;}
+    if(!/^sk-ant-[A-Za-z0-9_\-]{16,}$/.test(v)){AI_SETERR="Das sieht nicht nach einem Schlüssel aus. Er beginnt mit sk-ant- und ist lang. Kopier ihn ganz."; aiSetRender("aiKeyIn"); return;}
+    try{localStorage.setItem(AI_LS_KEY,v);}catch(e){AI_SETERR="Der Schlüssel ließ sich nicht speichern. Dieser Browser speichert gerade nichts."; aiSetRender("aiKeyIn"); return;}
+    AI_SETERR=""; aiSetRender("aiKeySave"); toast("Schlüssel gespeichert. Die KI-Knöpfe fragen jetzt direkt.");};
+  const del=document.getElementById("aiKeyDel"); if(del) del.onclick=()=>{try{localStorage.removeItem(AI_LS_KEY);}catch(e){} AI_SETERR=""; aiSetRender("aiKeyIn"); toast("Schlüssel entfernt. Die KI-Knöpfe teilen wieder.");};
+  document.getElementById("aiModelSel").onchange=e=>{try{localStorage.setItem(AI_LS_MODEL,e.target.value);}catch(_){} toast("Modell gespeichert.");};
+  if(focus){const el=document.getElementById(focus); if(el) el.focus();}}
 
 /* ---- Übersicht eines Wegpunkts (Antippen der Karte); Bearbeiten nur über den Stift ---- */
 function plView(id){if(!plById(id)) return; actPage(()=>plViewFill(id),document.getElementById("plc-"+id));}
@@ -2315,7 +2489,7 @@ function gpDayInfo(i){const P=gpPlan(), N=gpLen(gpTrip()), k=gpStOf(i), st=P.st[
 function gpPlaces(){return SHARED?SHARED.places:PL.items.filter(p=>p.trip===CUR);}
 function gpPlace(id){if(!id||id==="R") return null; return gpPlaces().find(p=>p.id===id)||null;}
 function gpMatch(p,st){if(!st) return false; const o=gpLow(st.ort), r=gpLow(st.region);
-  return (!!gpLow(p.stadt)&&gpLow(p.stadt)===o)||(!!r&&gpLow(p.region)===r)||(!gpLow(p.stadt)&&!r&&gpLow(p.region)===o&&!!o);}
+  return (!!gpLow(p.stadt)&&gpLow(p.stadt)===o)||(!!r&&(gpLow(p.region)===r||gpLow(p.area)===r))||(!gpLow(p.stadt)&&!r&&!!o&&(gpLow(p.region)===o||gpLow(p.area)===o));}
 const gpOptions=st=>gpPlaces().filter(p=>p.type!=="unterkunft"&&!plIsMeal(p)&&gpMatch(p,st)).sort((a,b)=>a.name.localeCompare(b.name,"de"));
 function gpAllowed(id,i,slot){if(id==="R") return [true,""]; const p=gpPlace(id), inf=gpDayInfo(i); if(!p) return [false,"nicht mehr da"];
   if(!gpMatch(p,inf.st)) return [false,"anderer Ort"];
@@ -2362,8 +2536,8 @@ function gpWhere(p){const t=TRIPS.find(x=>x.id===p.trip); if(!t) return []; cons
   return out;}
 function gpWhereHTML(p,where){const tr=p.trip;
   if(where.length) return `<span class="lbl">Im Plan</span><ul class="pl-wl">`+where.map(w=>`<li>${gE(w.txt)}</li>`).join("")+`</ul><button type="button" class="textbtn" id="plGoPlan" data-gp="${gE(tr)}" data-i="${where[0].i}">Im Plan ansehen</button>`;
-  if(!p.stadt&&!p.region) return `<p class="k-muted">Trag Stadt oder Region ein, dann erscheint er im Plan an den Tagen dort.</p>`;
-  return `<p class="k-muted">Noch nicht eingeplant. ${plIsMeal(p)?"Du wählst es unter Meine Reise › Woche beim Essen":"Er erscheint unter Meine Reise › Woche"} an allen Tagen in ${gE(p.stadt||p.region)}.</p><button type="button" class="textbtn" id="plGoPlan" data-gp="${gE(tr)}" data-i="-1">Zu den Wochen</button>`;}
+  if(!p.stadt&&!p.region&&!p.area) return `<p class="k-muted">Trag Stadt oder Region ein, dann erscheint er im Plan an den Tagen dort.</p>`;
+  return `<p class="k-muted">Noch nicht eingeplant. ${plIsMeal(p)?"Du wählst es unter Meine Reise › Woche beim Essen":"Er erscheint unter Meine Reise › Woche"} an allen Tagen in ${gE(p.stadt||p.area||p.region)}.</p><button type="button" class="textbtn" id="plGoPlan" data-gp="${gE(tr)}" data-i="-1">Zu den Wochen</button>`;}
 function gpPlannedActs(){const out=[], N=gpLen(gpTrip()); if(!gpReady()) return out; const P=gpPlan();
   for(let i=0;i<N;i++){const inf=gpDayInfo(i), d=P.days[i]||{}; [[d.am,inf.amOpen],[d.pm,inf.pmOpen]].forEach(([x,ok])=>{const p=gpPlace(x); if(ok&&p&&plCostE(p)>0) out.push({type:"activity",id:p.id,day:i+1});});}
   return out;}
@@ -2560,7 +2734,7 @@ function gpSharedCostsHTML(){const rows=gpSharedRows(), g=tGroup();
 /* ---- Teilen: ganzer Plan im Link ---- */
 const GP_PF=["name","type","land","region","stadt","addr","maps","web","insta","cR","cFb"];
 // Zusatzangaben im Link (hinten angehängt, damit ältere Links gültig bleiben): Öffnungszeiten, Tauchspot, Wanderung
-function plShareX(p){const x={}; if(p.hours) x.oh=p.hours; if(p.type==="tauchplatz"){if(p.depthFrom!=="") x.df=p.depthFrom; if(p.depthTo!=="") x.dt=p.depthTo; if(p.cert) x.ce=p.cert;}
+function plShareX(p){const x={}; if(p.hours) x.oh=p.hours; if(p.area) x.ar=p.area; if(p.type==="tauchplatz"){if(p.depthFrom!=="") x.df=p.depthFrom; if(p.depthTo!=="") x.dt=p.depthTo; if(p.cert) x.ce=p.cert;}
   if(p.type==="wanderung"&&plExtra(p)+p.hike.time+(p.hike.hut.has?"1":"")) x.hk=p.hike; return Object.keys(x).length?[x]:[];}
 function gpPayloadFrom(t,P,places,N){const idx=new Map(), pl=[];
   const ref=v=>{if(!v) return ""; if(v==="R") return "R"; const p=places(v); if(!p) return "R"; if(!idx.has(p.id)){idx.set(p.id,pl.length); pl.push([...GP_PF.map(k=>p[k]||""),p.cost.a===""?"":p.cost.a,p.cost.c,p.cost.per==="pauschal"?1:0,p.full?1:0,plDive(p)?1:0,...plShareX(p)]);} return idx.get(p.id);};
@@ -2593,7 +2767,7 @@ async function gpDecode(s){const k=s[0], u=gpUnB64(s.slice(1)); let bytes=u;
   return JSON.parse(new TextDecoder().decode(bytes));}
 function gpFromPayload(o){if(!o||o.v!==1||!Array.isArray(o.s)) throw new Error("format");
   const places=(o.p||[]).map((a,i)=>{const f={}; GP_PF.forEach((k,j)=>f[k]=a[j]||""); const n=GP_PF.length;
-    return plClean({...f,id:"s"+i,cost:{a:a[n],c:a[n+1],per:a[n+2]?"pauschal":"person"},full:!!a[n+3],dive:!!a[n+4],trip:"shared",...((x=>x&&typeof x==="object"?{hours:x.oh,depthFrom:x.df,depthTo:x.dt,cert:x.ce,hike:x.hk}:{})(a[n+5]))});});
+    return plClean({...f,id:"s"+i,cost:{a:a[n],c:a[n+1],per:a[n+2]?"pauschal":"person"},full:!!a[n+3],dive:!!a[n+4],trip:"shared",...((x=>x&&typeof x==="object"?{hours:x.oh,area:x.ar,depthFrom:x.df,depthTo:x.dt,cert:x.ce,hike:x.hk}:{})(a[n+5]))});});
   const ref=v=>v===""||v==null?"":v==="R"?"R":places[+v]?places[+v].id:"R";
   const mref=v=>v===""||v==null?"":v==="I"||v==="O"?v:places[+v]?places[+v].id:"O";
   const N=Math.max(0,+o.dn||0), mode=["fix","start","days"].includes(o.m)?o.m:"days", from=o.f||"";
@@ -2624,7 +2798,7 @@ function gpBanner(){const b=document.getElementById("gp-banner"); if(!SHARED){b.
   document.getElementById("gpCloseShare").onclick=()=>{SHARED=null; gpBanner(); lgReload(); kReload(); GP_TAB=null; render(); show("v-plan"); toast("Zurück bei deinen Reisen.");};}
 function gpImportShared(){if(!SHARED) return; const id="t"+Date.now().toString(36), map={};
   let name=SHARED.trip.name; if(allTrips().some(t=>t.name===name)) name+=SHARED.by?` (von ${SHARED.by})`:" (geteilt)";
-  SHARED.places.forEach(p=>{const n=plClean({...p,id:plUid(),trip:id,photo:"",myR:0,myFb:"",note:"",seed:"",act:""}); map[p.id]=n.id; PL.items.push(n);});
+  SHARED.places.forEach(p=>{const n=plClean({...p,id:plUid(),trip:id,photo:"",photos:[],myR:0,myFb:"",note:"",seed:"",act:""}); map[p.id]=n.id; PL.items.push(n);});
   const P=JSON.parse(JSON.stringify(SHARED.plan)); P.days=P.days.map(d=>{const o={am:map[d.am]||d.am,pm:map[d.pm]||d.pm}; ["fr","mi","ab"].forEach(m=>{if(d[m]) o[m]=map[d[m]]||d[m];}); return o;});
   const t=SHARED.trip; TRIPS.push({id,name,mode:t.mode,from:t.from,to:t.to,days:t.days,created:Date.now()}); saveTrips();
   GPS[id]=gpCleanPlan(P); gpSave(id); plSave(); plSync();
@@ -2693,7 +2867,7 @@ function eckFlexHTML(E){
     <label class="k-f k-grow" for="rs-home"><span>Abflug von (optional)</span><input id="rs-home" data-eck="home" value="${kEsc(E.home)}" autocomplete="off"></label></div>
   <label class="k-f k-wide" for="rs-stop"><span>Wunsch für Zwischenstopp (optional)</span><input id="rs-stop" data-eck="stop" value="${kEsc(E.stop)}" autocomplete="off" placeholder="z. B. lieber direkt"></label>
   <div class="k-acts"><button type="button" class="k-btn2" id="rsAskDates">Günstigste Reisedaten anfragen</button><button type="button" class="textbtn" id="rsPasteDates">Antwort einfügen</button></div>
-  <p class="k-muted pl-hint">Schickt Start, Ende, Spielraum und Abflughafen an eine KI. Ihre Antwort teilst du mit der App oder kopierst sie und tippst auf „Antwort einfügen“.</p>
+  <p class="k-muted pl-hint">Schickt Start, Ende, Spielraum und Abflughafen an eine KI. ${aiKey()?"Die App fragt sie direkt, lange drücken schickt die Anfrage an deine KI-App.":"Ihre Antwort teilst du mit der App oder kopierst sie und tippst auf „Antwort einfügen“."}</p>
   ${RS_PASTE==="dates"?rsPasteBox():""}</div>`;}
 function rsInfo(id){let o=null; try{o=JSON.parse(localStorage.getItem("ku-info-"+id)||"null");}catch(e){} return o&&typeof o==="object"?o:{};}
 function rsInfoSave(id,o){try{localStorage.setItem("ku-info-"+id,JSON.stringify(o));}catch(e){}}
@@ -2743,6 +2917,9 @@ async function rsSend(title,txt){const Sh=window.Capacitor&&window.Capacitor.Plu
   if(Sh){try{await Sh.share({title,text:txt,dialogTitle:"An KI schicken"}); return;}catch(e){if(e&&/cancel/i.test(String(e.message||e))) return;}}
   if(navigator.share){try{await navigator.share({title,text:txt}); return;}catch(e){if(e&&e.name==="AbortError") return;}}
   copy(txt,"Anfrage kopiert. Füg sie bei deiner KI ein.");}
+// Mit Schlüssel direkt fragen, sonst teilen; Antwort geht durch rsFromAnswer wie eine geteilte
+function rsAsk(btn,share,title,txt){if(share||!aiKey()){rsSend(title,txt); return;}
+  aiRun(btn,{prompt:txt,share:()=>rsSend(title,txt),apply:text=>!rsParse(text)?AI_NOJSON:rsFromAnswer(text)?"":"Mit dieser Antwort kann die App nichts anfangen. Versuch es noch einmal."});}
 function rsParse(txt){txt=String(txt||""); const c=[], re=/```(?:json)?\s*([\s\S]*?)```/gi; let m; while((m=re.exec(txt))) c.push(m[1]);
   const a=txt.indexOf("{"), b=txt.lastIndexOf("}"); if(a>=0&&b>a) c.push(txt.slice(a,b+1));
   for(const s of c){try{let o=JSON.parse(s.trim()); if(Array.isArray(o)) o=o[0]; if(o&&typeof o==="object"&&o.kuTrip) return o;}catch(e){}}
@@ -2874,7 +3051,7 @@ function rsWireEck(root){const bali=!gpOn();
   const tl=document.getElementById("tLess"), tm=document.getElementById("tMore");
   if(tl) tl.onclick=()=>{S.T--; normalize(); render(S.T<=3?"tMore":"tLess");}; if(tm) tm.onclick=()=>{S.T++; normalize(); render(document.getElementById("tMore").disabled?"tLess":"tMore");};
   if(bali) root.querySelectorAll("[data-step='bgrp']").forEach(b=>b.onclick=()=>{const P=gpLoad(PL_BALI); P.group=Math.max(1,Math.min(20,P.group+ +b.dataset.d)); gpSave(PL_BALI); render(b.id);});
-  const ask=document.getElementById("rsAskDates"); if(ask) ask.onclick=()=>{const r=rsDatesPrompt(); if(r.err){toast(r.err); rsFocus(r.focus); return;} rsSend("Reisedaten: "+r.name,r.txt);};
+  const ask=document.getElementById("rsAskDates"); aiWire(ask,sh=>{const r=rsDatesPrompt(); if(r.err){toast(r.err); rsFocus(r.focus); return;} rsAsk(ask,sh,"Reisedaten: "+r.name,r.txt);});
   const pd=document.getElementById("rsPasteDates"); if(pd) pd.onclick=()=>rsPasteTry("dates");
   const py=document.getElementById("rsPendYes"); if(py) py.onclick=rsApplyDates;
   const pn=document.getElementById("rsPendNo"); if(pn) pn.onclick=()=>{RS_PEND=null; render(document.getElementById("rsAskDates")?"rsAskDates":"gp-setup-h"); toast("Vorschlag verworfen.");};}
@@ -2919,13 +3096,13 @@ function rsInfoHTML(){const id=rsTid(), I=SHARED?{}:rsInfo(id), sec=RS_INFOTAB, 
   if(txt){s+=rsMd(txt); if(seed&&seed.extra[sec]) s+=seed.extra[sec].join(""); s+=`<p class="rs-stand">Stand ${rsStand(own?own.stand:"2026-11")}${own?"":", mitgeliefert"}</p>`;}
   else {if(seed&&seed.extra[sec]) s+=seed.extra[sec].join("");
     s+=`<div class="rs-empty"><p class="note">Zu ${name} steht hier noch nichts.</p><p class="hint">${SHARED?"Im geteilten Plan ist der Einblick nicht dabei.":where?`Frag eine KI nach dem aktuellen Stand für ${kEsc(where)}. Die Antwort teilst du mit Kū oder fügst sie hier ein, dann steht sie genau hier.`:"Leg zuerst in den Eckdaten das Land fest. Dann fragst du eine KI und Kū trägt die Antwort hier ein."}</p>${!SHARED&&!where?`<div class="k-acts"><button type="button" class="k-btn2" data-gpt="eck">Land festlegen</button></div>`:""}</div>`;}
-  if(!SHARED) s+=`<div class="k-acts rs-iacts"><button type="button" class="k-btn2" id="rsAskInfo">Aktualisierung anfragen</button><button type="button" class="textbtn" id="rsPasteInfo">Antwort einfügen</button></div><p class="k-muted pl-hint">Schickt den Abschnitt „${name}“ an eine KI. Ihre Antwort ersetzt den Text hier.</p>${RS_PASTE==="info"?rsPasteBox():""}`;
+  if(!SHARED) s+=`<div class="k-acts rs-iacts"><button type="button" class="k-btn2" id="rsAskInfo">Aktualisierung anfragen</button><button type="button" class="textbtn" id="rsPasteInfo">Antwort einfügen</button></div><p class="k-muted pl-hint">Schickt den Abschnitt „${name}“ an eine KI${aiKey()?", direkt mit deinem Schlüssel (lange drücken: an deine KI-App)":""}. Ihre Antwort ersetzt den Text hier.</p>${RS_PASTE==="info"?rsPasteBox():""}`;
   return s+`</div>`;}
 function rsWireInfo(root){const tabs=[...root.querySelectorAll("[data-rsi]")];
   tabs.forEach((b,i)=>{b.onclick=()=>{RS_INFOTAB=b.dataset.rsi; RS_PASTE=null; render("rsi-"+RS_INFOTAB);};
     b.onkeydown=e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault(); tabs[(i+(e.key==="ArrowRight"?1:-1)+tabs.length)%tabs.length].click();}};});
   const sel=root.querySelector(".rs-ip"); if(sel) rsWireCalc(sel);
-  const a=document.getElementById("rsAskInfo"); if(a) a.onclick=()=>{if(!rsWhere()){toast("Leg zuerst in den Eckdaten das Land fest."); return;} rsSend("Einblick: "+RS_INFO.find(x=>x[0]===RS_INFOTAB)[1],rsInfoPrompt(RS_INFOTAB));};
+  const a=document.getElementById("rsAskInfo"); aiWire(a,sh=>{if(!rsWhere()){toast("Leg zuerst in den Eckdaten das Land fest."); return;} rsAsk(a,sh,"Einblick: "+RS_INFO.find(x=>x[0]===RS_INFOTAB)[1],rsInfoPrompt(RS_INFOTAB));});
   const p=document.getElementById("rsPasteInfo"); if(p) p.onclick=()=>rsPasteTry("info");}
 
 /* ---------- Essen ---------- */
@@ -2936,7 +3113,7 @@ function rsMealCtx(day){if(!gpOn()) return rsBaliCtx(day); if(!gpReady()) return
 function rsMealOpts(day){const c=rsMealCtx(day); if(!c) return [];
   let L; if(!gpOn()){const low=gpLow;
     L=PL.items.filter(p=>p.trip===PL_BALI&&plIsMeal(p)&&(c.city?[p.stadt,p.region,p.land].some(x=>low(x)==="singapur")
-      :((p.breg&&(p.breg==="*"||p.breg.includes(c.reg)))||low(p.stadt)===low(REG[c.reg].name)||(!p.stadt&&low(p.region)===low(PL_AREA[c.reg])))));}
+      :((p.breg&&(p.breg==="*"||p.breg.includes(c.reg)))||low(p.stadt)===low(REG[c.reg].name)||(!p.stadt&&(low(p.region)===low(PL_AREA[c.reg])||low(p.area)===low(PL_AREA[c.reg]))))));}
   else L=gpPlaces().filter(p=>plIsMeal(p)&&gpMatch(p,c.st));
   return L.slice().sort((a,b)=>a.name.localeCompare(b.name,"de"));}
 let RS_MB=null;
@@ -3050,7 +3227,7 @@ function rsOpts(day,kind){const gen=gpOn(), dl=tDayLbl(day), mc=RS_MEALN[kind];
   if(mc){const c=rsMealCtx(day); if(!c) return null; const L=rsMealOpts(day);
     return {title:mc,sub:`${dl} · ${c.name}`,cur:rsMealVal(day,kind),list:[{v:"I",label:RS_INKL},...L.map(p=>({v:p.id,label:p.name,small:plCostE(p)>0?plCostTxt(p,tGroup()):(p.cR?"Claude "+p.cR:"")})),{v:"O",label:RS_OPENT}],
       hint:L.length?`Restaurants aus deinen Wegpunkten in ${kEsc(c.name)}.`:`In ${kEsc(c.name)} ist noch kein Restaurant eingetragen.`,
-      add:{label:`Restaurant in ${c.name} anlegen`,pre:gen?{trip:CUR,stadt:c.st.ort,region:c.st.region,land:c.st.land,type:"restaurant"}:c.city?{trip:PL_BALI,stadt:"Singapur",land:"Singapur",type:"restaurant"}:{trip:PL_BALI,stadt:REG[c.reg].name,region:PL_AREA[c.reg],land:"Indonesien",type:"restaurant"}}};}
+      add:{label:`Restaurant in ${c.name} anlegen`,pre:gen?{trip:CUR,stadt:c.st.ort,region:c.st.region,land:c.st.land,type:"restaurant"}:c.city?{trip:PL_BALI,stadt:"Singapur",land:"Singapur",type:"restaurant"}:{trip:PL_BALI,stadt:REG[c.reg].name,region:"Bali",area:PL_AREA[c.reg],land:"Indonesien",type:"restaurant"}}};}
   if(!gen){const t=buildTimeline()[day-1]; if(!t||t.bi===undefined) return null; const i=t.bi, d=S.days[i];
     if(kind==="ub") return {title:"Übernachtung",sub:`${dl} · Nacht ${i+1} auf Bali`,cur:d.b,list:rsBaliBaseOpts(i),hint:i<S.T?"Mindestens drei Nächte in Tulamben. Wählst du hier einen anderen Ort, endet Tulamben ab dieser Nacht.":"Gilt für diese Nacht. Fahrten über zwei Stunden belegen den Vormittag."};
     return {title:kind==="am"?"Vormittag":"Nachmittag",sub:`${dl} · ${REG[d.b].name}`,cur:d[kind],list:rsBaliActOpts(i,kind),hint:"Nur was an diesem Tag geht: Ort, Tageszeit, ganztägig, kein Tauchen vor dem Flug."};}
@@ -3133,7 +3310,7 @@ function rsFaces(val,attrs,label,idp){return `<div class="rs-faces" role="group"
 function rsFaceRo(val){if(!val) return ""; return `<span class="rs-ro" role="img" aria-label="Bewertung: ${RS_FACE_L[val-1]}">${rsFace(val)}<span aria-hidden="true">${RS_FACE_L[val-1]}</span></span>`;}
 function rsMealTxt(day){if(!rsMealCtx(day)) return ""; return RS_MEALS.map(([m])=>{const v=rsMealVal(day,m), p=rsMealPlace(v); return v==="I"?`${RS_MEALS_SHORT[m]} inklusive`:p?`${RS_MEALS_SHORT[m]} ${p.name}`:"";}).filter(Boolean).join(", ");}
 
-gpGrabShare(); readHash(); normalize(); applyTheme(); gpInit(); render(); show("v-plan"); gpLoadShare();
+gpGrabShare(); readHash(); normalize(); applyTheme(); gpInit(); render(); show("v-plan"); gpLoadShare(); aiSetRender();
 window.addEventListener("hashchange",()=>{if(gpGrabShare()){gpLoadShare(); return;} readHash(); normalize(); render();});
 </script>
 <script>
