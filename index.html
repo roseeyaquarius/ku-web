@@ -373,7 +373,7 @@ textarea{width:100%;min-height:110px;border:1px solid var(--hair);border-radius:
 .act-cost small{display:block;color:var(--muted);font-size:.75rem}
 .act-cost .num{text-align:right;font-variant-numeric:tabular-nums}
 .act-cost .num small{display:block}
-/* Ausflüge (pl-) */
+/* Wegpunkte (pl-) */
 .pl-top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px}
 .pl-filter{padding-bottom:10px}
 .pl-fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px 10px;margin-bottom:12px}
@@ -720,7 +720,7 @@ textarea{width:100%;min-height:110px;border:1px solid var(--hair);border-radius:
   <!-- ================= AUSFLÜGE ================= -->
   <section class="view" id="v-places" aria-labelledby="t-places" hidden>
     <div class="hero"><svg class="rose" id="rose5" viewBox="0 0 200 200" aria-hidden="true"></svg>
-      <h1 id="t-places">Ausflüge</h1><div class="coord">Ziele, Ideen und Restaurants</div><div class="sub" id="pl-sub"></div></div>
+      <h1 id="t-places">Wegpunkte</h1><div class="coord">Sehen, essen, erleben</div><div class="sub" id="pl-sub"></div></div>
     <div id="pl-root"></div>
   </section>
 </div>
@@ -747,7 +747,7 @@ textarea{width:100%;min-height:110px;border:1px solid var(--hair);border-radius:
     <div id="gpShare" hidden></div>
     <span class="lbl">Für alle Reisen</span>
     <ul class="menu">
-      <li><button type="button" data-go="v-places">Ausflüge verwalten</button></li>
+      <li><button type="button" data-go="v-places">Wegpunkte verwalten</button></li>
       <li><button type="button" id="bkMake">Sicherung erstellen</button></li>
       <li><button type="button" id="bkLoad">Sicherung einspielen</button></li>
     </ul>
@@ -858,7 +858,7 @@ function allowed(id,i,slot){
   const a=ACT[id], inf=dayInfo(i), d=S.days[i];
   if(!a) return [false,""];
   if(a.r!=="*"&&!a.r.includes(d.b)) return [false,"anderer Ort"];
-  if(a.pl&&typeof plById==="function"){const pl=plById(a.pl); if(pl&&pl.type==="restaurant") return [false,"Restaurant, beim Essen wählen"];}
+  if(a.pl&&typeof plById==="function"){const pl=plById(a.pl); if(plIsMeal(pl)) return [false,PL_TYPEN[pl.type]+", beim Essen wählen"];}
   if(a.dv&&(inf.noDive||(inf.noDivePm&&(slot==="pm"||a.f)))) return [false,"Flugverbot nach dem Tauchen"];
   if(a.s&&a.s!==slot) return [false,a.s==="pm"?"nur nachmittags":"nur vormittags"];
   if(a.f&&slot==="pm") return [false,"ganztägig"];
@@ -1089,7 +1089,7 @@ function lgImgs(k,s,ids,editable,what){
 }
 function lgHas(e){if(!e) return false; return !!(e.text||e.rating||e.rd||(e.imgs||[]).length||(e.moods||[]).some(Boolean)||Object.values(e.slots||{}).some(o=>o&&(o.r||o.rd||o.note||(o.imgs||[]).length)));}
 const lgSlotHas=o=>!!(o&&(o.r||o.rd||o.note||(o.imgs||[]).length));
-// Einträge des Tages aus dem Plan: Ausflüge (Vormittag, Nachmittag) und Restaurants beim Essen, in Tagesfolge
+// Einträge des Tages aus dem Plan: Wegpunkte (Vormittag, Nachmittag) und Restaurants beim Essen, in Tagesfolge
 function lgItems(t){const ord={fr:0,am:1,mi:2,pm:3,ab:4}, es=(LOG[lgKey(t)]||{}).slots||{};
   const out=lgSlotsOf(t).filter(sl=>!(sl.a==="R"&&!lgSlotHas(es[sl.s]))).map(sl=>{const A=lgAct(sl.a)||{n:""}, pl=gpOn()?(gpPlace(sl.a)?sl.a:""):(ACT[sl.a]&&ACT[sl.a].pl)||"";
     return {s:sl.s,label:sl.label,a:sl.a,name:A.n,pl,dv:A.dv||0};});
@@ -1128,7 +1128,7 @@ function lgDayHTML(t,cur){const key=lgKey(t), e=LOG[key]||{}, es=e.slots||{}, fu
       <div class="lg-f"><label class="lbl" for="rd-${key}-${it.s}">Kurz gesagt</label><input class="rs-in" id="rd-${key}-${it.s}" data-lgf="rd" data-key="${key}" data-slot="${it.s}" data-a="${lgEsc(it.a)}" value="${lgEsc(o.rd||"")}" autocomplete="off"></div>
       <div class="lg-f"><label class="lbl" for="sn-${key}-${it.s}">Notiz</label><textarea id="sn-${key}-${it.s}" data-lgf="note" data-key="${key}" data-slot="${it.s}" data-a="${lgEsc(it.a)}" rows="2">${lgEsc(o.note||"")}</textarea></div>
       <div class="lg-f">${lgImgs(key,it.s,o.imgs,true,it.name)}</div></section>`;}).join("");
-  else h+=`<p class="hint">Für diesen Tag steht kein Ausflug und kein Restaurant im Plan.</p>`;
+  else h+=`<p class="hint">Für diesen Tag steht kein Wegpunkt und kein Restaurant im Plan.</p>`;
   const n=(e.imgs||[]).length+Object.values(es).reduce((s,o)=>s+((o&&o.imgs)||[]).length,0), dives=lgDives(t), reg=CODE2REG[t.to];
   h+=`<div class="facts">${gpOn()?`<span>Ort <b>${lgEsc(t.toName||"")}</b></span>`:`<span>Position <b>${coordOf(reg)}</b></span>`}${dives?`<span>Tauchgänge <b>${dives}</b></span>`:""}${n?`<span>Fotos und Videos <b>${n}</b></span>`:""}</div>
     <p class="hint rs-saved" id="lgSaved" role="status" aria-live="polite">Alles wird sofort auf diesem Gerät gesichert.</p></article>`;
@@ -1300,7 +1300,7 @@ function kSeeds(){if(gpOn()) return gpSeeds();
   st.forEach(s=>{if(s.reg) n[s.reg]=(n[s.reg]||0)+s.n;});
   if(n.T) mk("unt-T",`Tauch Terminal Resort Tulamben, ${n.T} Nächte`,"unterkunft","s:TUL",n.T*75);
   ["S","M","P","U","L"].forEach(k=>{if(n[k]) mk("unt-"+k,`Unterkunft ${REG[k].name}, ${n[k]} ${n[k]===1?"Nacht":"Nächte"}`,"unterkunft","s:"+REG[k].code,n[k]*PN[k]);});
-  if(sx.driverDays) mk("driver",`Fahrer für Ortswechsel und Ausflüge, ${sx.driverDays} ${sx.driverDays===1?"Fahrt":"Fahrten"}`,"fahrer","",sx.driverDays*45);
+  if(sx.driverDays) mk("driver",`Fahrer für Ortswechsel und Wegpunkte, ${sx.driverDays} ${sx.driverDays===1?"Fahrt":"Fahrten"}`,"fahrer","",sx.driverDays*45);
   mk("airport","Flughafentransfer, hin und zurück","fahrer","d:"+arrDay,80);
   mk("visa","Visum e-VOA","einreise","d:"+arrDay,500000,"IDR",true);
   mk("levy","Touristenabgabe Bali","einreise","d:"+arrDay,150000,"IDR",true);
@@ -1313,7 +1313,7 @@ function kReseed(){const keep=K.items.filter(i=>!i.auto||i.source), have=new Set
 
 /* ---- Kosten aus Aktivitäten im Plan ----
    Ein Posten kann eine Quelle haben: source={type:"activity",id:<ACT-Schlüssel>,day:<Reisetag>}.
-   Hat die Aktivität einen Eintrag in den Ausflügen (ku-places.js), gelten dessen Kosten samt Währung. */
+   Hat die Aktivität einen Eintrag in den Wegpunkten (ku-places.js), gelten dessen Kosten samt Währung. */
 const K_DIVE_PRICE=32;
 // Essen aus dem Plan: source={type:"meal",id:<Restaurant-ID>,day,m:"fr"|"mi"|"ab"}, „inklusive“ kostet nichts und erscheint nicht.
 const kSrcKey=src=>src?`${src.type}:${src.id}:${src.day}${src.m?":"+src.m:""}`:"";
@@ -1614,17 +1614,18 @@ function renderTrips(){
     gpSwitch(id,{tab:"eck"}); toast(`„${n}“ angelegt. Leg jetzt Land, Dauer und Etappen fest.`);});
 }
 
-/* ===== Ausflüge: Ziele, Ideen und Restaurants, planbar in den Etappen =====
+/* ===== Wegpunkte: Ziele, Ideen und Restaurants, planbar in den Etappen =====
    Daten in localStorage "ku-places", Fotos in IndexedDB "ku-places-files".
-   Ein Ausflug, der der Bali-Reise und einer Planer-Region zugeordnet ist, wird als Aktivität in ACT eingetragen.
-   Eigene Ausflüge bekommen dafür ein freies Zeichen als Schlüssel (place.act), weil der Plan-Link ein Zeichen pro Aktivität kodiert.
+   Ein Wegpunkt, der der Bali-Reise und einer Planer-Region zugeordnet ist, wird als Aktivität in ACT eingetragen.
+   Eigene Wegpunkte bekommen dafür ein freies Zeichen als Schlüssel (place.act), weil der Plan-Link ein Zeichen pro Aktivität kodiert.
    Die mitgelieferten Aktivitäten behalten ihren Schlüssel (place.seed). */
-const PL_TYPES=[["ausflug","Ausflug"],["restaurant","Restaurant"],["unterkunft","Unterkunft"],["sonstiges","Sonstiges"]];
+const PL_TYPES=[["ausflug","Ausflug"],["highlight","Highlight"],["museum","Museum"],["strand","Strand"],["tauchplatz","Tauchplatz"],["restaurant","Restaurant"],["cafe","Café"],["bar","Bar"],["shopping","Shopping"],["unterkunft","Unterkunft"],["sonstiges","Sonstiges"]];
+const PL_MEAL=new Set(["restaurant","cafe","bar"]); const plIsMeal=p=>!!p&&PL_MEAL.has(p.type);
 const PL_TYPEN=Object.fromEntries(PL_TYPES);
 const PL_BALI="bali-2027";
 const PL_AREA={T:"Ostbali",S:"Ostbali",M:"Nordbali",P:"Nordbali",U:"Zentralbali",L:"Südbali"};
 const PL_BASE=JSON.parse(JSON.stringify(ACT));
-// Freie Zeichen für eigene Ausflüge: [A-Za-z1-9] ohne die mitgelieferten Aktivitäten ("0" steht im Plan-Link für „leer“)
+// Freie Zeichen für eigene Wegpunkte: [A-Za-z1-9] ohne die mitgelieferten Aktivitäten ("0" steht im Plan-Link für „leer“)
 const PL_FREE=[..."ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz123456789"].filter(c=>!PL_BASE[c]);
 const plE=s=>kEsc(s);
 const plUid=()=>"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -1668,8 +1669,8 @@ function plSync(){
     ACT[p.act]=A;});
 }
 // Wird ein Posten in den Kosten einer Kategorie zugeordnet? (ku-costs.js fragt hier nach)
-function plCostCat(actId){const p=gpOn()?gpPlace(actId):plByAct(actId); if(!p) return null; return p.type==="restaurant"?"essen":p.type==="unterkunft"?"unterkunft":null;}
-// Wo steht der Ausflug im Plan?
+function plCostCat(actId){const p=gpOn()?gpPlace(actId):plByAct(actId); if(!p) return null; return plIsMeal(p)?"essen":p.type==="unterkunft"?"unterkunft":null;}
+// Wo steht der Wegpunkt im Plan?
 function plWhere(p){if(p.trip&&p.trip!==PL_BALI) return gpWhere(p).concat(rsMealWhere(p));
   if(!p.act||!ACT[p.act]) return rsMealWhere(p); const out=[];
   S.days.forEach((d,i)=>{const day=bDay(i), dt=dayDate(day);
@@ -1733,27 +1734,27 @@ function renderPlaces(){
   const {lands,regs,st}=plFixFilters(), list=plFiltered(), trips=allTrips(), anyF=Object.values(PL_F).some(Boolean);
   const nPlan=PL.items.filter(p=>p.act&&!p.seed).length;
   document.getElementById("pl-sub").textContent=`${PL.items.length} ${PL.items.length===1?"Ziel":"Ziele"} · ${PL.items.filter(p=>!plTripName(p.trip)).length} Ideen`;
-  let h=`<p class="lede" style="margin-top:12px">Ausflugsziele, Restaurants und Unterkünfte für alle Reisen. Was zu einer Reise gehört und deren Stadt oder Region trägt, kannst du dort unter Meine Reise einplanen. Bei Bali braucht es dafür eine Planer-Region.</p>`;
-  h+=`<div class="k-addrow pl-top"><button type="button" class="btn" id="plNew">Ausflug anlegen</button><button type="button" class="textbtn" id="plImpTog" aria-expanded="${PL_IMP}" aria-controls="plImp">Vorschläge einfügen</button></div>`;
+  let h=`<p class="lede" style="margin-top:12px">Ausflüge, Highlights, Strände, Restaurants, Cafés, Bars und alles andere für deine Reisen. Was zu einer Reise gehört und deren Stadt oder Region trägt, kannst du dort unter Meine Reise einplanen. Bei Bali braucht es dafür eine Planer-Region.</p>`;
+  h+=`<div class="k-addrow pl-top"><button type="button" class="btn" id="plNew">Wegpunkt anlegen</button><button type="button" class="textbtn" id="plImpTog" aria-expanded="${PL_IMP}" aria-controls="plImp">Vorschläge einfügen</button></div>`;
   if(PL_IMP) h+=`<div class="box" id="plImp"><div class="lg-xbar"><label class="lbl" for="plImpTa">Vorschläge von Claude als JSON</label><button type="button" class="lg-x" id="plImpX" aria-label="Vorschläge schließen">×</button></div>
     <textarea id="plImpTa" spellcheck="false" placeholder='[{"name":"…","typ":"Restaurant","stadt":"Ubud"}]' ${PL_IMPERR?'aria-invalid="true" aria-describedby="plImpErr"':""}>${plE(PL_IMPTXT)}</textarea>
     ${PL_IMPERR?`<p class="k-err pl-err" id="plImpErr">${K_WARN}${plE(PL_IMPERR)}</p>`:""}
     <details class="pl-fmt"><summary>So sieht das Format aus</summary>
-      <p class="k-muted">Eine Liste von Ausflügen. Pflicht ist nur <code>name</code>. Gleicher Name und gleiche Stadt aktualisiert einen bestehenden Eintrag, deine Bewertung, dein Feedback, Foto und Notiz bleiben.</p>
+      <p class="k-muted">Eine Liste von Wegpunkten. Pflicht ist nur <code>name</code>. Gleicher Name und gleiche Stadt aktualisiert einen bestehenden Eintrag, deine Bewertung, dein Feedback, Foto und Notiz bleiben.</p>
       <pre>${plE(PL_FMT)}</pre>
-      <p class="k-muted"><code>typ</code>: Ausflug, Restaurant, Unterkunft, Sonstiges. <code>reise</code>: Name oder Kennung einer Reise, leer heißt Idee. <code>planerRegion</code>: ${Object.keys(REG).map(k=>k+" "+REG[k].name).join(", ")}, * überall. <code>waehrung</code>: EUR, IDR, SGD. <code>pro</code>: person oder pauschal. <code>tauchgang</code>: true, wenn es ein Tauchgang ist.</p>
+      <p class="k-muted"><code>typ</code>: ${PL_TYPES.map(x=>x[1]).join(", ")}. <code>reise</code>: Name oder Kennung einer Reise, leer heißt Idee. <code>planerRegion</code>: ${Object.keys(REG).map(k=>k+" "+REG[k].name).join(", ")}, * überall. <code>waehrung</code>: EUR, IDR, SGD. <code>pro</code>: person oder pauschal. <code>tauchgang</code>: true, wenn es ein Tauchgang ist.</p>
       <button type="button" class="textbtn" id="plFmtCopy">Format für Claude kopieren</button>
     </details>
     <div class="row-actions"><button type="button" class="btn" id="plImpGo">Einfügen</button></div></div>`;
   if(PL.items.length){
-    h+=`<div class="box pl-filter" role="search" aria-label="Ausflüge filtern"><div class="pl-fgrid">${plSel("land","Land","Alle",lands)}${plSel("region","Region","Alle",regs)}${plSel("stadt","Stadt","Alle",st)}</div>
+    h+=`<div class="box pl-filter" role="search" aria-label="Wegpunkte filtern"><div class="pl-fgrid">${plSel("land","Land","Alle",lands)}${plSel("region","Region","Alle",regs)}${plSel("stadt","Stadt","Alle",st)}</div>
       <span class="lbl" id="plTypL">Art</span><div class="opts" role="group" aria-labelledby="plTypL">`+[["","Alle"],...PL_TYPES].map(([k,n])=>`<button type="button" class="opt" id="plT-${k||"all"}" data-pt="${k}" aria-pressed="${PL_F.type===k}">${n}</button>`).join("")+`</div></div>`;
     h+=`<div class="tabs pl-trips" role="tablist" aria-label="Reise">`+[["","Alle"],...trips.map(t=>[t.id,t.name]),["idee","Ideen"]].map(([k,n])=>`<button type="button" class="tab" role="tab" id="plR-${k||"all"}" data-pr="${k}" aria-selected="${PL_F.trip===k}" aria-controls="plList">${plE(n)}</button>`).join("")+`</div>`;
     h+=`<div class="pl-count"><p class="k-muted" id="plCount" aria-live="polite">${list.length} von ${PL.items.length} ${PL.items.length===1?"Ziel":"Zielen"}${nPlan?` · ${nPlan} eigene im Planer`:""}</p>${anyF?`<button type="button" class="textbtn k-sm" id="plReset">Filter zurücksetzen</button>`:""}</div>`;
   }
   h+=`<div id="plList" role="tabpanel">`;
-  if(!PL.items.length) h+=`<div class="box"><p class="note" style="margin:0 0 8px">Noch keine Ausflugsziele.</p><p class="k-muted">Leg das erste an oder füge Vorschläge von Claude ein.</p><div class="k-acts"><button type="button" class="k-btn2" id="plNew2">Ausflug anlegen</button></div></div>`;
-  else if(!list.length) h+=`<div class="box"><p class="note" style="margin:0 0 8px">Kein Ausflug passt zu diesen Filtern.</p><p class="k-muted">Setz die Filter zurück oder leg hier ein neues Ziel an, die Filter werden dabei vorausgefüllt.</p><div class="k-acts"><button type="button" class="k-btn2" id="plReset2">Filter zurücksetzen</button><button type="button" class="textbtn" id="plNew3">Ausflug anlegen</button></div></div>`;
+  if(!PL.items.length) h+=`<div class="box"><p class="note" style="margin:0 0 8px">Noch keine Wegpunkte.</p><p class="k-muted">Leg das erste an oder füge Vorschläge von Claude ein.</p><div class="k-acts"><button type="button" class="k-btn2" id="plNew2">Wegpunkt anlegen</button></div></div>`;
+  else if(!list.length) h+=`<div class="box"><p class="note" style="margin:0 0 8px">Kein Wegpunkt passt zu diesen Filtern.</p><p class="k-muted">Setz die Filter zurück oder leg hier ein neues Ziel an, die Filter werden dabei vorausgefüllt.</p><div class="k-acts"><button type="button" class="k-btn2" id="plReset2">Filter zurücksetzen</button><button type="button" class="textbtn" id="plNew3">Wegpunkt anlegen</button></div></div>`;
   else {const sorted=list.slice().sort((a,b)=>(a.land||"~").localeCompare(b.land||"~","de")||(a.region||"~").localeCompare(b.region||"~","de")||(a.stadt||"~").localeCompare(b.stadt||"~","de")||a.name.localeCompare(b.name,"de"));
     const groups=[]; sorted.forEach(p=>{const k=[p.land,p.region,p.stadt].join("|"); let g=groups[groups.length-1]; if(!g||g.k!==k){g={k,p,items:[]}; groups.push(g);} g.items.push(p);});
     h+=groups.map(g=>{const p=g.p, head=p.stadt||p.region||p.land||"Ohne Ort", sub=[p.stadt?p.region:"",p.stadt||p.region?p.land:""].filter(Boolean).join(" · ");
@@ -1804,7 +1805,7 @@ const PL_FMT=`[
     "tauchgang": false
   }
 ]`;
-const PL_PROMPT="Schlag mir Ausflugsziele oder Restaurants vor und gib sie als JSON-Liste in genau diesem Format aus, ohne weiteren Text. Felder, die du nicht kennst, lässt du leer:";
+const PL_PROMPT="Schlag mir Wegpunkte oder Restaurants vor und gib sie als JSON-Liste in genau diesem Format aus, ohne weiteren Text. Felder, die du nicht kennst, lässt du leer:";
 function plImport(){
   const ta=document.getElementById("plImpTa"); let raw=(ta?ta.value:"").trim(); PL_IMPTXT=ta?ta.value:"";
   const fail=msg=>{PL_IMPERR=msg; renderPlaces(); plFocus("plImpTa");};
@@ -1847,7 +1848,7 @@ function plBregOpts(v){const o=[["","Nicht im Planer"],...Object.keys(REG).map(k
 function plDatalists(){const mk=(id,k)=>`<datalist id="${id}">`+plUniq(PL.items.map(p=>p[k])).map(v=>`<option value="${plE(v)}">`).join("")+`</datalist>`;
   return mk("plDl-land","land")+mk("plDl-region","region")+mk("plDl-stadt","stadt");}
 function plFormHTML(p,isNew){const trips=allTrips(), where=isNew?[]:plWhere(p);
-  let h=`<h2 id="plT">${isNew?"Ausflug anlegen":"Ausflug bearbeiten"}</h2><form class="pl-form" id="plForm" novalidate>`;
+  let h=`<h2 id="plT">${isNew?"Wegpunkt anlegen":"Wegpunkt bearbeiten"}</h2><form class="pl-form" id="plForm" novalidate>`;
   h+=plIn("name","Name",p.name,{attrs:'data-v="req" required'});
   h+=`<div class="k-fs"><span class="lbl" id="plTyL">Art</span><div class="opts" role="group" aria-labelledby="plTyL">`+PL_TYPES.map(([k,n])=>`<button type="button" class="opt" data-ty="${k}" aria-pressed="${p.type===k}">${n}</button>`).join("")+`</div></div>`;
   h+=`<h3 class="pl-sh">Ort</h3><div class="k-line">${plIn("land","Land",p.land,{cls:"k-grow",attrs:'list="plDl-land"'})}${plIn("region","Region",p.region,{cls:"k-grow",attrs:'list="plDl-region"'})}</div>`;
@@ -1855,24 +1856,24 @@ function plFormHTML(p,isNew){const trips=allTrips(), where=isNew?[]:plWhere(p);
   h+=`<h3 class="pl-sh">Links</h3>${plIn("maps","Google-Maps-Link",p.maps,{attrs:'data-v="url" inputmode="url" placeholder="https://maps.app.goo.gl/…"'})}${plIn("web","Webseite",p.web,{attrs:'data-v="url" inputmode="url" placeholder="https://…"'})}${plIn("insta","Instagram",p.insta,{attrs:'data-v="insta" inputmode="url" placeholder="@name oder Link"'})}`;
   h+=`<h3 class="pl-sh">Bewertung</h3><div class="k-fs"><span class="lbl" id="plf-myRl">Meine Bewertung</span>${plStars(p.myR)}</div>${plTa("myFb","Mein Feedback",p.myFb)}`;
   h+=plIn("cR","Claudes Bewertung",p.cR,{attrs:'data-v="rating" placeholder="z. B. 9/10"'})+plTa("cFb","Claudes Feedback",p.cFb);
-  h+=`<div class="k-acts"><button type="button" class="k-btn2" id="plAsk">KI um Rat fragen</button><button type="button" class="textbtn" id="plAns">Antwort einfügen</button></div><p class="k-muted pl-hint">Schickt den Ausflug an Claude, ChatGPT oder eine andere KI. Die Antwort teilst du danach mit Kū oder kopierst sie und tippst auf „Antwort einfügen“. Bewertung, Beschreibung und fehlende Angaben landen dann hier.</p>`;
+  h+=`<div class="k-acts"><button type="button" class="k-btn2" id="plAsk">KI um Rat fragen</button><button type="button" class="textbtn" id="plAns">Antwort einfügen</button></div><p class="k-muted pl-hint">Schickt den Wegpunkt an Claude, ChatGPT oder eine andere KI. Die Antwort teilst du danach mit Kū oder kopierst sie und tippst auf „Antwort einfügen“. Bewertung, Beschreibung und fehlende Angaben landen dann hier.</p>`;
   h+=`<h3 class="pl-sh">Foto</h3><div id="plPhoto"></div>`;
   h+=`<h3 class="pl-sh">Kosten</h3><div class="k-line">${plIn("ca","Betrag",p.cost.a===""?"":String(p.cost.a).replace(".",","),{cls:"k-grow",attrs:'data-v="num" inputmode="decimal"'})}<label class="k-f"><span>Währung</span>${kCurSel("plf-cc",p.cost.c,"Währung").replace("<select ",'<select data-k="cc" ')}</label><output class="k-eq" id="plEq"></output></div>`;
   h+=`<div class="opts pl-per" role="group" aria-label="Kosten gelten">`+[["person","pro Person"],["pauschal","pauschal"]].map(([k,n])=>`<button type="button" class="opt" data-per="${k}" aria-pressed="${p.cost.per===k}">${n}</button>`).join("")+`</div>`;
   h+=`<h3 class="pl-sh">Notiz</h3>${plTa("note","Notiz von mir",p.note)}`;
   h+=`<h3 class="pl-sh">Reise</h3><label class="k-f k-wide" for="plf-trip"><span>Gehört zu</span><select class="k-sel" id="plf-trip" data-k="trip"><option value="">Keine – als Idee</option>`+trips.map(t=>`<option value="${plE(t.id)}"${p.trip===t.id?" selected":""}>${plE(t.name)}</option>`).join("")+`</select></label>`;
   h+=`<div id="plBali"${p.trip===PL_BALI?"":" hidden"}><label class="k-f k-wide" for="plf-breg"><span>Bali-Planer-Region</span><select class="k-sel" id="plf-breg" data-k="breg" aria-describedby="plBregH">${plBregOpts(p.breg)}</select></label>
-    <p class="k-muted pl-hint" id="plBregH">Mit Region erscheint der Ausflug im Planer bei allen Tagen dort.</p></div>
+    <p class="k-muted pl-hint" id="plBregH">Mit Region erscheint der Wegpunkt im Planer bei allen Tagen dort.</p></div>
     <span class="lbl" id="plDurL">Dauer</span><div class="opts pl-full" role="group" aria-labelledby="plDurL"><button type="button" class="opt" data-full="0" aria-pressed="${!p.full}">Halber Tag</button><button type="button" class="opt" data-full="1" aria-pressed="${!!p.full}">Ganzer Tag</button></div>
     <label class="gp-check" for="plf-dive"><input type="checkbox" id="plf-dive"${p.dive?" checked":""}><span>Tauchgang<small>Bei Tauchreisen nicht in der Flugverbotszeit vor dem Heimflug</small></span></label>
     <div class="pl-where" id="plWhere">${plWhereHTML(p,where)}</div>`;
-  h+=`<div id="plDelBox"></div><div class="k-acts pl-acts"><button type="submit" class="btn" id="plSave">${isNew?"Ausflug anlegen":"Speichern"}</button><button type="button" class="textbtn" id="plCancel">Abbrechen</button>${isNew?"":`<button type="button" class="textbtn pl-del" id="plDel">Löschen</button>`}</div></form>`;
+  h+=`<div id="plDelBox"></div><div class="k-acts pl-acts"><button type="submit" class="btn" id="plSave">${isNew?"Wegpunkt anlegen":"Speichern"}</button><button type="button" class="textbtn" id="plCancel">Abbrechen</button>${isNew?"":`<button type="button" class="textbtn pl-del" id="plDel">Löschen</button>`}</div></form>`;
   return h;}
 function plWhereHTML(p,where){if(!p.id||!plById(p.id)) return `<p class="k-muted">Nach dem Anlegen kannst du ihn im Planer einem Tag zuordnen.</p>`;
   if(p.trip&&p.trip!==PL_BALI) return gpWhereHTML(p,where);
   if(where.length) return `<span class="lbl">Im Plan</span><ul class="pl-wl">`+where.map(w=>`<li>${plE(w.txt)}</li>`).join("")+`</ul><button type="button" class="textbtn" id="plGoPlan" data-i="${where[0].i}">Im Planer ansehen</button>`;
   if(plPlannable(p)&&p.act) return `<p class="k-muted">Noch nicht eingeplant. Wähl ihn im Planer bei einem Tag in ${plE(p.breg==="*"?"einer beliebigen Region":[...p.breg].map(c=>REG[c].name).join(" oder "))}.</p><button type="button" class="textbtn" id="plGoPlan" data-i="-1">Zum Planer</button>`;
-  if(plPlannable(p)&&!p.act) return `<p class="k-muted">Im Planer ist kein Platz mehr frei (höchstens ${PL_FREE.length} eigene Ausflüge). Nimm einen anderen aus der Bali-Reise, dann rückt dieser nach.</p>`;
+  if(plPlannable(p)&&!p.act) return `<p class="k-muted">Im Planer ist kein Platz mehr frei (höchstens ${PL_FREE.length} eigene Wegpunkte). Nimm einen anderen aus der Bali-Reise, dann rückt dieser nach.</p>`;
   return "";}
 function plPhotoHTML(){const ph=PL_PH, has=ph.blob||(!ph.remove&&ph.id);
   let h=has?`<div class="pl-prev">${ph.url?`<img src="${ph.url}" alt="Vorschau des Fotos">`:`<img data-plimg="${ph.id}" alt="Foto">`}</div>`:`<p class="k-muted">Noch kein Foto.</p>`;
@@ -1889,7 +1890,7 @@ function plErr(k,msg){const inp=document.getElementById("plf-"+k); if(!inp) retu
   inp.setAttribute("aria-invalid","true"); inp.setAttribute("aria-describedby","plerr-"+k);
   const lab=inp.closest("label"); lab.insertAdjacentHTML("afterend",`<p class="k-err pl-err" id="plerr-${k}">${K_WARN}${plE(msg)}</p>`);}
 function plCheck(inp){const k=inp.dataset.k, v=inp.dataset.v, val=inp.value.trim();
-  if(v==="req") return val?"":"Gib dem Ausflug einen Namen.";
+  if(v==="req") return val?"":"Gib dem Wegpunkt einen Namen.";
   if(v==="url"||v==="insta"){const n=plNormUrl(val,v==="insta"?"insta":"url"); if(n!==val&&plUrlOK(n)) inp.value=n; return plUrlOK(inp.value.trim())?"":(v==="insta"?"Trag einen Link ein oder den Namen mit @, z. B. @warungbiahbiah.":"Das sieht nicht nach einem Link aus. Kopier ihn am besten direkt aus dem Browser oder aus Google Maps.");}
   if(v==="rating"){const [r]=plNormRating(val); if(r===null) return "Trag eine Zahl von 1 bis 10 ein, z. B. 9 oder 9/10."; inp.value=r; return "";}
   if(v==="num"){if(!val) return ""; const n=kNum(val); return isNaN(n)||n<0?"Trag den Betrag als Zahl ein, z. B. 25 oder 150.000.":"";}
@@ -1969,7 +1970,7 @@ document.addEventListener("keydown",e=>{const sh=document.getElementById("plShee
 
 /* ---- Details im Plan (openAct) ---- */
 function plActHTML(actId){return plPlaceHTML(plByAct(actId),false);}
-// Kosten eines Ausflugs, pauschal mit meinem Anteil (Reisende der Reise des Ausflugs)
+// Kosten eines Wegpunkts, pauschal mit meinem Anteil (Reisende der Reise des Wegpunkts)
 function plCostTxt(p,group){if(!plCostE(p)) return ""; const g=Math.max(1,+group||1);
   if(p.cost.per!=="pauschal") return `${kShow(+p.cost.a,p.cost.c)} pro Person`;
   return g>1?`${kE(plCostE(p))} pauschal · ${kE(plCostE(p)/g)} mein Anteil`:`${kShow(+p.cost.a,p.cost.c)} pauschal`;}
@@ -1984,7 +1985,7 @@ function plPlaceHTML(p,ro,group,fb){if(!p) return "";
   if(fb&&p.cFb) h+=`<span class="lbl">Claudes Feedback</span><p>${plE(p.cFb).replace(/\n/g,"<br>")}</p>`;
   if(!ro&&p.myFb) h+=`<span class="lbl">Mein Feedback</span><p>${plE(p.myFb).replace(/\n/g,"<br>")}</p>`;
   if(!ro&&p.note) h+=`<span class="lbl">Notiz</span><p>${plE(p.note).replace(/\n/g,"<br>")}</p>`;
-  if(!ro) h+=`<div class="k-acts"><button type="button" class="textbtn" id="plActEdit" data-plid="${p.id}">Ausflug bearbeiten</button><button type="button" class="textbtn" id="plActAsk" data-plid="${p.id}">KI um Rat fragen</button></div>`;
+  if(!ro) h+=`<div class="k-acts"><button type="button" class="textbtn" id="plActEdit" data-plid="${p.id}">Wegpunkt bearbeiten</button><button type="button" class="textbtn" id="plActAsk" data-plid="${p.id}">KI um Rat fragen</button></div>`;
   return h+`</div>`;}
 function plWireAct(){const b=document.getElementById("plActEdit"); if(!b) return; plFillImgs(document.getElementById("actBody"));
   b.onclick=()=>{const ret=ACTRET; closeAct(true); plOpen(b.dataset.plid,ret);};
@@ -1994,7 +1995,7 @@ function plWireAct(){const b=document.getElementById("plActEdit"); if(!b) return
 plSeed(); plSync(); plSave();
 {const r=document.getElementById("rose5"); if(r) r.innerHTML=ROSE;}
 
-/* ---- Teilen aus Instagram, Browser oder Google Maps → neuer Ausflug ---- */
+/* ---- Teilen aus Instagram, Browser oder Google Maps → neuer Wegpunkt ---- */
 function plShareParse(text,subject){text=String(text||""); subject=String(subject||"").trim();
   const urls=(text.match(/https?:\/\/[^\s<>"]+/g)||[]).map(u=>u.replace(/[),.;!?]+$/,""));
   const pre={trip:"",type:"ausflug"};
@@ -2023,7 +2024,7 @@ async function plFromShare(text,subject){
   const {pre,urls}=plShareParse(text,subject);
   if(!urls.length&&!pre.name){toast("Im geteilten Inhalt war kein Link."); return;}
   show("v-places"); plOpen(null,null,pre);
-  const src=pre.insta||pre.web; if(!src){toast("Ausflug aus dem geteilten Link angelegt. Bitte prüfen und speichern."); return;}
+  const src=pre.insta||pre.web; if(!src){toast("Wegpunkt aus dem geteilten Link angelegt. Bitte prüfen und speichern."); return;}
   toast("Hole Infos zum Link …");
   const html=await plHttp(src,false); if(!html||PL_EDIT!=="new"){toast("Link übernommen. Name und Ort bitte ergänzen."); return;}
   const m=plMeta(html), set=(k,v)=>{const el=document.getElementById("plf-"+k); if(el&&!el.value.trim()&&v){el.value=v; el.dispatchEvent(new Event("input",{bubbles:true}));}};
@@ -2035,12 +2036,12 @@ async function plFromShare(text,subject){
   set("name",title.slice(0,80));
   if(m.img&&!PL_PH.blob&&!PL_PH.id){const b=await plHttp(new URL(m.img,src).href,true);
     if(b&&PL_EDIT==="new"){try{const s=await lgShrink(b); PL_PH.blob=s; PL_PH.url=URL.createObjectURL(s); PL_PH.remove=false; plRenderPhoto();}catch(e){}}}
-  toast("Ausflug aus dem geteilten Link angelegt. Bitte prüfen und speichern.");}
+  toast("Wegpunkt aus dem geteilten Link angelegt. Bitte prüfen und speichern.");}
 (function plShareInit(){const C=window.Capacitor, S=C&&C.Plugins&&C.Plugins.KuShare; if(!S) return;
   const go=d=>{if(d&&(d.text||d.subject)) setTimeout(()=>plFromShare(d.text,d.subject),300);};
   S.addListener("share",go); S.take().then(go).catch(()=>{});})();
 
-/* ---- Ausflug an Claude schicken: Beratung und Beschreibung, Antwort per Teilen zurück ---- */
+/* ---- Wegpunkt an Claude schicken: Beratung und Beschreibung, Antwort per Teilen zurück ---- */
 function plAskText(p){const tr=p.trip?allTrips().find(t=>t.id===p.trip):null, c=p.cost||{};
   const info=[["Name",p.name],["Art",PL_TYPEN[p.type]],["Land",p.land],["Region",p.region],["Stadt",p.stadt],["Adresse",p.addr],["Google Maps",p.maps],["Webseite",p.web],["Instagram",p.insta],
     ["Kosten",c.a!==""&&c.a!==undefined?`${c.a} ${c.c} ${c.per==="pauschal"?"pauschal":"pro Person"}`:""],["Meine Notiz",p.note],["Mein Feedback",p.myFb],["Reise",tr?tr.name:"noch keine, nur eine Idee"]]
@@ -2048,7 +2049,7 @@ function plAskText(p){const tr=p.trip?allTrips().find(t=>t.id===p.trip):null, c=
   const js=JSON.stringify([{kuId:p.id||"",name:p.name||"",typ:PL_TYPEN[p.type]||"Ausflug",land:p.land||"",region:p.region||"",stadt:p.stadt||"",adresse:p.addr||"",
     maps:p.maps||"",web:p.web||"",insta:p.insta||"",kosten:c.a!==""&&c.a!==undefined?c.a:null,waehrung:c.c||"EUR",pro:c.per==="pauschal"?"pauschal":"person",
     ganzerTag:!!p.full,tauchgang:!!p.dive,bewertung:"",feedback:""}],null,1);
-  return `Ich plane eine Reise und überlege, diesen ${PL_TYPEN[p.type]||"Ausflug"} aufzunehmen.
+  return `Ich plane eine Reise und überlege, diesen Wegpunkt (${PL_TYPEN[p.type]||"Ausflug"}) aufzunehmen.
 
 ${info}
 
@@ -2066,13 +2067,13 @@ Bitte antworte in zwei Teilen:
 \`\`\`json
 ${js}
 \`\`\``;}
-async function plAsk(p){if(!p||!String(p.name||"").trim()){toast("Gib dem Ausflug zuerst einen Namen."); plFocus("plf-name"); return;}
+async function plAsk(p){if(!p||!String(p.name||"").trim()){toast("Gib dem Wegpunkt zuerst einen Namen."); plFocus("plf-name"); return;}
   const txt=plAskText(p), S=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Share;
-  if(S){try{await S.share({title:"Ausflug: "+p.name,text:txt,dialogTitle:"An KI schicken"}); return;}catch(e){if(e&&/cancel/i.test(String(e.message||e))) return;}}
-  if(navigator.share){try{await navigator.share({title:"Ausflug: "+p.name,text:txt}); return;}catch(e){if(e&&e.name==="AbortError") return;}}
+  if(S){try{await S.share({title:"Wegpunkt: "+p.name,text:txt,dialogTitle:"An KI schicken"}); return;}catch(e){if(e&&/cancel/i.test(String(e.message||e))) return;}}
+  if(navigator.share){try{await navigator.share({title:"Wegpunkt: "+p.name,text:txt}); return;}catch(e){if(e&&e.name==="AbortError") return;}}
   copy(txt,"Anfrage kopiert. Füg sie bei deiner KI ein.");}
 
-/* ---- Übersicht eines Ausflugs (Antippen der Karte); Bearbeiten nur über den Stift ---- */
+/* ---- Übersicht eines Wegpunkts (Antippen der Karte); Bearbeiten nur über den Stift ---- */
 function plView(id){const p=plById(id); if(!p) return; const where=plWhere(p), trip=plTripName(p.trip);
   let h=`<h2 id="actT">${plE(p.name)}</h2><p class="act-meta">${PL_TYPEN[p.type]}${trip?" · "+plE(trip):" · Idee"}${p.full?" · Ganzer Tag":""}${p.dive?" · Tauchgang":""}</p>`;
   h+=plPlaceHTML(p,false,0,true);
@@ -2085,7 +2086,7 @@ const GP_WEB="https://roseeyaquarius.github.io/ku-web/";
 /* ===== Planer für alle weiteren Reisen (alles außer Bali 2027) =====
    Reise in "ku-trips": {id,name,mode,from,to,days}. mode: "fix" (An- und Abreise), "start" (Anreise + Tage), "days" (nur Tage, ohne Datum).
    Plan je Reise in "ku-plan-<id>": {v,group,dive,back:{mode,h,dep},st:[{ort,region,land,code,nights,mode,h,dep,note}],days:[{am,pm,fr,mi,ab}]}
-   Slot-Werte: "" = gesperrt, "R" = frei, sonst Ausflugs-ID aus "ku-places". Essen fr/mi/ab: "I" inklusive, "O" offen, sonst Restaurant-ID.
+   Slot-Werte: "" = gesperrt, "R" = frei, sonst Wegpunkts-ID aus "ku-places". Essen fr/mi/ab: "I" inklusive, "O" offen, sonst Restaurant-ID.
    Bali nutzt davon nur group (Reisende). Oberfläche (Eckdaten, Wochen) in ku-rs.js.
    Geteilte Pläne: #t=<z|j><base64url>, z = deflate-raw, j = reines JSON. */
 const GP_MODES=["Flug","Zug","Auto","Bus","Fähre","Boot","Roller","zu Fuß"];
@@ -2142,10 +2143,10 @@ function gpPlaces(){return SHARED?SHARED.places:PL.items.filter(p=>p.trip===CUR)
 function gpPlace(id){if(!id||id==="R") return null; return gpPlaces().find(p=>p.id===id)||null;}
 function gpMatch(p,st){if(!st) return false; const o=gpLow(st.ort), r=gpLow(st.region);
   return (!!gpLow(p.stadt)&&gpLow(p.stadt)===o)||(!!r&&gpLow(p.region)===r)||(!gpLow(p.stadt)&&!r&&gpLow(p.region)===o&&!!o);}
-const gpOptions=st=>gpPlaces().filter(p=>p.type!=="unterkunft"&&p.type!=="restaurant"&&gpMatch(p,st)).sort((a,b)=>a.name.localeCompare(b.name,"de"));
+const gpOptions=st=>gpPlaces().filter(p=>p.type!=="unterkunft"&&!plIsMeal(p)&&gpMatch(p,st)).sort((a,b)=>a.name.localeCompare(b.name,"de"));
 function gpAllowed(id,i,slot){if(id==="R") return [true,""]; const p=gpPlace(id), inf=gpDayInfo(i); if(!p) return [false,"nicht mehr da"];
   if(!gpMatch(p,inf.st)) return [false,"anderer Ort"];
-  if(p.type==="restaurant") return [false,"Restaurant, beim Essen wählen"];
+  if(plIsMeal(p)) return [false,PL_TYPEN[p.type]+", beim Essen wählen"];
   if(p.dive&&(inf.noDive||(inf.noDivePm&&(slot==="pm"||p.full)))) return [false,"kein Tauchen vor dem Heimflug"];
   if(p.full&&slot==="pm") return [false,"ganztägig"];
   if(p.full&&!(inf.amOpen&&inf.pmOpen)) return [false,"braucht den ganzen Tag"];
@@ -2189,7 +2190,7 @@ function gpWhere(p){const t=TRIPS.find(x=>x.id===p.trip); if(!t) return []; cons
 function gpWhereHTML(p,where){const tr=p.trip;
   if(where.length) return `<span class="lbl">Im Plan</span><ul class="pl-wl">`+where.map(w=>`<li>${gE(w.txt)}</li>`).join("")+`</ul><button type="button" class="textbtn" id="plGoPlan" data-gp="${gE(tr)}" data-i="${where[0].i}">Im Plan ansehen</button>`;
   if(!p.stadt&&!p.region) return `<p class="k-muted">Trag Stadt oder Region ein, dann erscheint er im Plan an den Tagen dort.</p>`;
-  return `<p class="k-muted">Noch nicht eingeplant. ${p.type==="restaurant"?"Du wählst es unter Meine Reise › Woche beim Essen":"Er erscheint unter Meine Reise › Woche"} an allen Tagen in ${gE(p.stadt||p.region)}.</p><button type="button" class="textbtn" id="plGoPlan" data-gp="${gE(tr)}" data-i="-1">Zu den Wochen</button>`;}
+  return `<p class="k-muted">Noch nicht eingeplant. ${plIsMeal(p)?"Du wählst es unter Meine Reise › Woche beim Essen":"Er erscheint unter Meine Reise › Woche"} an allen Tagen in ${gE(p.stadt||p.region)}.</p><button type="button" class="textbtn" id="plGoPlan" data-gp="${gE(tr)}" data-i="-1">Zu den Wochen</button>`;}
 function gpPlannedActs(){const out=[], N=gpLen(gpTrip()); if(!gpReady()) return out; const P=gpPlan();
   for(let i=0;i<N;i++){const inf=gpDayInfo(i), d=P.days[i]||{}; [[d.am,inf.amOpen],[d.pm,inf.pmOpen]].forEach(([x,ok])=>{const p=gpPlace(x); if(ok&&p&&plCostE(p)>0) out.push({type:"activity",id:p.id,day:i+1});});}
   return out;}
@@ -2272,7 +2273,7 @@ function gpRahmenHTML(){if(!GP_DRAFT){GP_DRAFT=gpDraftFromSaved(); GP_LASTN=gpLe
   h+=gpDatalists();
   h+=`<div class="k-addrow gp-save"><button type="button" class="btn" id="gp-save">Eckdaten speichern</button>${gpDirty()?`<button type="button" class="textbtn" id="gp-reset">Änderungen verwerfen</button><span class="k-muted" id="gp-dirty">Noch nicht gespeichert</span>`:""}</div>`;
   if(gpReady()&&!gpDirty()) h+=`<div class="k-addrow"><button type="button" class="textbtn" data-gpt="w1">Weiter zu Woche 1</button></div>`;
-  h+=`<div class="box gp-deltrip">${GP_DELTRIP?`<div class="k-confirm" style="margin:0;border:none;padding:0" role="group" aria-labelledby="gpdtq"><p id="gpdtq" tabindex="-1">„${gE(t.name)}“ löschen? Plan, Tagebuch und Kosten dieser Reise gehen verloren. Ausflüge bleiben als Ideen erhalten.</p><div class="k-acts"><button type="button" class="k-btn2" id="gp-deltrip-yes">„${gE(t.name.length>24?t.name.slice(0,22)+"…":t.name)}“ löschen</button><button type="button" class="textbtn" id="gp-deltrip-no">Behalten</button></div></div>`
+  h+=`<div class="box gp-deltrip">${GP_DELTRIP?`<div class="k-confirm" style="margin:0;border:none;padding:0" role="group" aria-labelledby="gpdtq"><p id="gpdtq" tabindex="-1">„${gE(t.name)}“ löschen? Plan, Tagebuch und Kosten dieser Reise gehen verloren. Wegpunkte bleiben als Ideen erhalten.</p><div class="k-acts"><button type="button" class="k-btn2" id="gp-deltrip-yes">„${gE(t.name.length>24?t.name.slice(0,22)+"…":t.name)}“ löschen</button><button type="button" class="textbtn" id="gp-deltrip-no">Behalten</button></div></div>`
     :`<button type="button" class="textbtn" id="gp-deltrip">Reise löschen</button>`}</div>`;
   return h;}
 function gpRahmenRO(){const t=gpTrip(), P=gpPlan();
@@ -2369,19 +2370,19 @@ function gpOpenAct(id,day){const p=gpPlace(id); if(!p) return; const t=gpTimelin
     h+=`<span class="lbl">Kosten</span>`;
     if(items.length){h+=items.map(it=>{const c=kCalc(it); return `<div class="act-cost"><div><b>${kEsc(it.name)}</b><small>${K_STN[it.status]||""}</small></div><div class="num">${it.price&&it.price.a!==""?kShow(+it.price.a,it.price.c):"–"}${c.div>1?`<small>mein Anteil ${kE(c.total)}</small>`:""}</div></div>`+(c.open>0.005?`<p class="hint">Noch offen: ${kE(c.open)}</p>`:"");}).join("");
       h+=`<button type="button" class="textbtn" id="actCostBtn" data-item="${items[0].id}">Kosten bearbeiten</button>`;}
-    else h+=`<p class="hint">Für diesen Ausflug sind keine Kosten eingetragen.</p>`;}
+    else h+=`<p class="hint">Für diesen Wegpunkt sind keine Kosten eingetragen.</p>`;}
   document.getElementById("actBody").innerHTML=h; ACTRET=document.activeElement; document.getElementById("actSheet").hidden=false; document.getElementById("actX").focus(); if(!ro) plWireAct();
   const cb=document.getElementById("actCostBtn"); if(cb) cb.onclick=()=>{const iid=cb.dataset.item; closeAct(true); K_OPEN.add(iid); renderCosts(); show("v-costs"); setTimeout(()=>{const el=document.getElementById("kdet-"+iid); if(el) el.scrollIntoView({block:"center"});},50);};}
 
-/* ---- Kosten im geteilten Plan: nur die Kosten der Ausflüge ---- */
+/* ---- Kosten im geteilten Plan: nur die Kosten der Wegpunkte ---- */
 function gpSharedRows(){const out=[], N=gpLen(gpTrip()), P=gpPlan();
   for(let i=0;i<N;i++){const d=P.days[i]||{}; [d.am,d.pm].forEach(x=>{const p=gpPlace(x); if(p&&plCostE(p)>0) out.push({p,day:i+1});});} return out;}
-function gpSharedCostSub(){const g=tGroup(), sum=gpSharedRows().reduce((s,r)=>s+(r.p.cost.per==="pauschal"?plCostE(r.p)/g:plCostE(r.p)),0); return `${kE(sum)} für Ausflüge, Anteil pro Person`;}
+function gpSharedCostSub(){const g=tGroup(), sum=gpSharedRows().reduce((s,r)=>s+(r.p.cost.per==="pauschal"?plCostE(r.p)/g:plCostE(r.p)),0); return `${kE(sum)} für Wegpunkte, Anteil pro Person`;}
 function gpSharedCostsHTML(){const rows=gpSharedRows(), g=tGroup();
-  if(!rows.length) return `<div class="box" style="margin-top:12px"><p class="k-muted" style="margin:0">Im geteilten Plan stehen keine Ausflüge mit Kosten.</p></div>`;
+  if(!rows.length) return `<div class="box" style="margin-top:12px"><p class="k-muted" style="margin:0">Im geteilten Plan stehen keine Wegpunkte mit Kosten.</p></div>`;
   let sum=0; const h=rows.map(r=>{const e=plCostE(r.p), share=r.p.cost.per==="pauschal"?e/g:e; sum+=share;
     return `<div class="k-item"><div class="k-row" style="cursor:default"><span class="k-nm">${gE(r.p.name)}<span class="k-meta">${gE(gpDayLbl(r.day))} · ${r.p.cost.per==="pauschal"?"pauschal":"pro Person"}</span></span><span class="k-am"><b>${kE(share)}</b>${r.p.cost.per==="pauschal"&&g>1?`<small>${kE(e)} gesamt</small>`:""}</span></div></div>`;}).join("");
-  return `<p class="lede" style="margin-top:12px">Nur die Kosten der eingeplanten Ausflüge. Buchungen und Zahlungen bleiben privat.</p><div class="box k-cat"><div class="k-cath"><span>Ausflüge</span><span>${kE(sum)}</span></div>${h}</div>`;}
+  return `<p class="lede" style="margin-top:12px">Nur die Kosten der eingeplanten Wegpunkte. Buchungen und Zahlungen bleiben privat.</p><div class="box k-cat"><div class="k-cath"><span>Wegpunkte</span><span>${kE(sum)}</span></div>${h}</div>`;}
 
 /* ---- Teilen: ganzer Plan im Link ---- */
 const GP_PF=["name","type","land","region","stadt","addr","maps","web","insta","cR","cFb"];
@@ -2428,7 +2429,7 @@ let GP_LINK="";
 function gpShareToggle(){const box=document.getElementById("gpShare"), b=document.getElementById("copyLink"), open=box.hidden; box.hidden=!open; b.setAttribute("aria-expanded",open);
   if(!open) return; let me=""; try{me=localStorage.getItem("ku-me")||"";}catch(e){}
   box.innerHTML=`<div class="tr-form gp-share"><label for="gpMe">Dein Name, steht im geteilten Plan<input id="gpMe" value="${gE(me)}" autocomplete="name" placeholder="z. B. Roseey"></label>
-    <p class="tr-empty">Im Link stecken Reise, Etappen, Tage und die eingeplanten Ausflüge samt Links, Claudes Bewertung und Kosten. Deine Fotos, Notizen, deine Bewertungen, das Tagebuch und Zahlungen bleiben bei dir.</p>
+    <p class="tr-empty">Im Link stecken Reise, Etappen, Tage und die eingeplanten Wegpunkte samt Links, Claudes Bewertung und Kosten. Deine Fotos, Notizen, deine Bewertungen, das Tagebuch und Zahlungen bleiben bei dir.</p>
     <p class="tr-empty" id="gpShareOut" role="status"></p><div class="row-actions" style="margin:0"><button type="button" class="btn" id="gpShareGo">Link kopieren</button></div></div>`;
   document.getElementById("gpMe").focus();
   document.getElementById("gpShareGo").onclick=async()=>{const name=document.getElementById("gpMe").value.trim(); try{localStorage.setItem("ku-me",name);}catch(e){}
@@ -2758,9 +2759,9 @@ function rsBaliCtx(day){const t=buildTimeline()[day-1]; if(!t) return null;
 function rsMealCtx(day){if(!gpOn()) return rsBaliCtx(day); if(!gpReady()) return null; const N=gpLen(gpTrip()); if(day<1||day>N) return null; const st=gpDayInfo(day-1).st; return st?{st,name:st.ort}:null;}
 function rsMealOpts(day){const c=rsMealCtx(day); if(!c) return [];
   let L; if(!gpOn()){const low=gpLow;
-    L=PL.items.filter(p=>p.trip===PL_BALI&&p.type==="restaurant"&&(c.city?[p.stadt,p.region,p.land].some(x=>low(x)==="singapur")
+    L=PL.items.filter(p=>p.trip===PL_BALI&&plIsMeal(p)&&(c.city?[p.stadt,p.region,p.land].some(x=>low(x)==="singapur")
       :((p.breg&&(p.breg==="*"||p.breg.includes(c.reg)))||low(p.stadt)===low(REG[c.reg].name)||(!p.stadt&&low(p.region)===low(PL_AREA[c.reg])))));}
-  else L=gpPlaces().filter(p=>p.type==="restaurant"&&gpMatch(p,c.st));
+  else L=gpPlaces().filter(p=>plIsMeal(p)&&gpMatch(p,c.st));
   return L.slice().sort((a,b)=>a.name.localeCompare(b.name,"de"));}
 let RS_MB=null;
 function rsMealsBali(){if(!RS_MB){try{RS_MB=JSON.parse(localStorage.getItem("ku-meals-bali-2027")||"{}")||{};}catch(e){RS_MB={};}} return RS_MB;}
@@ -2773,15 +2774,15 @@ function rsMealPlace(v){return v&&v!=="I"&&v!=="O"?(SHARED?gpPlace(v):plById(v))
 function rsPlannedMeals(){const out=[], N=tTotal(); if(SHARED||(gpOn()&&!gpReady())) return out;
   for(let day=1;day<=N;day++){if(!rsMealCtx(day)) continue; RS_MEALS.forEach(([m])=>{const p=rsMealPlace(rsMealVal(day,m)); if(p&&plCostE(p)>0) out.push({type:"meal",id:p.id,day,m});});}
   return out;}
-function rsMealWhere(p){if(p.type!=="restaurant") return []; const out=[];
+function rsMealWhere(p){if(!plIsMeal(p)) return []; const out=[];
   if(p.trip===PL_BALI){const o=rsMealsBali(); Object.keys(o).forEach(day=>RS_MEALS.forEach(([m,n])=>{if(o[day][m]!==p.id) return; const dt=dayDate(+day), t=buildTimeline()[+day-1]; out.push({i:t&&t.bi!==undefined?t.bi:-1,s:m,txt:`Tag ${day} · ${WD[dt.getDay()]} ${fmtD(dt)} · ${n}`});}));}
   else if(p.trip){const t=TRIPS.find(x=>x.id===p.trip); if(!t) return out; const P=gpLoad(t.id), N=gpLen(t);
     for(let i=0;i<Math.min(N,P.days.length);i++) RS_MEALS.forEach(([m,n])=>{if(P.days[i][m]!==p.id) return; let lbl=`Tag ${i+1}`; if(gpDated(t)){const d=gpD(t.from); d.setDate(d.getDate()+i); lbl+=` · ${WD[d.getDay()]} ${fmtD(d)}`;} out.push({i,s:m,txt:`${lbl} · ${n}`});});}
   return out.sort((a,b)=>parseInt(a.txt.slice(4))-parseInt(b.txt.slice(4)));}
-// Restaurant aus einem Aktivitäts-Slot wandert zum Essen (frühere Pläne hatten Restaurants als Ausflug)
-function rsMigrateBali(d,i){["am","pm"].forEach(s=>{const A=ACT[d[s]], p=A&&A.pl?plById(A.pl):null; if(!p||p.type!=="restaurant") return;
+// Restaurant aus einem Aktivitäts-Slot wandert zum Essen (frühere Pläne hatten Restaurants als Wegpunkt)
+function rsMigrateBali(d,i){["am","pm"].forEach(s=>{const A=ACT[d[s]], p=A&&A.pl?plById(A.pl):null; if(!p||!plIsMeal(p)) return;
   const day=bDay(i), m=s==="am"?"mi":"ab", o=rsMealsBali(); if(!(o[day]||{})[m]){(o[day]=o[day]||{})[m]=p.id; try{localStorage.setItem("ku-meals-bali-2027",JSON.stringify(o));}catch(e){}} d[s]="R";});}
-function rsMigrateGp(d){["am","pm"].forEach(s=>{const p=gpPlace(d[s]); if(!p||p.type!=="restaurant") return; const m=s==="am"?"mi":"ab"; if(!d[m]) d[m]=p.id; d[s]="R";});}
+function rsMigrateGp(d){["am","pm"].forEach(s=>{const p=gpPlace(d[s]); if(!p||!plIsMeal(p)) return; const m=s==="am"?"mi":"ab"; if(!d[m]) d[m]=p.id; d[s]="R";});}
 function rsMealLi(day){if(!rsMealCtx(day)) return ""; const parts=[];
   RS_MEALS.forEach(([m])=>{const v=rsMealVal(day,m), p=rsMealPlace(v); if(v==="I") parts.push(`${RS_MEALS_SHORT[m]} inkl.`); else if(p) parts.push(`${RS_MEALS_SHORT[m]}: <button type="button" class="actlink" data-rsplace="${kEsc(p.id)}">${kEsc(p.name)}</button>`);});
   return parts.length?`<li class="rs-meal"><span>Essen</span><span>${parts.join(" · ")}</span></li>`:"";}
@@ -2845,7 +2846,7 @@ function rsGpSlotRow(i,slot,dl){const P=gpPlan(), d=P.days[i]||{}, inf=gpDayInfo
     return txt?rsRow({label,html:kEsc(txt),lock:1}):"";}
   const p=gpPlace(d[slot]), opts=rsGpActOpts(i,slot), hasOpts=gpOptions(inf.st).length;
   return rsRow({day:i+1,k:slot,dl,label:(p&&p.full?"Ganzer Tag":label)+((inf.noDive||(slot==="pm"&&inf.noDivePm))&&gpOptions(inf.st).some(x=>x.dive)?" · kein Tauchen, Heimflug naht":""),html:p?rsLink(p):"Frei",
-    hint:p?[p.full?"ganzer Tag":"",p.dive?"Tauchgang":"",p.cR?`<span class="sc">${kEsc(p.cR)}</span>`:""].filter(Boolean).join(" · "):(!hasOpts&&!SHARED?`Noch kein Ausflug in ${kEsc(inf.st.ort)}.`:""),opts:opts.length+(opts.some(o=>o.v===(d[slot]||"R"))?0:1)});}
+    hint:p?[p.full?"ganzer Tag":"",p.dive?"Tauchgang":"",p.cR?`<span class="sc">${kEsc(p.cR)}</span>`:""].filter(Boolean).join(" · "):(!hasOpts&&!SHARED?`Noch kein Wegpunkt in ${kEsc(inf.st.ort)}.`:""),opts:opts.length+(opts.some(o=>o.v===(d[slot]||"R"))?0:1)});}
 function rsGpDay(i){const day=i+1, inf=gpDayInfo(i), P=gpPlan(), dl=gpDayLbl(day), dt=gpDate(day), rows=[]; let travel="";
   if(inf.kind==="move") travel=gpTravelTxt(inf.st,i?inf.prev:null)+(inf.st.note?". "+inf.st.note:"");
   else if(inf.kind==="dep") travel=gpBackTxt(P.back,inf.st);
@@ -2864,7 +2865,7 @@ function rsWeekHTML(w){const N=tTotal(), a=(w-1)*7+1, b=Math.min(N,w*7), ro=!!SH
   h+=`<p class="lede">${ro?"":"Ganztägiges belegt den Nachmittag, Fahrten ab zwei Stunden den Vormittag."}${P.dive&&!ro?" "+noFlyHint(P.noFly):""}${ro?"":" Antippen des Stifts zeigt, was an dem Tag möglich ist."}</p>`;
   for(let d=a;d<=b;d++){const i=d-1, k=gpStOf(i);
     if(d<N&&(i===gpFirstDay(k)-1||d===a)){const s=P.st[k], n=gpOptions(s).length;
-      h+=`<div class="gp-sthead"><span><b>${kEsc(s.ort)}</b> · ${s.nights} ${s.nights===1?"Nacht":"Nächte"}${!ro?` · ${n} ${n===1?"Ausflug":"Ausflüge"}`:""}</span>${ro?"":`<button type="button" class="textbtn k-sm" id="gpnew-${k}-${w}" data-gnew="${k}">Ausflug in ${kEsc(s.ort)} anlegen</button>`}</div>`;}
+      h+=`<div class="gp-sthead"><span><b>${kEsc(s.ort)}</b> · ${s.nights} ${s.nights===1?"Nacht":"Nächte"}${!ro?` · ${n} ${n===1?"Wegpunkt":"Wegpunkte"}`:""}</span>${ro?"":`<button type="button" class="textbtn k-sm" id="gpnew-${k}-${w}" data-gnew="${k}">Wegpunkt in ${kEsc(s.ort)} anlegen</button>`}</div>`;}
     h+=rsGpDay(i);}
   return h;}
 
@@ -2872,7 +2873,7 @@ function rsWeekHTML(w){const N=tTotal(), a=(w-1)*7+1, b=Math.min(N,w*7), ro=!!SH
 function rsOpts(day,kind){const gen=gpOn(), dl=tDayLbl(day), mc=RS_MEALN[kind];
   if(mc){const c=rsMealCtx(day); if(!c) return null; const L=rsMealOpts(day);
     return {title:mc,sub:`${dl} · ${c.name}`,cur:rsMealVal(day,kind),list:[{v:"I",label:RS_INKL},...L.map(p=>({v:p.id,label:p.name,small:plCostE(p)>0?plCostTxt(p,tGroup()):(p.cR?"Claude "+p.cR:"")})),{v:"O",label:RS_OPENT}],
-      hint:L.length?`Restaurants aus deinen Ausflügen in ${kEsc(c.name)}.`:`In ${kEsc(c.name)} ist noch kein Restaurant eingetragen.`,
+      hint:L.length?`Restaurants aus deinen Wegpunkten in ${kEsc(c.name)}.`:`In ${kEsc(c.name)} ist noch kein Restaurant eingetragen.`,
       add:{label:`Restaurant in ${c.name} anlegen`,pre:gen?{trip:CUR,stadt:c.st.ort,region:c.st.region,land:c.st.land,type:"restaurant"}:c.city?{trip:PL_BALI,stadt:"Singapur",land:"Singapur",type:"restaurant"}:{trip:PL_BALI,stadt:REG[c.reg].name,region:PL_AREA[c.reg],land:"Indonesien",type:"restaurant"}}};}
   if(!gen){const t=buildTimeline()[day-1]; if(!t||t.bi===undefined) return null; const i=t.bi, d=S.days[i];
     if(kind==="ub") return {title:"Übernachtung",sub:`${dl} · Nacht ${i+1} auf Bali`,cur:d.b,list:rsBaliBaseOpts(i),hint:i<S.T?"Mindestens drei Nächte in Tulamben. Wählst du hier einen anderen Ort, endet Tulamben ab dieser Nacht.":"Gilt für diese Nacht. Fahrten über zwei Stunden belegen den Vormittag."};
@@ -2880,7 +2881,7 @@ function rsOpts(day,kind){const gen=gpOn(), dl=tDayLbl(day), mc=RS_MEALN[kind];
   const i=day-1, inf=gpDayInfo(i), d=gpPlan().days[i]||{};
   if(kind==="ub") return {title:"Übernachtung",sub:`${dl} · ${inf.st.ort}`,cur:String(inf.k),list:rsGpStOpts(i).map(o=>({...o,v:String(o.v)})),hint:"Die Reise bleibt gleich lang. Die Nächte wandern zwischen den Nachbar-Etappen."};
   return {title:kind==="am"?"Vormittag":"Nachmittag",sub:`${dl} · ${inf.st.ort}`,cur:d[kind]||"R",list:rsGpActOpts(i,kind),hint:"Nur was an diesem Tag geht: Ort, Tageszeit, ganztägig.",
-    add:{label:`Ausflug in ${inf.st.ort} anlegen`,pre:{trip:CUR,stadt:inf.st.ort,region:inf.st.region,land:inf.st.land,type:"ausflug"}}};}
+    add:{label:`Wegpunkt in ${inf.st.ort} anlegen`,pre:{trip:CUR,stadt:inf.st.ort,region:inf.st.region,land:inf.st.land,type:"ausflug"}}};}
 function rsApply(day,kind,v){
   if(RS_MEALN[kind]){rsMealSet(day,kind,v); return;}
   if(!gpOn()){const t=buildTimeline()[day-1]; if(!t||t.bi===undefined) return; const i=t.bi;
