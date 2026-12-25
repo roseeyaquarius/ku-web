@@ -2024,10 +2024,22 @@ function plFill(p,pre){PL_EDIT=p?p.id:"new"; PL_DEL=false;
 // Formular verlassen: Zurück zur Seite davor. plDrop räumt auf, sobald die Seite aus dem Verlauf fällt.
 function plClose(){if(VIEW==="v-plform") back();}
 function plDrop(){if(PL_PH&&PL_PH.url){try{URL.revokeObjectURL(PL_PH.url);}catch(e){}} PL_EDIT=null; PL_PH=null; PL_DEL=false; document.getElementById("plBody").innerHTML="";}
+function plPasteBox(){let box=document.getElementById("plPaste"); const at=document.getElementById("plAns"); if(!at) return;
+  if(!box){box=document.createElement("div"); box.id="plPaste"; box.className="rs-paste"; at.closest(".k-acts").after(box);}
+  box.innerHTML=`<label class="k-f k-wide" for="plPasteTa"><span>Antwort der KI</span><textarea id="plPasteTa" rows="5" spellcheck="false" placeholder="Lange auf das Feld drücken und Einfügen wählen"></textarea></label>
+    <div class="k-acts"><button type="button" class="btn" id="plPasteGo">Übernehmen</button><button type="button" class="textbtn" id="plPasteFile">Datei wählen</button><button type="button" class="textbtn" id="plPasteX">Abbrechen</button></div>
+    <input type="file" id="plPasteIn" accept=".txt,.json,text/plain,application/json" hidden>
+    <p class="hint">Am einfachsten: In der KI-App lange auf die Antwort drücken, „Teilen“ und dann EWA Travel wählen. Eine Antwortdatei (.txt oder .json) geht auch.</p>`;
+  const ta=document.getElementById("plPasteTa"); ta.focus();
+  const take=txt=>{if(!/"name"\s*:/.test(txt||"")){toast("Darin steht kein Antwortblock. Kopier oder teil die ganze Antwort der KI."); return;} PL_DIRTY=false; box.remove(); plFromShare(txt,"");};
+  document.getElementById("plPasteGo").onclick=()=>take(ta.value);
+  document.getElementById("plPasteX").onclick=()=>box.remove();
+  document.getElementById("plPasteFile").onclick=()=>document.getElementById("plPasteIn").click();
+  document.getElementById("plPasteIn").onchange=async e=>{const f=e.target.files[0]; if(f) take(await f.text());};}
 function plWireForm(){const f=document.getElementById("plForm"); PL_DIRTY=false; f.addEventListener("input",()=>{PL_DIRTY=true;}); f.addEventListener("change",()=>{PL_DIRTY=true;});
-  const ans=document.getElementById("plAns"); if(ans) ans.onclick=async()=>{let txt=""; try{txt=await navigator.clipboard.readText();}catch(e){}
-    if(!/"name"\s*:/.test(txt||"")){toast("In der Zwischenablage ist keine Antwort mit JSON-Block. Kopier die ganze Antwort der KI."); return;}
-    plFromShare(txt,"");};
+  const ans=document.getElementById("plAns"); if(ans) ans.onclick=async()=>{const txt=await kuClip();
+    if(/"name"\s*:/.test(txt||"")){PL_DIRTY=false; plFromShare(txt,""); return;}
+    plPasteBox();};
   const ask=document.getElementById("plAsk"); if(ask) ask.onclick=()=>{const base=PL_EDIT==="new"?{}:plById(PL_EDIT)||{}; let d; try{d=plRead();}catch(e){d=null;} plAsk(Object.assign({},base,d&&d.name!==undefined?d:{}));};
   f.addEventListener("focusout",e=>{const t=e.target; if(t.matches&&t.matches("input[data-v]")) plErr(t.dataset.k,plCheck(t)); if(t.id==="plf-dFrom"){const d=document.getElementById("plf-dTo"); if(d&&d.value.trim()) plErr("dTo",plCheck(d));} if(t.id==="plf-stadt"||t.id==="plf-trip") plAutoReg();});
   f.addEventListener("input",e=>{const t=e.target; if(t.matches&&t.matches("input[data-v]")&&t.getAttribute("aria-invalid")) plErr(t.dataset.k,""); if(t.id==="plf-ca") plEq();});
@@ -2108,6 +2120,10 @@ plSeed(); plSync(); plSave();
 {const r=document.getElementById("rose5"); if(r) r.innerHTML=ROSE;}
 
 /* ---- Teilen aus Instagram, Browser oder Google Maps → neuer Wegpunkt ---- */
+/* Zwischenablage lesen: in der App über das Clipboard-Plugin (zuverlässig), sonst Browser */
+async function kuClip(){const C=window.Capacitor, CB=C&&C.Plugins&&C.Plugins.Clipboard;
+  if(CB){try{const r=await CB.read(); if(r&&typeof r.value==="string"&&r.value.trim()) return r.value;}catch(e){}}
+  try{return await Promise.race([navigator.clipboard.readText(),new Promise((r,j)=>setTimeout(()=>j(new Error("t")),1200))]);}catch(e){return "";}}
 function plShareParse(text,subject){text=String(text||""); subject=String(subject||"").trim();
   const urls=(text.match(/https?:\/\/[^\s<>"]+/g)||[]).map(u=>u.replace(/[),.;!?]+$/,""));
   const pre={trip:"",type:"ausflug"};
@@ -2119,7 +2135,7 @@ function plShareParse(text,subject){text=String(text||""); subject=String(subjec
   let name=subject||rest[0]||"";
   if(pre.maps&&rest.length>1&&!pre.addr) pre.addr=rest.slice(1).join(", ");
   name=name.replace(/\s*[|·–-]\s*(Google Maps|Instagram)\s*$/i,"").trim();
-  if(name&&name.length<=80) pre.name=name;
+  if(name&&name.length<=80&&!pre.insta) pre.name=name; else if(name&&pre.insta) pre.note="Gesehen auf Instagram: "+name.slice(0,200);
   return {pre,urls};}
 function plMeta(html){const g=p=>{const m=html.match(new RegExp(`<meta[^>]+(?:property|name)=["']${p}["'][^>]*content=["']([^"']*)["']`,"i"))||html.match(new RegExp(`<meta[^>]+content=["']([^"']*)["'][^>]*(?:property|name)=["']${p}["']`,"i")); return m?plUnEnt(m[1]):"";};
   const t=html.match(/<title[^>]*>([^<]*)<\/title>/i);
@@ -2135,14 +2151,14 @@ async function plFromShare(text,subject){
   if(/"name"\s*:/.test(String(text||""))){show("v-places"); PL_IMP=true; PL_IMPERR=""; renderPlaces(); const ta=document.getElementById("plImpTa"); if(ta){ta.value=text; plImport(); const ids=[...String(text).matchAll(/"kuId"\s*:\s*"([^"]+)"/g)].map(m=>m[1]).filter(id=>plById(id)); if(ids.length===1&&!PL_IMPERR) setTimeout(()=>plView(ids[0]),200);} return;}
   const {pre,urls}=plShareParse(text,subject);
   if(!urls.length&&!pre.name){toast("Im geteilten Inhalt war kein Link."); return;}
-  show("v-places"); plOpen(null,null,pre);
+  show("v-places"); plOpen(null,null,pre); if(pre.insta) setTimeout(()=>{plFocus("plf-name"); toast("Trag den Namen des Orts ein, der im Beitrag zu sehen ist.");},400);
   const src=pre.insta||pre.web; if(!src){toast("Wegpunkt aus dem geteilten Link angelegt. Bitte prüfen und speichern."); return;}
   toast("Hole Infos zum Link …");
   const html=await plHttp(src,false); if(!html||PL_EDIT!=="new"){toast("Link übernommen. Name und Ort bitte ergänzen."); return;}
   const m=plMeta(html), set=(k,v)=>{const el=document.getElementById("plf-"+k); if(el&&!el.value.trim()&&v){el.value=v; el.dispatchEvent(new Event("input",{bubbles:true}));}};
   let title=m.title;
   if(pre.insta){const q=title.match(/^(.*?) (?:on|auf) Instagram/i); const cap=(m.desc.match(/[:：]\s*["“](.*)["”]\s*$/s)||[])[1]||"";
-    title=q?q[1]:title; set("note",(cap||m.desc).slice(0,400));}
+    set("note",(`Gesehen auf Instagram${q?" bei "+q[1]:""}. `+(cap||m.desc)).slice(0,400)); title="";}
   else set("note",m.desc.slice(0,400));
   title=title.replace(/\s*[|·–-]\s*[^|·–-]{1,40}$/,"").trim();
   set("name",title.slice(0,80));
@@ -2734,7 +2750,7 @@ function rsFromAnswer(txt){const o=rsParse(txt);
     if(ab&&ab<=an){toast("Die Abreise liegt nicht nach der Anreise. Frag die KI bitte noch einmal."); return false;}
     RS_PEND={trip:id,an,ab,why:String(o.begruendung||"").trim()}; RS_PASTE=null; rsGo(id,"eck"); rsFocus("rsPendQ"); return true;}
   toast("Mit dieser Antwort kann Kū nichts anfangen."); return false;}
-async function rsPasteTry(kind){let txt=""; try{txt=await Promise.race([navigator.clipboard.readText(),new Promise((r,j)=>setTimeout(()=>j(new Error("t")),1200))]);}catch(e){}
+async function rsPasteTry(kind){const txt=await kuClip();
   if(txt&&rsParse(txt)&&rsFromAnswer(txt)) return;
   RS_PASTE=kind; render("rsPasteTa");}
 function rsPasteBox(){return `<div class="rs-paste" id="rsPaste"><label class="k-f k-wide" for="rsPasteTa"><span>Antwort der KI</span><textarea id="rsPasteTa" rows="5" spellcheck="false" placeholder="Ganze Antwort hier einfügen"></textarea></label><div class="k-acts"><button type="button" class="btn" id="rsPasteGo">Antwort übernehmen</button><button type="button" class="textbtn" id="rsPasteX">Abbrechen</button></div></div>`;}
