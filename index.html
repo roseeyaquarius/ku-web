@@ -1914,6 +1914,14 @@ function plImport(){
       aiAt:src.length||Array.isArray(x.quellen)?new Date().toISOString().slice(0,10):"",aiSrc:src};
     ["maps","web","insta"].forEach(l=>{if(!plUrlOK(f[l])) f[l]="";});
     const ex=(x.kuId&&PL.items.find(p=>p.id===String(x.kuId)))||PL.items.find(p=>low(p.name)===low(name)&&(low(p.stadt)===low(f.stadt)||!f.stadt||!p.stadt));
+    const byId=!!(x.kuId&&ex&&ex.id===String(x.kuId)), yes2=v=>v===true||/^(ja|true|yes)$/i.test(String(v||""));
+    if(ex&&byId&&yes2(x.nameKorrigiert)&&name) ex.name=name;
+    if(ex&&byId&&yes2(x.typKorrigiert)&&typ) ex.type=f.type;
+    if(ex&&byId&&low(x.modus)==="aktualisieren"){["land","region","stadt","addr","maps","web","insta","hours"].forEach(l=>{if(f[l]) ex[l]=f[l];});
+      if(f.cR) ex.cR=f.cR; if(f.cFb) ex.cFb=f.cFb; if(f.cost.a!=="") ex.cost=f.cost;
+      ["depthFrom","depthTo","cert"].forEach(l=>{if(f[l]!=="") ex[l]=f[l];});
+      const eh=ex.hike=plHikeClean(ex.hike), fh=f.hike; ["up","km","time"].forEach(l=>{if(fh[l]!=="") eh[l]=fh[l];}); if(fh.hut.has) eh.hut=fh.hut;
+      ex.aiAt=new Date().toISOString().slice(0,10); if(f.aiSrc.length) ex.aiSrc=f.aiSrc; upd++; return;}
     if(ex){["land","region","stadt","addr","maps","web","insta"].forEach(l=>{if(f[l]&&!ex[l]) ex[l]=f[l];});
       if(f.cR) ex.cR=f.cR; if(f.cFb) ex.cFb=f.cFb; if(f.cost.a!==""&&ex.cost.a==="") ex.cost=f.cost; if(f.trip&&!ex.trip) ex.trip=f.trip; if(f.breg&&!ex.breg) ex.breg=f.breg; if(typ&&f.type!=="ausflug"&&ex.type==="ausflug") ex.type=f.type;
       ["hours","depthFrom","depthTo","cert"].forEach(l=>{if(f[l]!==""&&ex[l]==="") ex[l]=f[l];});
@@ -1946,7 +1954,7 @@ function plFormHTML(p,isNew){const trips=allTrips(), where=isNew?[]:plWhere(p);
   h+=`<h3 class="pl-sh">Links</h3>${plIn("maps","Google-Maps-Link",p.maps,{attrs:'data-v="url" inputmode="url" placeholder="https://maps.app.goo.gl/…"'})}${plIn("web","Webseite",p.web,{attrs:'data-v="url" inputmode="url" placeholder="https://…"'})}${plIn("insta","Instagram",p.insta,{attrs:'data-v="insta" inputmode="url" placeholder="@name oder Link"'})}`;
   h+=`<h3 class="pl-sh">Bewertung</h3><div class="k-fs"><span class="lbl" id="plf-myRl">Meine Bewertung</span>${plStars(p.myR)}</div>${plTa("myFb","Mein Feedback",p.myFb)}`;
   h+=plIn("cR","Claudes Bewertung",p.cR,{attrs:'data-v="rating" placeholder="z. B. 9/10"'})+plTa("cFb","Claudes Feedback",p.cFb);
-  h+=`<div class="k-acts"><button type="button" class="k-btn2" id="plAsk">KI um Rat fragen</button><button type="button" class="k-btn2" id="plRes">Details mit KI ergänzen</button><button type="button" class="textbtn" id="plAns">Antwort einfügen</button></div><p class="k-muted pl-hint">„Um Rat fragen“ holt Bewertung und Beschreibung. „Details ergänzen“ lässt die KI fehlende Angaben im Web suchen, mit Quellen. Die Antwort teilst du danach mit der App oder kopierst sie und tippst auf „Antwort einfügen“. Deine eigenen Angaben bleiben.</p>`;
+  h+=`<div class="k-acts"><button type="button" class="k-btn2" id="plAsk">KI um Rat fragen</button><button type="button" class="k-btn2" id="plRes">Details mit KI ergänzen</button>${PL_EDIT!=="new"?`<button type="button" class="k-btn2" id="plUpd">Mit KI aktualisieren</button>`:""}<button type="button" class="textbtn" id="plAns">Antwort einfügen</button></div><p class="k-muted pl-hint">„Um Rat fragen“ holt Bewertung und Beschreibung. „Details ergänzen“ lässt die KI fehlende Angaben im Web suchen, mit Quellen. Die Antwort teilst du danach mit der App oder kopierst sie und tippst auf „Antwort einfügen“. Deine eigenen Angaben bleiben.</p>`;
   h+=`<h3 class="pl-sh">Foto</h3><div id="plPhoto"></div>`;
   h+=`<h3 class="pl-sh">Kosten</h3><div class="k-line">${plIn("ca","Betrag",p.cost.a===""?"":String(p.cost.a).replace(".",","),{cls:"k-grow",attrs:'data-v="num" inputmode="decimal"'})}<label class="k-f"><span>Währung</span>${kCurSel("plf-cc",p.cost.c,"Währung").replace("<select ",'<select data-k="cc" ')}</label><output class="k-eq" id="plEq"></output></div>`;
   h+=`<div class="opts pl-per" role="group" aria-label="Kosten gelten">`+[["person","pro Person"],["pauschal","pauschal"]].map(([k,n])=>`<button type="button" class="opt" data-per="${k}" aria-pressed="${p.cost.per===k}">${n}</button>`).join("")+`</div>`;
@@ -2049,6 +2057,7 @@ function plWireForm(){const f=document.getElementById("plForm"); PL_DIRTY=false;
   f.querySelectorAll("[data-hut]").forEach(b=>b.addEventListener("click",()=>{document.getElementById("plHutF").hidden=b.dataset.hut!=="1";}));
   f.querySelectorAll("[data-sleep]").forEach(b=>b.addEventListener("click",()=>{document.getElementById("plHutP").hidden=b.dataset.sleep!=="1";}));
   document.getElementById("plf-type").onchange=e=>{const ty=e.target.value; document.getElementById("plDiveF").hidden=ty!=="tauchplatz"; document.getElementById("plHikeF").hidden=ty!=="wanderung";};
+  const upb=document.getElementById("plUpd"); if(upb) upb.onclick=()=>{const base=plById(PL_EDIT)||{}; let d; try{d=plRead();}catch(e){d=null;} plResearch(Object.assign({},base,d&&d.name!==undefined?d:{}),true);};
   const res=document.getElementById("plRes"); if(res) res.onclick=()=>{const base=PL_EDIT==="new"?{}:plById(PL_EDIT)||{}; let d; try{d=plRead();}catch(e){d=null;} plResearch(Object.assign({},base,d||{}));};
   f.querySelectorAll("[data-star]").forEach(b=>b.onclick=()=>{const n=+b.dataset.star, cur=+(f.querySelector("[data-star][aria-pressed=true]")||{dataset:{star:0}}).dataset.star, v=cur===n?0:n;
     f.querySelectorAll("[data-star]").forEach(x=>x.setAttribute("aria-pressed",+x.dataset.star===v));
@@ -2108,12 +2117,13 @@ function plPlaceHTML(p,ro,group,fb){if(!p) return "";
   if(!ro&&p.note) h+=`<span class="lbl">Notiz</span><p>${plE(p.note).replace(/\n/g,"<br>")}</p>`;
   if(!ro&&p.aiAt){const d=new Date(p.aiAt+"T12:00:00"); h+=`<p class="hint">Mit KI recherchiert am ${d.toLocaleDateString("de-AT",{day:"2-digit",month:"2-digit",year:"numeric"})}</p>`;
     if(p.aiSrc&&p.aiSrc.length) h+=`<span class="lbl">Quellen</span><ul class="pl-src">`+p.aiSrc.map(u=>{let host=u; try{host=new URL(u).hostname.replace(/^www\./,"");}catch(e){} return `<li><a href="${plE(u)}" target="_blank" rel="noopener">${plE(host)}</a></li>`;}).join("")+`</ul>`;}
-  if(!ro) h+=`<div class="k-acts"><button type="button" class="textbtn" id="plActEdit" data-plid="${p.id}">Wegpunkt bearbeiten</button><button type="button" class="textbtn" id="plActAsk" data-plid="${p.id}">KI um Rat fragen</button><button type="button" class="textbtn" id="plActRes" data-plid="${p.id}">Details mit KI ergänzen</button></div>`;
+  if(!ro) h+=`<div class="k-acts"><button type="button" class="textbtn" id="plActEdit" data-plid="${p.id}">Wegpunkt bearbeiten</button><button type="button" class="textbtn" id="plActAsk" data-plid="${p.id}">KI um Rat fragen</button><button type="button" class="textbtn" id="plActRes" data-plid="${p.id}">Details mit KI ergänzen</button><button type="button" class="textbtn" id="plActUpd" data-plid="${p.id}">Mit KI aktualisieren</button></div>`;
   return h+`</div>`;}
 function plWireAct(){const b=document.getElementById("plActEdit"); if(!b) return; plFillImgs(document.getElementById("actBody"));
   b.onclick=()=>plOpen(b.dataset.plid,b);
   const a=document.getElementById("plActAsk"); if(a) a.onclick=()=>plAsk(plById(a.dataset.plid));
-  const r=document.getElementById("plActRes"); if(r) r.onclick=()=>plResearch(plById(r.dataset.plid));}
+  const r=document.getElementById("plActRes"); if(r) r.onclick=()=>plResearch(plById(r.dataset.plid));
+  const u=document.getElementById("plActUpd"); if(u) u.onclick=()=>plResearch(plById(u.dataset.plid),true);}
 
 /* ---- Start: einmal vorbelegen, dann im Planer eintragen (vor readHash/normalize) ---- */
 plSeed(); plSync(); plSave();
@@ -2185,21 +2195,21 @@ function plEmpty(p){const c=p.cost||{}, out=[], e=(v,l,k)=>{if(v===""||v==null) 
   if(p.type==="wanderung"){const h=plHikeClean(p.hike); e(h.up,"Höhenmeter bergauf","hoehenmeter"); e(h.km,"Länge in km","laengeKm"); e(h.time,"Gehzeit","gehzeit");
     if(!h.hut.has) out.push(`Hütte unterwegs mit Name, Hunde erlaubt, Übernachtung, Preis, Währung, Halbpension ("huette")`);}
   return out;}
-function plResText(p){const js=JSON.stringify([{...plJsonOf(p),quellen:[]}],null,1), empty=plEmpty(p);
+function plResText(p,upd){const js=JSON.stringify([{...plJsonOf(p),...(upd?{modus:"aktualisieren",bewertung:p.cR||"",feedback:p.cFb||""}:{}),nameKorrigiert:false,typKorrigiert:false,quellen:[]}],null,1), empty=plEmpty(p);
   const J=plJsonOf(p), info=Object.entries(J).filter(([k,v])=>v!==""&&v!=null&&k!=="kuId"&&typeof v!=="object"&&v!==false&&!(J.kosten==null&&(k==="waehrung"||k==="pro"))).map(([k,v])=>`- ${k}: ${v}`).join("\n");
   return `Bitte recherchiere im Web Details zu diesem Wegpunkt (${PL_TYPEN[p.type]||"Ausflug"}) für meine Reise-App EWA Travel.
 
 Was ich schon weiß:
 ${info}
 
-${empty.length?"Noch leer, bitte recherchieren: "+empty.join(", ")+".":"Alles ist ausgefüllt. Prüf bitte nur, ob Links und Adresse stimmen, und ergänze nichts Neues."}
+${upd?"Bitte bring ALLE Angaben auf den aktuellen Stand: Preise, Öffnungszeiten, Links, Adresse und die übrigen Felder. Gib im JSON den kompletten aktuellen Stand zurück, auch Felder, die gleich bleiben. Gib außerdem deine aktuelle Bewertung (\"bewertung\" als x/10) und in \"feedback\" eine kurze Beschreibung mit Beratung in 2 bis 4 Sätzen.":empty.length?"Noch leer, bitte recherchieren: "+empty.join(", ")+".":"Alles ist ausgefüllt. Prüf bitte nur, ob Links und Adresse stimmen, und ergänze nichts Neues."}
 
 Regeln:
 - Such auf der offiziellen Webseite, in Google Maps, auf Instagram und in anderen seriösen Quellen.
 - Fülle nur aus, was du belegen kannst. Sonst lass das Feld leer. Nichts erfinden.
-- Keine Bewertung und kein Feedback, nur Fakten.
-- Preise als Zahl, dazu "waehrung" (EUR, IDR oder SGD).
-- Antworte mit genau EINEM JSON-Codeblock in diesem Format. "kuId" und "name" unverändert lassen. In "quellen" stehen die URLs, die du genutzt hast.
+${upd?"":"- Keine Bewertung und kein Feedback, nur Fakten.\n"}- Preise als Zahl, dazu "waehrung" (EUR, IDR oder SGD).
+- Name und Art: Stimmen sie nicht (z. B. steht der Name eines Instagram-Kanals oder einer Person statt des Orts, oder die Art passt nicht), schreib den richtigen Ortsnamen in "name" bzw. die richtige Art in "typ" und setz "nameKorrigiert" bzw. "typKorrigiert" auf true. Mögliche Arten: ${PL_TYPES.map(x=>x[1]).join(", ")}. Kannst du den Ort nicht sicher bestimmen, lass Name und Art unverändert.
+- Antworte mit genau EINEM JSON-Codeblock in diesem Format. "kuId" nie ändern. In "quellen" stehen die URLs, die du genutzt hast.
 
 \`\`\`json
 ${js}
@@ -2208,8 +2218,8 @@ async function plShareTxt(title,txt,none){const S=window.Capacitor&&window.Capac
   if(S){try{await S.share({title,text:txt,dialogTitle:"An KI schicken"}); return;}catch(e){if(e&&/cancel/i.test(String(e.message||e))) return;}}
   if(navigator.share){try{await navigator.share({title,text:txt}); return;}catch(e){if(e&&e.name==="AbortError") return;}}
   copy(txt,"Anfrage kopiert. Füg sie bei deiner KI ein.");}
-async function plResearch(p){if(!p||!String(p.name||"").trim()){toast("Gib dem Wegpunkt zuerst einen Namen."); plFocus("plf-name"); return;}
-  plShareTxt("Details: "+p.name,plResText(p));}
+async function plResearch(p,upd){if(!p||!(String(p.name||"").trim()||p.insta||p.web||p.maps)){toast("Gib dem Wegpunkt zuerst einen Namen oder Link."); plFocus("plf-name"); return;}
+  plShareTxt((upd?"Aktualisieren: ":"Details: ")+(p.name||"Wegpunkt"),plResText(p,upd));}
 function plAskText(p){const tr=p.trip?allTrips().find(t=>t.id===p.trip):null, c=p.cost||{};
   const info=[["Name",p.name],["Art",PL_TYPEN[p.type]],["Land",p.land],["Region",p.region],["Stadt",p.stadt],["Adresse",p.addr],["Öffnungszeiten",p.hours],["Details",plExtra(p)],["Hütte",p.type==="wanderung"?plHutTxt(p):""],["Google Maps",p.maps],["Webseite",p.web],["Instagram",p.insta],
     ["Kosten",c.a!==""&&c.a!==undefined?`${c.a} ${c.c} ${c.per==="pauschal"?"pauschal":"pro Person"}`:""],["Meine Notiz",p.note],["Mein Feedback",p.myFb],["Reise",tr?tr.name:"noch keine, nur eine Idee"]]
